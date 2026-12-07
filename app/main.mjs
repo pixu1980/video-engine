@@ -20,6 +20,7 @@ import { STAGES } from '../scripts/jobrun.mjs';
 import { resolveProject, resolveRepoFile, resolveRepoJsonUrl } from './safe-path.mjs';
 import { validate } from '../schemas/validate.mjs';
 import { hardenJson } from '../schemas/harden.mjs';
+import { listProjectDirs, slugOf } from './projects.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -181,19 +182,10 @@ function readProject(slug) {
 }
 
 function listProjects() {
-  if (!fs.existsSync(VIDEOS)) {
-    return [];
-  }
-
-  // A `-probe` folder is a test fixture that outlived its run. It never reaches the list, because a
-  // half-written probe reads as a real project and breaks the first screen that opens it. A self
-  // check reads its own fixture through projects.read, which does not use this list.
-  return fs
-    .readdirSync(VIDEOS, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(VIDEOS, entry.name, 'scenes.js')))
-    .filter((entry) => !entry.name.endsWith('-probe'))
-    .map((entry) => {
-      const dir = path.join(VIDEOS, entry.name);
+  // One scan, in app/projects.mjs (F8 / 10.2). The projection below is what this window needs: a flag per artifact
+  // and the last job, not the step ladder the monitor draws.
+  return listProjectDirs(VIDEOS)
+    .map((dir) => {
       const jobFile = path.join(dir, 'out', 'job.json');
       let job = null;
 
@@ -204,7 +196,7 @@ function listProjects() {
       }
 
       return {
-        slug: entry.name,
+        slug: slugOf(dir),
         hasVoice: fs.existsSync(path.join(dir, 'audio', 'voice.mp3')),
         hasVideo: fs.existsSync(path.join(dir, 'out', 'video.mp4')),
         hasFinal: fs.existsSync(path.join(dir, 'out', 'final.mp4')),

@@ -12,6 +12,7 @@ import { execFile } from 'node:child_process';
 import { resolveStaticFile } from '../app/safe-path.mjs';
 import { allow, createToken } from '../app/local-token.mjs';
 import { setSecurityHeaders } from '../app/security-headers.mjs';
+import { listProjectDirs } from '../app/projects.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -134,13 +135,8 @@ function project(slug) {
 
 /** Every project under videos/, most recently touched first. */
 function listProjects() {
-  if (!stat(VIDEOS)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(VIDEOS)
-    .filter((name) => stat(path.join(VIDEOS, name, 'scenes.js')) || stat(path.join(VIDEOS, name, 'brief.md')))
+  // One scan, in app/projects.mjs: the app and the monitor used to answer "which folder is a project" twice.
+  return listProjectDirs(VIDEOS)
     .map(project)
     .sort((left, right) => right.updated - left.updated);
 }
