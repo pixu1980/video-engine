@@ -77,6 +77,8 @@ test('the demo block sits above the fold, with provenance and one command', () =
   const head = README.split('\n## ')[0];
 
   assert.match(head, /<img src="docs\/mind-map\.gif"/, 'one image above the fold');
-  assert.match(head, /This GIF is this project's own output/, 'the image says what rendered it');
+  assert.ok(head.includes('This GIF is this project\'s own output'), 'the image says what rendered it');
+  assert.ok(head.includes('node scripts/render.mjs examples/mindmap --still scenes --sheet scenes'), 'and names the exact command that regenerates it');
+  assert.ok(fs.existsSync(path.join(ROOT, 'examples', 'mindmap')), 'the project the caption names exists');
   assert.ok(head.includes('git clone https://' + FORK + ' && cd video-engine && pnpm install && pnpm test'), 'one command below the image');
 });

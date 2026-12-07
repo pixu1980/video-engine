@@ -13,8 +13,9 @@ in [NOTICE](NOTICE).
 
 <p align="center"><img src="docs/mind-map.gif" width="720" alt="An animated mind map with a camera move"></p>
 
-<p align="center"><sub>This GIF is this project's own output: the mind map scene above, rendered headless by
-<code>node scripts/render.mjs</code> and captured with <code>--still</code>. Nothing in it is a mockup.</sub></p>
+<p align="center"><sub>This GIF is this project's own output, produced from <code>examples/mindmap</code> with
+<code>node scripts/render.mjs examples/mindmap --still scenes --sheet scenes</code>, then assembled into a GIF.
+Nothing in it is a mockup, and the two commands above are the ones that regenerate the frames.</sub></p>
 
 ```bash
 git clone https://github.com/pixu1980/video-engine && cd video-engine && pnpm install && pnpm test
