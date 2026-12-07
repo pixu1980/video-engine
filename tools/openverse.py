@@ -35,10 +35,43 @@ def get_json(url):
         return json.load(r)
 
 
-def download(url, dest):
+# The same rule tools/fetch-source.mjs sets for text: a type we did not ask for is not a file we write, and a
+# body with no ceiling is a body that can fill the disk. A media downloader is a network boundary like any other.
+MEDIA_TYPES = {
+    "audio": ("audio/",),
+    "image": ("image/",),
+}
+MAX_BYTES = 10 * 1024 * 1024
+
+
+def content_type_of(response):
+    """The base type of a response, lowercased and without parameters."""
+    raw = response.headers.get("content-type") or ""
+    return raw.split(";")[0].strip().lower()
+
+
+def download(url, dest, kind):
+    """Write a response to disk, or raise before a byte is written.
+
+    The checks run in this order on purpose: the type first, because an HTML page mistaken for a sound is the
+    common case, then the declared length, then the body as it arrives. `dest` is only touched after the first two
+    pass, and a truncated body removes the file instead of leaving half a sound behind.
+    """
+    allowed = MEDIA_TYPES[kind]
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
-        dest.write_bytes(r.read())
+        base = content_type_of(r)
+        if not base.startswith(allowed):
+            raise ValueError(f"refused content type: {base or 'none'} (expected {' or '.join(allowed)})")
+        declared = r.headers.get("content-length")
+        if declared and int(declared) > MAX_BYTES:
+            raise ValueError(f"refused size: {declared} bytes over the {MAX_BYTES} cap")
+        body = r.read(MAX_BYTES + 1)
+        if len(body) > MAX_BYTES:
+            raise ValueError(f"refused size: over the {MAX_BYTES} cap")
+        if not body:
+            raise ValueError("refused empty body")
+        dest.write_bytes(body)
 
 
 def slug(s, n=40):
@@ -114,7 +147,7 @@ def main():
         ext = Path(urllib.parse.urlparse(url).path).suffix.lower() or (".mp3" if a.kind == "audio" else ".jpg")
         name = f"{a.prefix}{slug(r.get('title'))}_{r['id'][:8]}{ext}"
         try:
-            download(url, out / name)
+            download(url, out / name, a.kind)
         except Exception as e:  # file gone or source refusing: skip it
             print(f"skipped {r.get('title')}: {e}", file=sys.stderr)
             continue
