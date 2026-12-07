@@ -66,10 +66,10 @@ Shared files: -
   - [x] **WS2-T3.2 - 6.2**: Add SPDX headers to engine/runtime.js, engine/components.js, engine/mindmap.js, scripts/render.mjs.
   - [x] **WS2-T3.3 - 6.3**: Add the second copyright line in LICENSE and mirror both holders in NOTICE.
   - [x] **WS2-T3.4 - 6.4**: Gate: package.json lints clean and every engine entry file starts with an SPDX line.
-- [ ] **WS2-T4 - Step 7 - O6 (medium)**: Decisions are documented but unreachable. ADR 001 to 008 exist, yet README and SKILL never mention them, and there is no maintainer list or decision rule.
-  - [ ] **WS2-T4.1 - 7.1**: Write GOVERNANCE.md: maintainer, how decisions are made (ADR plus PR review), how to propose one, conflict rule between maintainer and donors.
-  - [ ] **WS2-T4.2 - 7.2**: Link docs/adr from README and CONTRIBUTING.
-  - [ ] **WS2-T4.3 - 7.3**: Gate: GOVERNANCE names the ADR folder and the PR review rule.
+- [x] **WS2-T4 - Step 7 - O6 (medium)**: Done, commit e94b5ea. Measurement first: 7.2 was half done, since README already linked `docs/adr`; CONTRIBUTING did not, and now does. The live hole was worse than the finding said: `docs/adr` holds 14 files and `ADR.md` listed 12, because 013 and 014 were written after the generator last ran and it answers from a cache. Both are indexed in both tables now, and `tests/node/adr-index.test.mjs` fails on a file missing from the index, on a link to a file that does not exist, on a duplicated number, and on GOVERNANCE drifting away from the ADR folder and the review rule. 7.1 is `GOVERNANCE.md`: one maintainer, ADR before the code, approval is a review and a merge, a contradicted ADR is superseded, and the funding rule O7 asks for is stated here rather than in a second file.
+  - [x] **WS2-T4.1 - 7.1**: Write GOVERNANCE.md: maintainer, how decisions are made (ADR plus PR review), how to propose one, conflict rule between maintainer and donors.
+  - [x] **WS2-T4.2 - 7.2**: Link docs/adr from README and CONTRIBUTING.
+  - [x] **WS2-T4.3 - 7.3**: Gate: GOVERNANCE names the ADR folder and the PR review rule.
 - [ ] **WS2-T5 - Step 8 - O7 (medium)**: Funding is undocumented. There is no FUNDING.yml or sponsor section, and the only donor-facing text is a third-party credit inside an example.
   - [ ] **WS2-T5.1 - 8.1**: State funding policy in GOVERNANCE: none today, or a listed channel.
   - [ ] **WS2-T5.2 - 8.2**: If a channel exists, add .github/FUNDING.yml and a README section.
