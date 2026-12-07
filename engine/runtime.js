@@ -14,6 +14,15 @@
 
 
 
+/* Disclosure constants (ADR 006, privacy F4): one alpha, a readable size and a title-safe margin.
+ * The gate in tests/node/disclosure.test.mjs reads these five the way a reader would, and computes the contrast
+ * against every theme background, because a value that is only right on a dark theme is not a value. */
+const DISCLOSURE_TEXT = 'Voce sintetica · scene generate';
+const DISCLOSURE_PLATE = 'rgba(0,0,0,0.78)';
+const DISCLOSURE_INK = '#FFFFFF';
+const DISCLOSURE_SIZE_RATIO = 0.026;
+const DISCLOSURE_MARGIN_RATIO = 0.05;
+
 /**
  * Build the runtime for one document and one canvas.
  *
@@ -506,8 +515,9 @@ function createRuntime(env) {
    * The synthetic-media note (ADR 006, privacy F4).
    *
    * One line, static, drawn last so nothing covers it, and phrased about the material rather than about the people:
-   * the speech is synthesized and the scenes are generated. It is small by design — a note a viewer can read without
-   * it becoming the subject — and it sits inside the safe area, clear of the bottom edge, so no crop can clip it.
+   * the speech is synthesized and the scenes are generated. The numbers below are the ones the gate reads: 2.6
+   * percent of the short side for the type, five percent for the margin, which is title-safe, so overscan on a
+   * television cannot eat it.
    */
   function drawDisclosure(ctx, S) {
     const V = VIDEO;
@@ -516,9 +526,10 @@ function createRuntime(env) {
       return;
     }
 
-    const text = typeof V.disclosure === 'string' ? V.disclosure : 'Voce sintetica · scene generate';
-    const size = Math.max(14, Math.round(Math.min(V.width, V.height) * 0.018));
-    const margin = Math.round(size * 1.2);
+    const text = typeof V.disclosure === 'string' ? V.disclosure : DISCLOSURE_TEXT;
+    const short = Math.min(V.width, V.height);
+    const size = Math.max(14, Math.round(short * DISCLOSURE_SIZE_RATIO));
+    const margin = Math.round(short * DISCLOSURE_MARGIN_RATIO);
     const pad = Math.round(size * 0.6);
 
     ctx.save();
@@ -531,11 +542,11 @@ function createRuntime(env) {
     const x = V.width - margin - width;
     const y = V.height - margin - height;
 
-    ctx.globalAlpha = 0.72;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    // One alpha, in the colour itself: two alphas multiply, and the product is a value no screen shows
+    // (privacy F4: 0.72 times 0.55 is an effective 0.396, which is 3.1:1 on a light theme).
+    ctx.fillStyle = DISCLOSURE_PLATE;
     ctx.fillRect(x, y, width, height);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillStyle = DISCLOSURE_INK;
     ctx.fillText(text, x + width - pad, y + pad + size * 0.82);
     ctx.restore();
   }
