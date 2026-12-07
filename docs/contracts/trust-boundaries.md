@@ -60,7 +60,8 @@ them (ADR 004).
 ## What a local server reads
 
 The dashboard and the app read the projects folder, and the dashboard also reads the Claude Code session folder for
-token accounting. Both roots can be redirected for a test: `VIDEO_ENGINE_VIDEOS` and `JSV_SESSIONS_DIR`. That is not
+token accounting. Both roots can be redirected for a test: `VIDEO_ENGINE_VIDEOS` and `JSV_SESSIONS_DIR`, and `JSV_CONFIG_OVERRIDE`
+sets one config key for the same purpose. That is not
 a privilege escalation, because the process runs as the same user and the token is what a request needs, but it is
 part of the boundary: a knob that changes what a local server reads belongs in this document, not only in a test.
 

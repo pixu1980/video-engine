@@ -22,7 +22,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 /** One session file whose user prompt is long enough to be clipped. */
 function fixtureSessions() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-sessiontext-'));
-  const prompt = 'Please change the second scene so the title reads differently and the cue lands later, ' + 'x'.repeat(200);
+  // A marker no other field could contain, so the walk below can attribute a hit to prompt text rather than guess.
+  const prompt = 'SEGRETO-MARKER-ABCD please change the second scene so the title reads differently, ' + 'x'.repeat(200);
   const line = JSON.stringify({ type: 'user', message: { role: 'user', content: prompt }, timestamp: new Date().toISOString() });
 
   fs.writeFileSync(path.join(dir, 'session.jsonl'), line + '\n');
@@ -75,20 +76,65 @@ async function stateWith(sessionsDir, port, extraConfig) {
   }
 }
 
-test('sessionText full, short and counts each answer what the key promises', async () => {
+/** Every string in a parsed payload, with the path that reaches it. */
+function strings(value, at = '$', found = []) {
+  if (typeof value === 'string') {
+    found.push({ at, text: value });
+  } else if (Array.isArray(value)) {
+    value.forEach((item, index) => strings(item, at + '[' + index + ']', found));
+  } else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      strings(child, at + '.' + key, found);
+    }
+  }
+
+  return found;
+}
+
+test('full carries the prompt', async () => {
   const dir = fixtureSessions();
 
   try {
     const full = await stateWith(dir, 3501, { sessionText: 'full' });
-    const short = await stateWith(dir, 3502, { sessionText: 'short' });
+    const hits = strings(full).filter((entry) => entry.text.includes('SEGRETO-MARKER'));
+
+    assert.ok(hits.length > 0, 'full is the mode that carries the words');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('counts carries the shape and none of the words, wherever the words were', async () => {
+  // The first version of this test checked `claude.title` and `claude.events`, and `tokens.sessions[].title` carried
+  // the prompt while both of those were empty. So this one walks the whole payload: a new field that starts carrying
+  // prompt text fails here without anyone naming the field.
+  const dir = fixtureSessions();
+
+  try {
     const counts = await stateWith(dir, 3503, { sessionText: 'counts' });
+    const hits = strings(counts).filter((entry) => /SEGRETO-MARKER|second scene/.test(entry.text));
 
-    const textOf = (state) => (state.claude?.events ?? []).map((event) => event.text ?? '').join(' ');
+    assert.deepEqual(hits.map((entry) => entry.at), [], 'no derived string may survive counts');
+    assert.ok(counts.tokens.sessions.length > 0, 'the shape is still there: the sessions are listed');
+    assert.equal(counts.tokens.sessions[0].title, '', 'with an empty title');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
 
-    assert.match(textOf(full), /Please change the second scene/, 'full carries the prompt');
-    assert.ok(short.claude.events.every((event) => (event.text ?? '').length <= 60), 'short clips every line');
-    assert.equal(textOf(counts).trim(), '', 'counts carries the shape and none of the words');
-    assert.equal(counts.claude.title, '', 'counts drops the derived title as well');
+test('short clips every derived string to sixty characters', async () => {
+  const dir = fixtureSessions();
+
+  try {
+    const short = await stateWith(dir, 3502, { sessionText: 'short' });
+    // Every string that carries prompt text is clipped, wherever it lives. Paths and slugs are not prompt text, so
+    // the rule is stated over the marker rather than over every string in the payload.
+    const carrying = strings(short).filter((entry) => entry.text.includes('SEGRETO-MARKER'));
+    const long = carrying.filter((entry) => entry.text.length > 60);
+
+    assert.ok(carrying.length > 0, 'short still carries the clipped text');
+    assert.deepEqual(long.map((entry) => entry.at + ' (' + entry.text.length + ')'), [], 'sixty is the promise, and it applies to titles too');
+    assert.ok(short.tokens.sessions.every((session) => (session.title ?? '').length <= 60), 'including the session titles');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

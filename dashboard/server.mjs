@@ -50,6 +50,19 @@ const SESSIONS_OFF = process.argv.includes('--no-sessions') || CFG.sessions === 
  *  they discover (privacy F1.2). */
 const SESSION_TEXT = ['full', 'short', 'counts'].includes(CFG.sessionText) ? CFG.sessionText : 'full';
 
+/** A title derived from a prompt is prompt text. One redactor for every derived string, so a new field cannot
+ *  inherit the words by being added somewhere this function is not called (privacy F1.2, found by walking the
+ *  payload: `tokens.sessions[].title` carried the first prompt while `claude.title` was empty). */
+function redactTitle(text) {
+  if (SESSION_TEXT === 'counts') {
+    return '';
+  }
+
+  const value = String(text ?? '');
+
+  return SESSION_TEXT === 'short' ? value.slice(0, 60) : value.slice(0, 120);
+}
+
 /** Reduce one event to what `sessionText` allows. `counts` keeps the shape and drops the words. */
 function redactEvent(event) {
   if (SESSION_TEXT === 'full' || typeof event.text !== 'string') {
@@ -667,12 +680,12 @@ function state() {
     claude: SESSIONS_OFF
       ? null
       : current
-      ? { id: current.id, title: SESSION_TEXT === 'counts' ? '' : current.title.slice(0, 120), model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running: running.map(redactEvent), events: current.events.slice(-MAX_EVENTS).map(redactEvent), eventsTruncated: current.events.length > MAX_EVENTS }
+      ? { id: current.id, title: redactTitle(current.title), model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running: running.map(redactEvent), events: current.events.slice(-MAX_EVENTS).map(redactEvent), eventsTruncated: current.events.length > MAX_EVENTS }
       : null,
     tokens: {
       today,
       todayCost,
-      sessions: all.slice(0, MAX_SESSIONS).map(({ events, byModel, ...rest }) => rest),
+      sessions: all.slice(0, MAX_SESSIONS).map(({ events, byModel, ...rest }) => ({ ...rest, title: redactTitle(rest.title) })),
     },
     // A payload with a ceiling and no flag is the worse of the two: a reader cannot tell a complete answer from a
     // clipped one. These booleans are the answer to that, at the top level where a reader looks first.
