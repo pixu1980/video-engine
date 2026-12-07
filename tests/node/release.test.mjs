@@ -27,6 +27,8 @@ function scratchRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-release-'));
 
   fs.mkdirSync(path.join(dir, 'tools'));
+  fs.mkdirSync(path.join(dir, 'app'));
+  fs.copyFileSync(path.join(ROOT, 'app', 'entry.mjs'), path.join(dir, 'app', 'entry.mjs'));
 
   for (const tool of ['changelog.mjs', 'release-check.mjs']) {
     fs.copyFileSync(path.join(ROOT, 'tools', tool), path.join(dir, 'tools', tool));
@@ -59,13 +61,18 @@ function run(dir, tool, ...args) {
   return { code: result.status, out: result.stdout ?? '', err: result.stderr ?? '' };
 }
 
-/** Write the CHANGELOG the tool generates, then commit it, the way a release does. */
-function writeChangelog(dir, git, tag) {
+/** Write the CHANGELOG the tool generates, then commit it, the way a release does.
+ *
+ * The message is a parameter because the interesting case is the first release: the commit that creates this
+ * file is a feature commit and sits inside the tag it describes. A file cannot list its own commit, so the
+ * generator must leave that commit out.
+ */
+function writeChangelog(dir, git, tag, message = 'docs(release): add the changelog') {
   const notes = run(dir, 'changelog.mjs', '--tag', tag).out;
 
   fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), '# Changelog\n\n## [Unreleased]\n\n' + notes);
   git('add', 'CHANGELOG.md');
-  git('commit', '-qm', 'docs(release): add the changelog');
+  git('commit', '-qm', message);
 }
 
 test('a release refuses to start without a tag, and accepts one that matches the manifest', () => {
@@ -124,6 +131,40 @@ test('the changelog is generated from commits, and a missing or invented line fa
     const invented = run(dir, 'changelog.mjs', '--tag', 'v0.1.0', '--check');
 
     assert.equal(invented.code, 1, 'a line with no commit is an invention');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the commit that creates the changelog does not have to list itself', () => {
+  // The case that failed in reality on v0.1.0: a `feat` commit writes CHANGELOG.md and lands inside its own
+  // tag. Without the exclusion the generator asks for a line the file cannot hold, and the release gate
+  // fails at every first tag.
+  const { dir, git } = scratchRepo();
+
+  try {
+    writeChangelog(dir, git, 'v0.1.0', 'feat(release): generate the changelog and gate the tag');
+    git('tag', 'v0.1.0');
+
+    const notes = run(dir, 'changelog.mjs', '--tag', 'v0.1.0');
+
+    assert.doesNotMatch(notes.out, /generate the changelog and gate the tag/, 'the file that writes the file is not content');
+    assert.equal(run(dir, 'changelog.mjs', '--tag', 'v0.1.0', '--check').code, 0, 'and the check passes at the tag');
+    assert.equal(run(dir, 'changelog.mjs', '--tag', '0.1.0', '--check').code, 0, 'without the leading v too');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an unknown tag is one sentence and exit 2, not a stack', () => {
+  const { dir } = scratchRepo();
+
+  try {
+    const missing = run(dir, 'changelog.mjs', '--tag', 'v9.9.9', '--check');
+
+    assert.equal(missing.code, 2);
+    assert.match(missing.err, /no tag v9\.9\.9 in this repository/);
+    assert.doesNotMatch(missing.err, /at Object|at Module|Error:/, 'no stack for a plain typo');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
