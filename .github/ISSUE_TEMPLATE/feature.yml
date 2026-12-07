@@ -1,0 +1,34 @@
+name: Feature request
+description: A capability the engine or the shell does not have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to make, and where does the current tool stop?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The smallest change that solves it. A schema field, a scene component, a screen.
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: What you tried instead
+      description: A workaround you already used, and why it was not enough.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contract
+    attributes:
+      label: Contract check
+      options:
+        - label: This changes a JSON contract under schemas/, and I said which one.
+          required: false
+        - label: This changes a render output a golden test covers, and I named the example.
+          required: false
