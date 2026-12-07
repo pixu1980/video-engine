@@ -1,9 +1,9 @@
-"""Colonna sonora sintetizzata, parametrica (92 BPM, La minore) — video RuleMCP.
-Uso: python -I musica_rulemcp.py <out.wav> <durata> <ritmo_in> <leggero_da> <pieno_da> <solo_pad_da> <solo_pad_a>
-                         [<copertina_da> <copertina_a>]
-I tempi sono gli inizi delle scene: problema, punto chiave, installazione, sintesi, invito.
-Facoltativi: una copertina iniziale col ritmo pieno (es. dal titolo alla fine della copertina), poi si torna al solo pad.
-Deterministico: rumore con seed fisso.
+"""Parametric synthesized soundtrack (92 BPM, A minor) — originally for the RuleMCP video.
+Usage: python -I music.py <out.wav> <duration> <beat_in> <light_from> <full_from> <pad_only_from> <pad_only_to>
+                      [<cover_from> <cover_to>]
+The times are the scene starts: problem, key point, installation, summary, call to action.
+Optional: an opening cover with the full beat (e.g. from the title to the end of the cover), then back to pad only.
+Deterministic: noise with a fixed seed.
 """
 import sys
 import wave
@@ -21,7 +21,7 @@ rng = np.random.default_rng(1980)
 def hz(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 
-# Am - F - C - G, due battute (8 tempi) per accordo
+# Am - F - C - G, two bars (8 beats) per chord
 CHORDS = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62]]
 ROOTS = [45, 41, 48, 43]
 BAR = 4 * BEAT
@@ -31,21 +31,12 @@ def chord_at(sec):
     return int(sec // CH_LEN) % 4
 
 def env_sections(x_times, levels):
-    """inviluppo lineare a tratti (tempi, livelli)"""
+    """piecewise linear envelope (times, levels)"""
     return np.interp(t, x_times, levels)
 
-def onepole_lp(x, fc):
-    a = np.exp(-2 * np.pi * fc / SR)
-    y = np.empty_like(x)
-    acc = 0.0
-    for i in range(0, len(x), 1):
-        acc = (1 - a) * x[i] + a * acc
-        y[i] = acc
-    return y
-
-# ---------- pad: saw desintonizzate, filtrate ----------
-def saw(f, ph=0.0):
-    return 2 * ((t * f + ph) % 1.0) - 1
+# ---------- pad: detuned saws, filtered ----------
+# onepole_lp and saw were removed (WS8-T5): lp_fast replaced the filter and the saw is written inline
+# in the pad loop, so both functions had no caller left.
 
 pad = np.zeros(N)
 nseg = int(np.ceil(DUR / CH_LEN))
@@ -62,10 +53,10 @@ for k in range(nseg):
     att = np.clip(seg_t / 0.8, 0, 1)
     rel = np.clip((s1 - s0 - seg_t) / 0.6, 0, 1)
     pad[i0:i1] += v * att * rel
-# filtro passa-basso a blocchi (vettoriale): due passaggi di media mobile esponenziale approssimata
+# block low-pass filter (vectorized): two passes of an approximated exponential moving average
 from numpy.lib.stride_tricks import sliding_window_view  # noqa: F401
 def lp_fast(x, fc):
-    # filtro IIR via scipy-free: usa lfilter manuale vettoriale con cumsum non è esatto; uso la FFT
+    # IIR filter without scipy: a manual vectorized lfilter with cumsum is not exact; use the FFT
     X = np.fft.rfft(x)
     f = np.fft.rfftfreq(len(x), 1 / SR)
     H = 1 / np.sqrt(1 + (f / fc) ** 4)
@@ -73,9 +64,9 @@ def lp_fast(x, fc):
 pad = lp_fast(pad, 900.0)
 pad *= 0.045 * (1 + 0.15 * np.sin(2 * np.pi * 0.11 * t))
 
-# ---------- arpeggio: pluck a sedicesimi, eco ----------
+# ---------- arpeggio: sixteenth-note plucks, echo ----------
 arp = np.zeros(N)
-step = BEAT / 2  # ottavi
+step = BEAT / 2  # eighths
 pattern = [0, 1, 2, 3, 2, 1, 0, 2]
 n_steps = int(DUR / step)
 for i in range(n_steps):
@@ -91,17 +82,17 @@ for i in range(n_steps):
     tone = np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 18)
     vel = 0.75 + 0.25 * ((i % 4) == 0)
     arp[i0:i1] += tone * np.exp(-tt * 9) * vel
-# eco a 3/8 di battuta
+# echo at 3/8 of the bar
 d = int(0.75 * BEAT * SR)
 echo = np.zeros(N); echo[d:] = arp[:-d] * 0.35
 echo2 = np.zeros(N); echo2[2 * d:] = arp[:-2 * d] * 0.12
 arp = (arp + echo + echo2) * 0.05
 
-# ---------- basso ----------
+# ---------- bass ----------
 bass = np.zeros(N)
 for i in range(int(DUR / BEAT)):
     s = i * BEAT
-    if i % 2:  # solo sui tempi 1 e 3
+    if i % 2:  # only on beats 1 and 3
         continue
     f = hz(ROOTS[chord_at(s)])
     i0 = int(s * SR); i1 = min(N, i0 + int(BEAT * 1.8 * SR))
@@ -109,7 +100,7 @@ for i in range(int(DUR / BEAT)):
     bass[i0:i1] += (np.sin(2 * np.pi * f * tt) + 0.2 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt * 2.2) * np.clip(tt / 0.01, 0, 1)
 bass *= 0.11
 
-# ---------- batteria morbida ----------
+# ---------- soft drums ----------
 kick = np.zeros(N); hat = np.zeros(N)
 for i in range(int(DUR / BEAT)):
     s = i * BEAT
@@ -118,17 +109,17 @@ for i in range(int(DUR / BEAT)):
         L = int(0.35 * SR); i1 = min(N, i0 + L); tt = np.arange(i1 - i0) / SR
         fsw = 50 + 70 * np.exp(-tt * 30)
         kick[i0:i1] += np.sin(2 * np.pi * np.cumsum(fsw) / SR) * np.exp(-tt * 9)
-    # hat in levare
+    # off-beat hat
     h0 = int((s + BEAT / 2) * SR); L = int(0.06 * SR); h1 = min(N, h0 + L)
     if h0 < N:
         nz = rng.standard_normal(h1 - h0)
-        nz = np.diff(np.concatenate([[0], nz]))  # passa-alto grezzo
+        nz = np.diff(np.concatenate([[0], nz]))  # crude high-pass
         hat[h0:h1] += nz * np.exp(-np.arange(h1 - h0) / SR * 60)
 kick *= 0.16; hat *= 0.018
 
-# ---------- sezioni ----------
+# ---------- sections ----------
 #                     0    9.3  10.5  44.7 46   56.4 57   63.3 64.3 74.4 76   81.3 82.5
-E = DUR  # fine: sfuma negli ultimi 3 s
+E = DUR  # end: fades out over the last 3 s
 g_drums = env_sections([0, T_IN, T_IN + 1.2, T_LIGHT - 0.5, T_LIGHT + 0.5, T_FULL - 0.5, T_FULL + 0.5, T_PAD - 0.4, T_PAD + 0.1, T_PAD_END, T_PAD_END + 1.0, E - 3, E],
                        [0, 0,    1,          1,             0,             0,            1,            1,           0,           0,         1,                 1,     0])
 g_hat = env_sections([0, T_IN, T_IN + 1.2, T_LIGHT - 0.5, T_LIGHT + 0.5, T_FULL - 0.5, T_FULL + 0.5, T_PAD - 0.4, T_PAD + 0.1, T_PAD_END, T_PAD_END + 1.0, E - 3, E],
@@ -140,7 +131,7 @@ g_arp = env_sections([0, 1.5, T_PAD - 0.4, T_PAD + 0.6, T_PAD_END, T_PAD_END + 1
 g_pad = env_sections([0, 2.0, T_PAD - 0.4, T_PAD + 0.6, T_PAD_END, T_PAD_END + 1.0, E - 3, E],
                      [0, 1,   1,           1.5,         1.5,       1,                 1,     0])
 
-if COV:  # copertina: cassa, hat e basso pieni dal titolo alla fine, con stacco netto (0,3 s) prima della voce
+if COV:  # cover: kick, hat and bass full from the title to the end, with a hard cut (0.3 s) before the voice
     a, b = COV
     cov = env_sections([0, a - 0.05, a, b - 0.3, b], [0, 0, 1, 1, 0])
     g_drums = np.maximum(g_drums, cov)
@@ -149,15 +140,15 @@ if COV:  # copertina: cassa, hat e basso pieni dal titolo alla fine, con stacco 
 mono_core = bass * g_bass + kick * g_drums
 L = pad * g_pad + mono_core + arp * g_arp * 0.8 + hat * g_hat * 1.0
 R = pad * g_pad * 0.95 + mono_core + arp * g_arp * 1.0 + hat * g_hat * 0.8
-# piccolo allargamento del pad: ritardo di 11 ms sul destro
+# small pad widening: 11 ms delay on the right channel
 dl = int(0.011 * SR)
 R[dl:] += pad[:-dl] * g_pad[dl:] * 0.25
 st = np.stack([L, R], axis=1)
 st /= np.max(np.abs(st)) / 0.89
-if COV:  # la copertina non ha voce: musica piena; dopo, il resto scende di 8 dB (mux --music-vol va alzato di 2,5x)
+if COV:  # the cover has no voice: full music; afterwards the rest drops by 8 dB (raise mux --music-vol by 2.5x)
     REST = 0.4
     st *= env_sections([0, COV[1] - 0.2, COV[1] + 0.4, DUR], [1, 1, REST, REST])[:, None]
 pcm = (st * 32767).astype(np.int16)
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-print(f"OK {sys.argv[1]}  {DUR}s  {BPM} BPM  sezioni {T_IN} {T_LIGHT} {T_FULL} {T_PAD}-{T_PAD_END}")
+print(f"OK {sys.argv[1]}  {DUR}s  {BPM} BPM  sections {T_IN} {T_LIGHT} {T_FULL} {T_PAD}-{T_PAD_END}")

@@ -1,4 +1,4 @@
-"""Utilità condivise dagli script js-video (ricerca ffmpeg, I/O words.json, SRT)."""
+"""Shared helpers for the js-video scripts (ffmpeg lookup, words.json I/O, SRT)."""
 import json
 import os
 import shutil
@@ -28,7 +28,7 @@ def find_bin(name: str) -> str:
             if "ffmpeg" in d.name.lower():
                 for f in d.rglob(name + ".exe"):
                     return str(f)
-    raise SystemExit(f"{name} non trovato: installa con `winget install Gyan.FFmpeg` o imposta la variabile {name.upper()}")
+    raise SystemExit(f"{name} not found: install it with `winget install Gyan.FFmpeg` or set the {name.upper()} variable")
 
 
 def ffmpeg() -> str:
@@ -54,7 +54,7 @@ def srt_time(t: float) -> str:
 
 
 def words_to_cues(words, max_chars=42, gap=0.55):
-    """Raggruppa le parole in righe di sottotitolo (stessa logica di C.captions)."""
+    """Group words into subtitle lines (same logic as C.captions)."""
     cues, cur = [], None
     for w in words:
         prev = cur["words"][-1] if cur else None
@@ -70,7 +70,7 @@ def words_to_cues(words, max_chars=42, gap=0.55):
 
 
 def display_words(words):
-    """Parole da MOSTRARE: usa 'd' (testo originale) se presente; le parole con d=='' estendono la precedente."""
+    """Words to SHOW: use 'd' (original text) when present; words with d=='' extend the previous one."""
     out = []
     for w in words:
         d = w.get("d", w["w"])
@@ -93,7 +93,7 @@ def write_words(data: dict, path):
 
 
 def sentences(words, max_len=22):
-    """Raggruppa le parole in frasi (punteggiatura forte o max_len parole)."""
+    """Group words into sentences (strong punctuation or max_len words)."""
     out, cur = [], []
     for w in words:
         cur.append(w)
@@ -106,6 +106,6 @@ def sentences(words, max_len=22):
 
 
 def write_transcript_txt(data: dict, path):
-    """Trascrizione leggibile, una frase per riga con timestamp: serve per progettare le scene e scegliere le cue."""
+    """Readable transcript, one sentence per line with timestamps: used to plan scenes and pick cues."""
     out = [f"[{s['s']:7.2f} - {s['e']:7.2f}] {s['text'].strip()}" for s in sentences(data.get("words", []))]
     Path(path).write_text("\n".join(out) + "\n", encoding="utf-8")

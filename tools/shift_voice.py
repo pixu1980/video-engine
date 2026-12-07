@@ -1,8 +1,8 @@
-"""Fa partire la voce D secondi dopo (per una copertina iniziale senza parlato).
-Uso: python -I sposta_voce.py <progetto> <secondi>
-- audio/voice.mp3 resta com'è; scrive audio/voice_cover.mp3 = D s di silenzio + voce
-- words.json: tempi spostati di D, durata +D, source -> audio/voice_cover.mp3, campo "shift" (rifiuta un secondo spostamento)
-- rigenera captions.srt e transcript.txt
+"""Start the voice D seconds later (for an opening cover with no narration).
+Usage: python -I shift_voice.py <project> <seconds>
+- audio/voice.mp3 is left as it is; writes audio/voice_cover.mp3 = D s of silence + voice
+- words.json: times shifted by D, duration +D, source -> audio/voice_cover.mp3, "shift" field (refuses a second shift)
+- regenerates captions.srt and transcript.txt
 """
 import json
 import subprocess
@@ -16,7 +16,7 @@ prog, D = Path(sys.argv[1]).resolve(), float(sys.argv[2])
 wj = prog / "words.json"
 data = json.loads(wj.read_text(encoding="utf-8"))
 if data.get("shift"):
-    sys.exit(f"words.json è già spostato di {data['shift']} s: rigenera la voce prima di spostarla di nuovo")
+    sys.exit(f"words.json is already shifted by {data['shift']} s: regenerate the voice before shifting it again")
 src = prog / "audio" / "voice.mp3"
 out = prog / "audio" / "voice_cover.mp3"
 ms = int(round(D * 1000))
@@ -31,6 +31,6 @@ data["duration"] = round(data["duration"] + D, 3)
 data["source"] = "audio/voice_cover.mp3"
 data["shift"] = D
 wj.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-write_srt(display_words(data["words"]), prog / "captions.srt")   # come tts_edge.py: mostra "pnpm", non la forma parlata
+write_srt(display_words(data["words"]), prog / "captions.srt")   # like tts_edge.py: show "pnpm", not the spoken form
 write_transcript_txt(data, prog / "transcript.txt")
-print(f"OK {prog.name}: voce spostata di {D} s, durata {data['duration']} s -> {out.name}")
+print(f"OK {prog.name}: voice shifted by {D} s, duration {data['duration']} s -> {out.name}")

@@ -1,9 +1,9 @@
-"""Contact sheet di un MP4 già codificato (controllo finale del file reale).
+"""Contact sheet of an already encoded MP4 (final check of the real file).
 
-uso: python -I contact_sheet.py <video.mp4> [--n 16] [--cols 4] [--width 480] [--out sheet.png]
-     python -I contact_sheet.py <video.mp4> --times 3.2,7.5,12   (fotogrammi a tempi precisi)
+usage: python -I contact_sheet.py <video.mp4> [--n 16] [--cols 4] [--width 480] [--out sheet.png]
+     python -I contact_sheet.py <video.mp4> --times 3.2,7.5,12   (frames at exact times)
 
-Per l'iterazione durante lo sviluppo è più veloce `render.mjs --sheet` (non serve codificare il video).
+While iterating during development `render.mjs --sheet` is faster (no video encoding needed).
 """
 import argparse
 import subprocess
@@ -41,7 +41,7 @@ def main():
             subprocess.run([ffmpeg(), "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(vid), "-frames:v", "1", "-vf", vf, str(f)], check=True)
             files.append(f)
         rows = -(-len(files) // a.cols)
-        # riempi l'ultima riga duplicando l'ultimo frame (xstack richiede griglia piena)
+        # fill the last row by duplicating the last frame (xstack needs a full grid)
         while len(files) < rows * a.cols:
             files.append(files[-1])
         inputs = []
@@ -55,7 +55,7 @@ def main():
             cells.append(f"{x}_{y}")
         subprocess.run([ffmpeg(), "-v", "error", "-y", *inputs, "-filter_complex",
                         f"xstack=inputs={len(files)}:layout={'|'.join(cells)}:fill=black", "-frames:v", "1", str(out)], check=True)
-    print(f"Contact sheet: {out}  ({len(times)} fotogrammi su {dur:.1f}s)")
+    print(f"Contact sheet: {out}  ({len(times)} frames over {dur:.1f}s)")
 
 
 if __name__ == "__main__":

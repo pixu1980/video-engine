@@ -1,6 +1,6 @@
-"""Tavole dello storyboard: 2 colonne x 7 righe da storyboard/_index.json.
-Da usare dopo render.mjs <progetto> --still scenes, per stampare o condividere lo storyboard. Richiede Pillow.
-Uso: python -I tools/tavole_storyboard.py videos/<progetto>"""
+"""Storyboard sheets: 2 columns x 7 rows from storyboard/_index.json.
+Use it after render.mjs <project> --still scenes, to print or share the storyboard. Requires Pillow.
+Usage: python -I tools/storyboard_sheets.py videos/<project>"""
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -24,6 +24,6 @@ for p in range(0, len(frames), per):
         dr.text((x + 4, y + 6), f['label'], fill='#c6f432', font=font)
         im = Image.open(sb / f['file']).convert('RGB').resize((TW, TH), Image.LANCZOS)
         sheet.paste(im, (x, y + LAB))
-    out = sb / f'tavole_{p // per + 1}.png'
+    out = sb / f'sheets_{p // per + 1}.png'
     sheet.save(out)
     print(out)

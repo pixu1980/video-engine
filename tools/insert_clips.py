@@ -1,11 +1,11 @@
-"""Monta clip esterne (es. Google Flow / Veo) a tutto schermo sopra un video js-video, nelle pause della narrazione.
+"""Insert external clips (e.g. Google Flow / Veo) full screen over a js-video video, in the narration pauses.
 
-Uso:
-  python -I tools/monta_clip.py <progetto> --clip assets/clip/01-intro.mp4@20.2 --clip ...@98.7 [--out out/final.mp4]
+Usage:
+  python -I tools/insert_clips.py <project> --clip assets/clip/01-intro.mp4@20.2 --clip ...@98.7 [--out out/final.mp4]
 
-- base video: <progetto>/out/video.mp4 (render.mjs), voce: <progetto>/audio/voice.mp3
-- ogni clip: scalata a 1920x1080 (lanczos), dissolvenza 0.2 s in entrata e in uscita, il suo audio mescolato alla voce
-- audio finale normalizzato a -16 LUFS (come mux.py)
+- base video: <project>/out/video.mp4 (render.mjs), voice: <project>/audio/voice.mp3
+- every clip: scaled to 1920x1080 (lanczos), 0.2 s fade in and out, its audio mixed with the voice
+- final audio normalized to -16 LUFS (like mux.py)
 """
 import argparse, json, shutil, subprocess, sys
 from pathlib import Path
@@ -17,10 +17,10 @@ def ffbin(name):
         return p
     for c in Path.home().glob(f"AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg*/ffmpeg-*/bin/{name}.exe"):
         return str(c)
-    sys.exit(f"{name} non trovato")
+    sys.exit(f"{name} not found")
 
 
-def durata(f):
+def duration(f):
     out = subprocess.run([ffbin("ffprobe"), "-v", "error", "-show_entries", "format=duration", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout
     return float(json.loads(out)["format"]["duration"])
 
@@ -29,8 +29,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
     ap.add_argument("--clip", action="append", required=True,
-                    help="file@inizio[@fine] (percorso relativo al progetto). Con @fine la clip copre tutto l'intervallo: "
-                         "primo fotogramma fermo per --pad-in s (la voce parte dopo), ultimo fermo fino a fine")
+                    help="file@start[@end] (path relative to the project). With @end the clip covers the whole interval: "
+                         "first frame frozen for --pad-in s (the voice starts later), last frame frozen until the end")
     ap.add_argument("--pad-in", type=float, default=0.4)
     ap.add_argument("--video", default="out/video.mp4")
     ap.add_argument("--voice", default="audio/voice.mp3")
@@ -51,7 +51,7 @@ def main():
     amix = ["[1:a]"]
     for i, (f, t, end) in enumerate(clips):
         k = i + 2
-        d0 = durata(f)
+        d0 = duration(f)
         pin = a.pad_in if end is not None else 0.0
         pout = max(0.0, end - t - pin - d0) if end is not None else 0.0
         d = pin + d0 + pout
@@ -64,8 +64,8 @@ def main():
         ms = int(round((t + pin) * 1000))
         fa.append(f"[{k}:a]aresample=48000,volume={a.clip_vol},adelay={ms}|{ms}[a{i}]")
         amix.append(f"[a{i}]")
-    fa.append(f"[1:a]aresample=48000[voce]")
-    amix[0] = "[voce]"
+    fa.append(f"[1:a]aresample=48000[voice]")
+    amix[0] = "[voice]"
     fa.append(f"{''.join(amix)}amix=inputs={len(amix)}:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
     graph = ";".join(fv + fa)
     out = P / a.out
@@ -73,7 +73,7 @@ def main():
            "-map", last, "-map", "[aout]", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)]
     subprocess.run(cmd, check=True)
-    print(f"OK: {out} ({durata(out):.1f}s)")
+    print(f"OK: {out} ({duration(out):.1f}s)")
 
 
 if __name__ == "__main__":

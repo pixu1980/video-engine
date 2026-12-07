@@ -1,11 +1,11 @@
-"""Unisce il video renderizzato con voce (+ musica opzionale) e sottotitoli -> out/final.mp4
+"""Join the rendered video with the voice (+ optional music) and subtitles -> out/final.mp4
 
-uso: python -I mux.py <cartella-progetto> [--video out/video.mp4] [--audio audio/voice.mp3]
-                     [--music musica.mp3 --music-vol 0.12] [--offset 0.0] [--no-subs] [--out out/final.mp4]
+usage: python -I mux.py <project-folder> [--video out/video.mp4] [--audio audio/voice.mp3]
+                     [--music music.mp3 --music-vol 0.12] [--offset 0.0] [--no-subs] [--out out/final.mp4]
 
-- La voce viene normalizzata a -16 LUFS (standard YouTube/social).
-- La musica (opzionale) va sotto la voce con ducking automatico.
-- captions.srt viene incorporato come sottotitolo attivabile (lingua ita).
+- The voice is normalized to -16 LUFS (YouTube/social standard).
+- The music (optional) sits under the voice with automatic ducking.
+- captions.srt is embedded as a switchable subtitle track (language ita).
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--audio", default=None, help="default: 'source' in words.json")
     ap.add_argument("--music", default=None)
     ap.add_argument("--music-vol", type=float, default=0.12)
-    ap.add_argument("--offset", type=float, default=0.0, help="ritardo della voce in secondi")
+    ap.add_argument("--offset", type=float, default=0.0, help="voice delay in seconds")
     ap.add_argument("--no-subs", action="store_true")
     ap.add_argument("--out", default="out/final.mp4")
     a = ap.parse_args()
@@ -72,7 +72,7 @@ def main():
     cmd += ["-movflags", "+faststart", str(out)]
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(cmd, check=True)
-    print(f"OK: {out}  ({media_duration(out):.1f}s, audio={'si' if audio or a.music else 'no'}, sottotitoli={'si' if use_subs else 'no'})")
+    print(f"OK: {out}  ({media_duration(out):.1f}s, audio={'yes' if audio or a.music else 'no'}, subtitles={'yes' if use_subs else 'no'})")
 
 
 if __name__ == "__main__":

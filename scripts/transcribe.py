@@ -1,11 +1,11 @@
-"""Trascrive un audio registrato con faster-whisper e produce la linea temporale per il video.
+"""Transcribe a recorded audio file with faster-whisper and build the timeline for the video.
 
-uso: python -I transcribe.py <audio> <cartella-progetto> [--model small|medium|large-v3] [--lang it] [--prompt "glossario"]
+usage: python -I transcribe.py <audio> <project-folder> [--model small|medium|large-v3] [--lang it] [--prompt "glossary"]
 
-Output nella cartella progetto:
-  words.json      {source, duration, words:[{w,s,e}], segments:[{text,s,e}]}  <- letto dal runtime (cue)
-  transcript.txt  segmenti con timestamp (per scrivere le scene)
-  captions.srt    sottotitoli
+Output in the project folder:
+  words.json      {source, duration, words:[{w,s,e}], segments:[{text,s,e}]}  <- read by the runtime (cues)
+  transcript.txt  segments with timestamps (used to write the scenes)
+  captions.srt    subtitles
 """
 import argparse
 import os
@@ -16,6 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jsv_common import ffmpeg, media_duration, write_srt, write_transcript_txt, write_words  # noqa: E402
 
+# Italian legal vocabulary used as the default Whisper hint (domain data, not UI text):
+# override it with --prompt for other subjects.
 DEFAULT_PROMPT = ("Lezione per concorsi pubblici. Costituzione, legge 241 del 1990, decreto legislativo, "
                   "pubblica amministrazione, procedimento amministrativo, articolo, comma, TAR, Consiglio di Stato.")
 
@@ -24,17 +26,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("audio")
     ap.add_argument("project")
-    ap.add_argument("--model", default="small", help="tiny|base|small|medium|large-v3 (più grande = più preciso e lento)")
+    ap.add_argument("--model", default="small", help="tiny|base|small|medium|large-v3 (bigger = more accurate and slower)")
     ap.add_argument("--lang", default="it")
-    ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="glossario/contesto per migliorare termini tecnici")
+    ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="glossary/context to improve technical terms")
     ap.add_argument("--device", default="cpu")
     args = ap.parse_args()
 
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     import warnings
     warnings.filterwarnings("ignore")
-    # PyAV (usato da faster-whisper solo per decodificare) può essere bloccato da Windows Smart App Control:
-    # decodifichiamo noi con ffmpeg e passiamo i campioni (16 kHz mono float32) direttamente al modello.
+    # PyAV (used by faster-whisper only to decode) can be blocked by Windows Smart App Control:
+    # we decode with ffmpeg ourselves and hand the samples (16 kHz mono float32) to the model.
     try:
         import av  # noqa: F401
     except Exception:
@@ -46,7 +48,7 @@ def main():
     audio = Path(args.audio).resolve()
     proj = Path(args.project).resolve()
     proj.mkdir(parents=True, exist_ok=True)
-    print(f"Carico modello {args.model} ({args.device})...", flush=True)
+    print(f"Loading model {args.model} ({args.device})...", flush=True)
     model = WhisperModel(args.model, device=args.device, compute_type="int8" if args.device == "cpu" else "float16")
     pcm = subprocess.run([ffmpeg(), "-v", "error", "-i", str(audio), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
                          capture_output=True, check=True).stdout
@@ -74,9 +76,9 @@ def main():
     write_transcript_txt(data, proj / "transcript.txt")
     write_srt(words, proj / "captions.srt")
     low = [w for w in words if w.get("p", 1) < 0.5]
-    print(f"\nOK: {len(words)} parole, {len(segs)} segmenti, durata {data['duration']:.1f}s -> {proj / 'words.json'}")
+    print(f"\nOK: {len(words)} words, {len(segs)} segments, duration {data['duration']:.1f}s -> {proj / 'words.json'}")
     if low:
-        print(f"ATTENZIONE: {len(low)} parole a bassa confidenza (verifica termini giuridici/numeri):")
+        print(f"WARNING: {len(low)} low-confidence words (check legal terms/numbers):")
         print("  " + ", ".join(f"{w['w']}@{w['s']:.1f}s" for w in low[:40]))
 
 

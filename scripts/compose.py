@@ -1,9 +1,9 @@
-"""Sovrappone un livello js-video trasparente (render.mjs --alpha) a un video di base, es. clip girate o generate con l'AI.
+"""Overlay a transparent js-video layer (render.mjs --alpha) on top of a base video, e.g. shot or AI-generated clips.
 
-uso: python -I compose.py <cartella-progetto> --base <video.mp4> [--overlay out/overlay.mov] [--out out/final.mp4] [--loudnorm]
+usage: python -I compose.py <project-folder> --base <video.mp4> [--overlay out/overlay.mov] [--out out/final.mp4] [--loudnorm]
 
-Il video di base dà immagine e audio; il livello porta testi, sottotitoli, logo e card.
-Base e livello devono avere la stessa risoluzione; se le durate differiscono vince la più corta.
+The base video provides picture and audio; the layer carries texts, subtitles, logo and cards.
+Base and layer must have the same resolution; if the durations differ, the shorter one wins.
 """
 import argparse
 import subprocess
@@ -17,10 +17,10 @@ from jsv_common import ffmpeg, media_duration  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
-    ap.add_argument("--base", required=True, help="video sotto il livello (immagine + audio)")
+    ap.add_argument("--base", required=True, help="video under the layer (picture + audio)")
     ap.add_argument("--overlay", default="out/overlay.mov")
     ap.add_argument("--out", default="out/final.mp4")
-    ap.add_argument("--loudnorm", action="store_true", help="normalizza il volume (-16 LUFS, come mux.py)")
+    ap.add_argument("--loudnorm", action="store_true", help="normalize loudness (-16 LUFS, like mux.py)")
     ap.add_argument("--crf", type=int, default=18)
     args = ap.parse_args()
 
@@ -29,12 +29,12 @@ def main():
     base, overlay, out = rel(args.base), rel(args.overlay), rel(args.out)
     for f in (base, overlay):
         if not f.exists():
-            raise SystemExit(f"manca {f}")
+            raise SystemExit(f"missing {f}")
     out.parent.mkdir(parents=True, exist_ok=True)
 
     db, do = media_duration(base), media_duration(overlay)
     if abs(db - do) > 0.1:
-        print(f"ATTENZIONE: base {db:.2f}s, livello {do:.2f}s: il risultato dura {min(db, do):.2f}s")
+        print(f"WARNING: base {db:.2f}s, layer {do:.2f}s: the result lasts {min(db, do):.2f}s")
 
     cmd = [ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-i", str(base), "-i", str(overlay),
            "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1,format=yuv420p[v]",
