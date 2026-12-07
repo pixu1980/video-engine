@@ -28,7 +28,7 @@ one of them cost a batch that the rule below would have shortened.
 | architect | [audit](../audits/architect.md) | [review](../reviews/architect.md) | [plan](architect.md) | 12 | WS1-WS8 of `_electron-app.md` |
 | privacy | [audit](../audits/privacy.md) | [review](../reviews/privacy.md) | [plan](privacy.md) | 10 | WS6 and WS7 of `_electron-app.md` |
 | security | [audit](../audits/security.md) | [review](../reviews/security.md) | [plan](security.md) | 5 | WS6 and WS7 of `_electron-app.md` |
-| oss | [audit](../audits/oss.md) | [review](../reviews/oss.md) | [plan](oss.md) | 6 | first public release and outside PRs |
+| oss | [audit](../audits/oss.md) | [review](../reviews/oss.md) | [plan](oss.md) | 5 | first public release and outside PRs |
 
 ## Orchestration
 

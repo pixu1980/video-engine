@@ -89,6 +89,6 @@ Shared files: -
 - [ ] **WS3-T2 - Step 11 - O11 (low)**: Skill metadata is incomplete. SKILL.md front matter has name and description only, so a consumer cannot pin a version or read the license.
   - [ ] **WS3-T2.1 - 11.1**: Add version and license keys to the front matter and keep version in step with O3.
   - [ ] **WS3-T2.2 - 11.2**: Gate: front matter parses and version equals package.json.
-- [ ] **WS3-T3 - Step 12 - O9 (low)**: The committed demo GIF has no provenance note. A reader cannot tell how it was produced or regenerate it.
-  - [ ] **WS3-T3.1 - 12.1**: Add a caption line: generated from examples/mindmap with the still and sheet commands.
-  - [ ] **WS3-T3.2 - 12.2**: Gate: the README line names the exact command.
+- [x] **WS3-T3 - Step 12 - O9 (low)**: Done, commits 656cd61 and 3eb29bc. The first added the provenance sentence; the second replaced it with the exact command, `node scripts/render.mjs examples/mindmap --still scenes --sheet scenes`, because naming the tool without the flags leaves a reader unable to regenerate the frames. The gate is `tests/node/readme.test.mjs`: the sentence names the command and `examples/mindmap` exists.
+  - [x] **WS3-T3.1 - 12.1**: Add a caption line: generated from examples/mindmap with the still and sheet commands.
+  - [x] **WS3-T3.2 - 12.2**: Gate: the README line names the exact command.
