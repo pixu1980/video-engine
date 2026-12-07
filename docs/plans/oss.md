@@ -82,10 +82,10 @@ Shared files: -
 
 ### WS3 - low
 
-- [ ] **WS3-T1 - Step 10 - O10 (low)**: Dependency licenses are unrecorded. Playwright and playwright-core are Apache-2.0 and compatible, but no third-party notice exists.
-  - [ ] **WS3-T1.1 - 10.1**: Write THIRD-PARTY.md with package, version, license and link.
-  - [ ] **WS3-T1.2 - 10.2**: Add a script that regenerates the list from the lockfile.
-  - [ ] **WS3-T1.3 - 10.3**: Gate: the script output matches THIRD-PARTY.md.
+- [x] **WS3-T1 - Step 10 - O10 (low)**: Done, commit ac0b051. `tools/notices.mjs` generates `docs/third-party/notices.md` from `pnpm-lock.yaml` plus each installed manifest (99 packages, license read from the pnpm store including its peer suffix), and `--check` fails in both directions. The artifact opens with the delivery forms, because the `Ships in the app` column has no answer without them: source checkout today, Electron bundle when built, Playwright browsers downloaded at install. `playwright` is the single package marked yes; the browsers sit in their own section labelled not shipped, with where their notices live. ADR 014 carries the accepted set (MPL-2.0 for file-level copyleft, BlueOak-1.0.0 for `graceful-fs`) and the rule that an UNKNOWN or missing license fails the gate rather than being recorded. Gate: `tests/node/notices.test.mjs` 6/6, including one extra row and one missing row both failing.
+  - [x] **WS3-T1.1 - 10.1**: Write THIRD-PARTY.md with package, version, license and link.
+  - [x] **WS3-T1.2 - 10.2**: Add a script that regenerates the list from the lockfile.
+  - [x] **WS3-T1.3 - 10.3**: Gate: the script output matches THIRD-PARTY.md.
 - [ ] **WS3-T2 - Step 11 - O11 (low)**: Skill metadata is incomplete. SKILL.md front matter has name and description only, so a consumer cannot pin a version or read the license.
   - [ ] **WS3-T2.1 - 11.1**: Add version and license keys to the front matter and keep version in step with O3.
   - [ ] **WS3-T2.2 - 11.2**: Gate: front matter parses and version equals package.json.
