@@ -70,6 +70,12 @@ questions on three points:
 Keep a pull request to one concern. A diff a reader can hold in their head gets merged faster than a
 perfect one they have to page through.
 
+## Decisions
+
+A structural change starts as a decision, not as a diff. Write the ADR next to the code, in
+[docs/adr](docs/adr/ADR.md), and link it from the pull request. The rules are in [GOVERNANCE.md](GOVERNANCE.md):
+who decides, how a decision is superseded, and why an ADR that contradicts an old one is a new file.
+
 ## Conduct
 
 Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report a problem to the address named
