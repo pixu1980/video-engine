@@ -40,6 +40,11 @@ There is no funding program, no sponsor, and no donor channel today. A donation 
 review, a merge, or a decision: work is accepted on its merits, and nothing here changes when money appears.
 If that ever changes, it changes in this section, in a commit, and with an ADR.
 
+## Trademarks
+
+Other projects' names are used to refer to those projects and to nothing else. The rules, the state of the
+committed examples and the takedown path are in [TRADEMARKS.md](TRADEMARKS.md).
+
 ## Conduct
 
 Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), which names the address to report to.

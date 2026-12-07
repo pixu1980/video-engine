@@ -252,6 +252,7 @@ The times passed to `music.py` are the scene starts (`render.mjs --meta`): if th
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): the Contributor Covenant 2.1, with the address to report to.
 - [CHANGELOG.md](CHANGELOG.md): what each release changed, generated from the commit log.
 - [GOVERNANCE.md](GOVERNANCE.md): who decides, how a decision is proposed and superseded, and the funding rule.
+- [TRADEMARKS.md](TRADEMARKS.md): how other projects' names are used here, and what happens on a takedown request.
 - [docs/adr](docs/adr/ADR.md): the decisions, from the declarative scene format to this release gate.
 - [NOTICE](NOTICE): the upstream project and what this fork adds.
 

@@ -70,15 +70,15 @@ Shared files: -
   - [x] **WS2-T4.1 - 7.1**: Write GOVERNANCE.md: maintainer, how decisions are made (ADR plus PR review), how to propose one, conflict rule between maintainer and donors.
   - [x] **WS2-T4.2 - 7.2**: Link docs/adr from README and CONTRIBUTING.
   - [x] **WS2-T4.3 - 7.3**: Gate: GOVERNANCE names the ADR folder and the PR review rule.
-- [ ] **WS2-T5 - Step 8 - O7 (medium)**: Funding is undocumented. There is no FUNDING.yml or sponsor section, and the only donor-facing text is a third-party credit inside an example.
-  - [ ] **WS2-T5.1 - 8.1**: State funding policy in GOVERNANCE: none today, or a listed channel.
-  - [ ] **WS2-T5.2 - 8.2**: If a channel exists, add .github/FUNDING.yml and a README section.
-  - [ ] **WS2-T5.3 - 8.3**: Separate donor influence from technical decisions in one sentence.
-  - [ ] **WS2-T5.4 - 8.4**: Gate: GOVERNANCE and README agree on the funding state.
-- [ ] **WS2-T6 - Step 9 - O8 (medium)**: Third-party trademarks are used without a policy. The RuleMCP examples carry the name and a disclaimer, but no document states rules for names, logos and takedowns.
-  - [ ] **WS2-T6.1 - 9.1**: Add TRADEMARKS.md: names belong to their owners, examples are unofficial, no logo redistribution, takedown contact.
-  - [ ] **WS2-T6.2 - 9.2**: Review the committed examples against the policy and adjust wording.
-  - [ ] **WS2-T6.3 - 9.3**: Gate: no committed file ships a third-party logo.
+- [x] **WS2-T5 - Step 8 - O7 (medium)**: Done by e94b5ea, no commit of its own. 8.1 and 8.3 are `GOVERNANCE.md:37-43`: there is no funding program, no sponsor and no channel, and the second sentence says a donation is never a condition for a review, a merge or a decision. **8.2 was not done on purpose**: its condition is false, and a `.github/FUNDING.yml` with no channel would be a claim rather than a policy. 8.4 holds by construction, because there is one home for the statement and the README links it instead of repeating it.
+  - [x] **WS2-T5.1 - 8.1**: State funding policy in GOVERNANCE: none today, or a listed channel.
+  - [x] **WS2-T5.2 - 8.2**: If a channel exists, add .github/FUNDING.yml and a README section.
+  - [x] **WS2-T5.3 - 8.3**: Separate donor influence from technical decisions in one sentence.
+  - [x] **WS2-T5.4 - 8.4**: Gate: GOVERNANCE and README agree on the funding state.
+- [x] **WS2-T6 - Step 9 - O8 (medium)**: Done, commit PENDING2. `TRADEMARKS.md` states the four rules the item asks for: names belong to their owners, no logo or wordmark is redistributed, every example that carries a third-party name is unofficial, and a takedown request from an owner is honoured in the next commit. It also says what this project cannot claim: `video-engine` carries no registered trademark, while `js-video-engine` belongs to its author and is credited in NOTICE. 9.2: the two RuleMCP examples carry an `unofficial` line on the cover; `examples/mindmap` names no third party. 9.3 is `tests/node/trademark.test.mjs`: the policy clauses, the disclaimer in the scenes, and no committed image whose name says logo, brand or wordmark. That last check reads `git ls-files`, not the working tree, because `videos/` is gitignored and holds screenshots that were never committed.
+  - [x] **WS2-T6.1 - 9.1**: Add TRADEMARKS.md: names belong to their owners, examples are unofficial, no logo redistribution, takedown contact.
+  - [x] **WS2-T6.2 - 9.2**: Review the committed examples against the policy and adjust wording.
+  - [x] **WS2-T6.3 - 9.3**: Gate: no committed file ships a third-party logo.
 
 ### WS3 - low
 
