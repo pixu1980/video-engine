@@ -10,3 +10,11 @@ __pycache__/
 **/transcript.txt
 **/captions.srt
 videos/
+.venv/
+.busy.json
+docs/sidecar/artifacts/logs/
+docs/sidecar/runs/
+docs/sidecar/watch.pid
+docs/sidecar/turn.json
+docs/sidecar/idle-state.json
+docs/sidecar/report-integrity.json

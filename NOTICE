@@ -1,0 +1,13 @@
+video-engine
+Copyright (c) 2026 Emilian Opisu
+
+This project is a derivative work of js-video-engine by fracabu
+(https://github.com/fracabu/js-video-engine), used under the MIT License.
+
+The original copyright notice and the MIT text are kept in LICENSE, unchanged.
+Changes made here: the Electron shell (app/), the JSON contracts under schemas/,
+the themes under engine/themes/, the job protocol in scripts/jobrun.mjs, and the
+test suite. Nothing in the original engine was relicensed.
+
+Third-party components keep their own licenses; see package.json for the pinned
+versions and their upstream repositories.

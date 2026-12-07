@@ -1,228 +1,235 @@
-# js-video-engine
+# video-engine
 
-**Video animati scritti in JavaScript e renderizzati in MP4.** Gratis, in locale, senza editor video:
-lezioni, explainer, quiz, short verticali, mappe mentali.
+**Animated videos written in JavaScript and rendered to MP4.** Free, local, no video editor:
+lessons, explainers, quizzes, vertical shorts, mind maps.
 
-<p align="center"><img src="docs/mappa-mentale.gif" width="720" alt="Mappa mentale animata con telecamera, resa con js-video-engine"></p>
+A fork of [js-video-engine](https://github.com/fracabu/js-video-engine) by fracabu, kept under the MIT
+License. This repository adds the Electron shell, the JSON contracts and the test suite. Attribution is
+in [NOTICE](NOTICE).
 
-> *In English:* a small engine that turns JavaScript scenes into MP4 videos. Each frame is a pure function of time
+<p align="center"><img src="docs/mind-map.gif" width="720" alt="Animated mind map with camera, rendered with js-video-engine"></p>
+
+> A small engine that turns JavaScript scenes into MP4 videos. Each frame is a pure function of time
 > drawn on a Canvas by headless Chromium (Playwright) and piped into FFmpeg; a voice track (Edge TTS or a recorded
 > voice transcribed with Whisper) drives the timing, so elements appear when the narrator names them.
-> Docs and comments are in Italian.
 
 ---
 
-## L'idea
+## The idea
 
-**Un fotogramma è una funzione del tempo.** In `scenes.js` ogni scena ha una funzione `draw(ctx, S)` che, dato
-l'istante `t`, disegna su un canvas lo stato esatto di quel momento. Niente timer, niente stato che si accumula:
-stesso `t`, stesso fotogramma. Ne seguono tre cose utili:
+**A frame is a function of time.** In `scenes.js` every scene has a `draw(ctx, S)` function that, given
+the instant `t`, draws the exact state of that moment on a canvas. No timers, no accumulated state:
+same `t`, same frame. Three useful consequences:
 
-- si può **guardare qualsiasi istante** come PNG senza rendere tutto il video (storyboard, contact sheet);
-- il render si **divide su più processi** senza differenze tra un pezzo e l'altro;
-- la **voce detta i tempi**: ogni elemento entra quando il narratore lo nomina (`at: '@frase detta'`).
+- you can **look at any instant** as a PNG without rendering the whole video (storyboard, contact sheet);
+- the render **splits across several processes** with no differences between one chunk and another;
+- the **voice sets the times**: every element enters when the narrator names it (`at: '@spoken phrase'`).
 
 ```
-script.txt ─► Edge TTS ─► voice.mp3 + words.json (tempo di ogni parola)
-                 oppure voce registrata ─► Whisper ─┘
+script.txt ─► Edge TTS ─► voice.mp3 + words.json (time of every word)
+                 or recorded voice ─► Whisper ─┘
                                    │
-scenes.js (Canvas 2D) ◄── cue '@frase': gli elementi entrano quando la voce li nomina
+scenes.js (Canvas 2D) ◄── cue '@phrase': elements enter when the voice names them
    │
    ▼
-Chromium headless (Playwright): per ogni t → fotogramma ─► FFmpeg ─► video.mp4
+Headless Chromium (Playwright): for every t → frame ─► FFmpeg ─► video.mp4
    │
    ▼
-mux.py: + voce + musica (abbassata sotto il parlato) + sottotitoli ─► final.mp4
-sfx.py: + effetti sonori agli istanti dichiarati in scenes.js (facoltativo)
+mux.py: + voice + music (lowered under speech) + subtitles ─► final.mp4
+sfx.py: + sound effects at the instants declared in scenes.js (optional)
 ```
 
-## Requisiti
+## Requirements
 
-| Cosa | Perché | Come |
+| What | Why | How |
 |---|---|---|
-| Node.js 20+ | render | `npm install` e poi `npx playwright install chromium` |
-| FFmpeg | codifica video e audio | nel `PATH` (Windows: `winget install Gyan.FFmpeg`) |
-| Python 3.10+ | voce, mux, strumenti | `pip install edge-tts` |
-| facoltativo | trascrivere una voce registrata | `pip install faster-whisper` |
-| facoltativo | tavole dello storyboard | `pip install pillow` |
+| Node.js 20+ | render | `npm install` and then `npx playwright install chromium` |
+| FFmpeg | video and audio encoding | on the `PATH` (Windows: `winget install Gyan.FFmpeg`) |
+| Python 3.10+ | voice, mux, tools | `pip install edge-tts` |
+| optional | transcribe a recorded voice | `pip install faster-whisper` |
+| optional | storyboard sheets | `pip install pillow` |
 
-`python scripts/check_deps.py` controlla tutto e stampa i comandi per ciò che manca.
+`python scripts/check_deps.py` checks everything and prints the commands for what is missing.
 
-I temi usano font di sistema Windows (Segoe UI, Consolas); su macOS e Linux il browser usa i font di ripiego,
-oppure si dichiarano font propri nel tema (`fontFaces`).
+**Python versions.** The local venv on the development machine runs a newer interpreter than CI, so a
+construct that only newer Python accepts would pass locally. Two gates close that gap: `ruff.toml`
+sets `target-version = "py311"`, so `pnpm lint` parses every script with 3.11 grammar, and the CI
+workflow runs the suites on 3.11 itself. Syntax is caught locally, runtime differences are caught in
+CI, and that split is deliberate.
 
-## Avvio rapido
+The themes use Windows system fonts (Segoe UI, Consolas); on macOS and Linux the browser falls back
+to its default fonts, or declare your own in the theme (`fontFaces`).
+
+## Quick start
 
 ```bash
-git clone https://github.com/fracabu/js-video-engine && cd js-video-engine
+git clone https://github.com/pixu1980/video-engine && cd video-engine
 npm install && npx playwright install chromium
 python scripts/check_deps.py
 
-# 1. un progetto nuovo, con lo scenes.js d'esempio del formato
-python scripts/new_project.py mio-video --root videos --format lezione     # oppure --format short (9:16)
+# 1. a new project, with the example scenes.js of the format
+python scripts/new_project.py my-video --root videos --format lesson     # or --format short (9:16)
 
-# 2. la voce: scrivi videos/mio-video/script.txt, poi
-python scripts/tts_edge.py videos/mio-video/script.txt videos/mio-video --voice it-IT-IsabellaNeural
+# 2. the voice: write videos/my-video/script.txt, then
+python scripts/tts_edge.py videos/my-video/script.txt videos/my-video --voice it-IT-IsabellaNeural
 
-# 3. guarda prima di rendere
-node scripts/render.mjs videos/mio-video --meta              # tempi delle scene e cue trovate
-node scripts/render.mjs videos/mio-video --still scenes      # un PNG per scena + storyboard/_board.png
-node scripts/render.mjs videos/mio-video --serve             # anteprima con audio: http://127.0.0.1:5173/?play
+# 3. look before rendering
+node scripts/render.mjs videos/my-video --meta              # scene times and cues found
+node scripts/render.mjs videos/my-video --still scenes      # one PNG per scene + storyboard/_board.png
+node scripts/render.mjs videos/my-video --serve             # preview with audio: http://127.0.0.1:5173/?play
 
-# 4. render e montaggio finale
-node scripts/render.mjs videos/mio-video --workers 4         # -> out/video.mp4
-python scripts/mux.py videos/mio-video                       # -> out/final.mp4 (voce a -16 LUFS + sottotitoli)
+# 4. render and final edit
+node scripts/render.mjs videos/my-video --workers 4         # -> out/video.mp4
+python scripts/mux.py videos/my-video                       # -> out/final.mp4 (voice at -16 LUFS + subtitles)
 ```
 
-Per provare il motore senza voce: `node scripts/render.mjs examples/mappa-mentale` (30 s, tempi scritti a mano).
+To try the engine without a voice: `node scripts/render.mjs examples/mindmap` (30 s, hand-written times).
 
-## Una scena in poche righe
+## A scene in a few lines
 
 ```js
 const { C } = JSV;
 
 JSV.defineVideo({
   width: 1920, height: 1080, fps: 30,
-  duration: 'audio',                  // durata = voce + una breve coda
-  theme: 'istituzionale',
+  duration: 'audio',                  // duration = voice + a short tail
+  theme: 'institutional',
   scenes: [
-    { id: 'titolo', start: 0, draw(ctx, S) {
-      C.title(ctx, S, { kicker: 'Lezione 3', title: 'I principi dell\'**azione amministrativa**' });
+    { id: 'title', start: 0, draw(ctx, S) {
+      C.title(ctx, S, { kicker: 'Lesson 3', title: 'The principles of **administrative action**' });
     } },
-    { id: 'punti', start: '@la legalità', draw(ctx, S) {   // la scena parte quando la voce dice "la legalità"
+    { id: 'points', start: '@la legalità', draw(ctx, S) {   // the scene starts when the voice says "la legalità"
       C.bullets(ctx, S, { x: 160, y: 270, w: 1300, items: [
-        { text: 'agisce **solo** nei casi previsti dalla legge', at: '@solo nei casi' },
-        { text: '==imparzialità== verso tutti', at: '@l\'imparzialità' },
+        { text: 'acts **only** in the cases provided by law', at: '@solo nei casi' },
+        { text: '==impartiality== towards everyone', at: '@l\'imparzialità' },
       ] });
     } },
   ],
 });
 ```
 
-- `S.lt` è il tempo locale della scena, `S.pr(at, durata, easing)` l'avanzamento di un'animazione, `S.rng()` il caso
-  deterministico.
-- Testo ricco nei componenti: `**accento**`, `==evidenziatore==`, `\n` per andare a capo.
-- **Regola del motore**: dentro `scenes.js` niente `Math.random()`, `Date.now()`, `setTimeout`, `requestAnimationFrame`.
-- Una cue deve combaciare con parole consecutive della trascrizione (`transcript.txt`); maiuscole, accenti e
-  punteggiatura non contano, ma una parola con l'apostrofo è una parola sola: la voce dice "l'imparzialità",
-  quindi la cue è `'@l\'imparzialità'`, non `'@imparzialità'`. Una cue che non si trova ferma il render con un errore
-  chiaro, invece di sbagliare i tempi in silenzio; `tools/controlla_cue.py` le controlla tutte prima.
+- `S.lt` is the local time of the scene, `S.pr(at, duration, easing)` the progress of an animation, `S.rng()` deterministic random.
+- Rich text in the components: `**accent**`, `==highlighter==`, `\n` for a line break.
+- **Engine rule**: inside `scenes.js` no `Math.random()`, `Date.now()`, `setTimeout`, `requestAnimationFrame`.
+- A cue must match consecutive words of the transcript (`transcript.txt`); capitals, accents and
+  punctuation do not matter, but a word with an apostrophe is a single word: the voice says "l'imparzialità",
+  so the cue is `'@l\'imparzialità'`, not `'@imparzialità'`. A cue that is not found stops the render with a clear error
+  instead of silently getting the times wrong; `tools/check_cues.py` checks them all beforehand.
 
-API completa: [`references/components.md`](references/components.md).
+Full API: [`references/components.md`](references/components.md).
 
-## Cosa c'è dentro
+## What is inside
 
 ```
-engine/        runtime.js     tempo, scene, cue, temi, transizioni
-               components.js  titoli, elenchi, norme, schemi, quiz, timer, sottotitoli, badge, immagini...
-               mindmap.js     mappa mentale ad albero con telecamera (zoom e panoramiche)
-               examples/      scenes.js d'esempio: lezione 16:9 e short quiz 9:16
-scripts/       render.mjs     render, storyboard, contact sheet, anteprima, livello trasparente
-               tts_edge.py    voce con Edge TTS + tempo di ogni parola
-               transcribe.py  voce registrata → words.json con faster-whisper
-               mux.py         voce + musica + sottotitoli → final.mp4
-               compose.py     livello trasparente sopra un video di base
-               sfx.py         effetti sonori agli istanti dichiarati in scenes.js
+engine/        runtime.js     time, scenes, cues, themes, transitions
+               components.js  titles, lists, legal quotes, diagrams, quiz, timer, captions, badges, images...
+               mindmap.js     tree mind map with camera (zoom and panning)
+               examples/      example scenes.js: 16:9 lesson and 9:16 quiz short
+scripts/       render.mjs     render, storyboard, contact sheet, preview, transparent layer
+               tts_edge.py    voice with Edge TTS + time of every word
+               transcribe.py  recorded voice → words.json with faster-whisper
+               mux.py         voice + music + subtitles → final.mp4
+               compose.py     transparent layer over a base video
+               sfx.py         sound effects at the instants declared in scenes.js
                new_project.py, check_deps.py, contact_sheet.py
-tools/         strumenti di produzione (vedi sotto)
-dashboard/     monitor locale dei progetti e dei render
-references/    componenti, formati, stili, checklist di controllo, consigli di prompting
-profiles/      profili per caso d'uso (pubblico, tono, struttura): _TEMPLATE.md, explainer-generico.md
-examples/      progetti completi (solo sorgenti)
-SKILL.md       istruzioni per usare il motore come skill di Claude Code
+tools/         production tools (see below)
+dashboard/     local monitor of projects and renders
+references/    components, formats, styles, checklist, prompting advice
+profiles/      profiles per use case (audience, tone, structure): _TEMPLATE.md, explainer-generic.md
+examples/      complete projects (sources only)
+SKILL.md       instructions to use the engine as a Claude Code skill
 ```
 
-### Temi
+### Themes
 
-`istituzionale` · `lavagna` · `cut-paper` · `sketchbook` · `risograph` · `cross-hatch` · `dark-tech`.
-Un tema è un oggetto di colori, font, texture, raggio e ombre: se ne aggiunge uno in `runtime.js` o si passa un
-oggetto direttamente a `theme`. Vedi [`references/styles.md`](references/styles.md).
+`institutional` · `blackboard` · `cut-paper` · `sketchbook` · `risograph` · `cross-hatch` · `dark-tech`.
+A theme is an object of colors, fonts, textures, radius and shadows: add one in `runtime.js` or pass an
+object directly as `theme`. See [`references/styles.md`](references/styles.md).
 
-### Le opzioni di `render.mjs`
+### The `render.mjs` options
 
-| Opzione | Cosa fa |
+| Option | What it does |
 |---|---|
-| `--meta` | durata, tempi delle scene, cue ed eventi sonori in JSON |
-| `--still scenes` | un PNG per scena in `storyboard/` più il mosaico `_board.png` |
-| `--still 12.5,13,13.5` | fotogrammi a tempi precisi in `out/stills/` |
-| `--sheet 24` / `--sheet scenes` | contact sheet con i tempi, senza codificare il video |
-| `--serve` | anteprima nel browser con l'audio (clic = play/pausa, frecce = ±2 s) |
-| `--scale 0.5 --fps 15` | anteprima veloce a bassa risoluzione |
-| `--range a:b` | solo un tratto del video |
-| `--workers 4` | pagine Chromium in parallelo |
-| `--alpha` | livello trasparente (`transparent: true`) in `out/overlay.mov`, da sovrapporre a una clip con `compose.py` |
+| `--meta` | duration, scene times, cues and sound events as JSON |
+| `--still scenes` | one PNG per scene in `storyboard/` plus the `_board.png` mosaic |
+| `--still 12.5,13,13.5` | frames at exact times in `out/stills/` |
+| `--sheet 24` / `--sheet scenes` | contact sheet with the times, without encoding the video |
+| `--serve` | browser preview with the audio (click = play/pause, arrows = ±2 s) |
+| `--scale 0.5 --fps 15` | fast low-resolution preview |
+| `--range a:b` | only a stretch of the video |
+| `--workers 4` | parallel Chromium pages |
+| `--alpha` | transparent layer (`transparent: true`) in `out/overlay.mov`, to overlay on a clip with `compose.py` |
 
-### Strumenti (`tools/`)
+### Tools (`tools/`)
 
-| Strumento | A cosa serve |
+| Tool | What it is for |
 |---|---|
-| `controlla_copione.py` | controlla `script.txt` prima della voce: Markdown, simboli, abbreviazioni e sigle che la voce leggerebbe male, frasi troppo lunghe, durata stimata |
-| `controlla_cue.py` | verifica che ogni cue di `scenes.js` esista in `words.json` e cada dentro la sua scena |
-| `copione_a_script.py` | estrae la colonna "Voce" da un copione in tabella (`copione.md`) e scrive `script.txt`, con le pause dei quiz |
-| `sposta_voce.py` | fa partire la voce qualche secondo dopo, per una copertina iniziale senza parlato |
-| `tavole_storyboard.py` | impagina lo storyboard in tavole 2×7 da stampare o condividere |
-| `monta_clip.py` | inserisce clip esterne (girate o generate con l'AI) a tutto schermo nelle pause della narrazione |
-| `monta_avatar.py` | avatar parlante in un riquadro fisso, con il livello js-video trasparente sopra |
-| `openverse.py` | cerca e scarica immagini e suoni con licenza libera da Openverse, con i crediti pronti |
-| `musica_rulemcp.py` | musica di sottofondo sintetizzata da codice (numpy) sugli inizi delle scene |
+| `check_script.py` | checks `script.txt` before the voice: Markdown, symbols, abbreviations and acronyms the voice would read wrong, overlong sentences, estimated duration |
+| `check_cues.py` | verifies that every cue in `scenes.js` exists in `words.json` and falls inside its scene |
+| `script_from_table.py` | extracts the "Voice" column from a table script (`script-table.md`) and writes `script.txt`, with the quiz pauses |
+| `shift_voice.py` | starts the voice a few seconds later, for an opening cover with no narration |
+| `storyboard_sheets.py` | lays the storyboard out in 2×7 sheets to print or share |
+| `insert_clips.py` | inserts external clips (shot or AI-generated) full screen in the narration pauses |
+| `compose_avatar.py` | talking avatar in a fixed box, with the transparent js-video layer on top |
+| `openverse.py` | searches and downloads free-licensed images and sounds from Openverse, with ready credits |
+| `music.py` | code-synthesized background music (numpy) on the scene starts |
 
 ### Dashboard
 
-`node dashboard/server.mjs` → `http://127.0.0.1:5180`. Elenca i progetti in `videos/` con la fase raggiunta
-(brief, copione, audio, storyboard, render, consegna), l'avanzamento dei render in corso con la stima del tempo che manca, e i
-processi attivi. Se si usa Claude Code mostra anche i token della sessione (prezzi facoltativi in `dashboard/config.json`).
-Non ha dipendenze.
+`node dashboard/server.mjs` → `http://127.0.0.1:5180`. It lists the projects in `videos/` with the stage reached
+(brief, script, audio, storyboard, render, delivery), the progress of the renders running with an estimate of the
+time left, and the active processes. If you use Claude Code it also shows the session tokens (optional prices in
+`dashboard/config.json`). No dependencies.
 
-## Usarlo con Claude Code
+## Using it with Claude Code
 
-La repo è anche una skill di [Claude Code](https://claude.com/claude-code): `SKILL.md` descrive il metodo
-(brief → voce → scene → storyboard da approvare → verifica sui contact sheet → render → montaggio).
+The repo is also a [Claude Code](https://claude.com/claude-code) skill: `SKILL.md` describes the method
+(brief → voice → scenes → storyboard to approve → verification on contact sheets → render → edit).
 
 ```bash
-git clone https://github.com/fracabu/js-video-engine ~/.claude/skills/js-video
+git clone https://github.com/pixu1980/video-engine ~/.claude/skills/video-engine
 cd ~/.claude/skills/js-video && npm install && npx playwright install chromium
 ```
 
-Poi basta chiedere, per esempio, *"fai un video di 2 minuti che spiega X, voce Edge, formato 16:9"*. Claude scrive
-`scenes.js`, guarda i fotogrammi che rende e corregge prima del render finale.
+Then just ask, for example, *"make a 2-minute video explaining X, Edge voice, 16:9"*. Claude writes
+`scenes.js`, looks at the frames it renders and fixes them before the final render.
 
-Per un caso d'uso proprio (pubblico, tono, struttura delle scene) si copia `profiles/_TEMPLATE.md`.
+For a use case of your own (audience, tone, scene structure) copy `profiles/_TEMPLATE.md`.
 
-## Esempi
+## Examples
 
-| Cartella | Cosa mostra |
+| Folder | What it shows |
 |---|---|
-| `examples/mappa-mentale/` | mappa mentale con telecamera, senza voce (è la GIF in cima) |
-| `engine/examples/lezione-16x9.scenes.js` | lezione con quasi tutti i componenti: capitoli, norme, elenchi, flussi, piramide, mappa, quiz |
-| `engine/examples/short-quiz-9x16.scenes.js` | short verticale: domanda, countdown, risposta, spiegazione |
-| `examples/rulemcp-promo-it`, `-en` | promo bilingue con copertina, terminale animato, musica sintetizzata |
+| `examples/mindmap/` | mind map with camera, no voice (it is the GIF at the top) |
+| `engine/examples/lesson-16x9.scenes.js` | lesson with almost every component: chapters, legal quotes, lists, flows, pyramid, map, quiz |
+| `engine/examples/short-quiz-9x16.scenes.js` | vertical short: question, countdown, answer, explanation |
+| `examples/rulemcp-promo-it`, `-en` | bilingual promo with cover, animated terminal, synthesized music |
 
-I promo in `examples/rulemcp-promo-*` sono un explainer **non ufficiale** di
-[RuleMCP](https://github.com/pixu1980/rule-mcp) (progetto di [Emiliano Pisu](https://github.com/pixu1980), licenza MIT): un solo `scenes.js` per
-le due lingue, che legge la lingua da `data.json`. Ci sono solo i sorgenti; audio e video si rigenerano:
+The promos in `examples/rulemcp-promo-*` are an **unofficial** explainer of
+[RuleMCP](https://github.com/pixu1980/rule-mcp) (a project by [Emiliano Pisu](https://github.com/pixu1980), MIT license): a single `scenes.js` for
+both languages, which reads the language from `data.json`. Only the sources are there; audio and video are regenerated:
 
 ```bash
 python scripts/tts_edge.py examples/rulemcp-promo-en/script.txt examples/rulemcp-promo-en --voice en-US-AndrewNeural --rate=-4% --no-preprocess
-python tools/sposta_voce.py examples/rulemcp-promo-en 7          # la voce parte dopo i 7 s di copertina
-python tools/musica_rulemcp.py examples/rulemcp-promo-en/audio/music.wav 89.8 12.86 45.24 53.52 70.12 74.06 1.8 7.1
+python tools/shift_voice.py examples/rulemcp-promo-en 7          # the voice starts after the 7 s cover
+python tools/music.py examples/rulemcp-promo-en/audio/music.wav 89.8 12.86 45.24 53.52 70.12 74.06 1.8 7.1
 node scripts/render.mjs examples/rulemcp-promo-en --workers 4
 python scripts/mux.py examples/rulemcp-promo-en --music examples/rulemcp-promo-en/audio/music.wav --music-vol 0.375
 ```
 
-I tempi passati a `musica_rulemcp.py` sono gli inizi delle scene (`render.mjs --meta`): se la voce cambia, vanno
-ricalcolati.
+The times passed to `music.py` are the scene starts (`render.mjs --meta`): if the voice changes, recompute them.
 
-## Note
+## Notes
 
-- **Voce**: Edge TTS usa le voci neurali Microsoft attraverso il servizio online di Edge, quindi serve la connessione.
-  Nel testo `[pausa 5]` inserisce 5 secondi di silenzio, `[en]...[/en]` fa leggere un pezzo alla voce inglese.
-- **Pronuncia italiana**: `tts_edge.py` accetta un preprocessore facoltativo (`--preprocessor` o la variabile
-  `JSV_TTS_PREPROCESSOR`), cioè un modulo con `preprocess_italian(text)` e `_ACCENTI`, per numeri in lettere, sigle e
-  accenti. La voce legge la forma trasformata, i sottotitoli mostrano il testo originale.
-- **Effetti sonori** (`scripts/sfx.py`): si appoggia a Real SFX (Clipwing), uno strumento di terzi da installare a
-  parte (`--real-sfx` o `REAL_SFX_DIR`) con una libreria di suoni propria. Senza, il resto funziona.
-- **Tempi di render**: con 4 worker un video di 10 minuti a 30 fps richiede circa 15-30 minuti su un portatile.
+- **Voice**: Edge TTS uses the Microsoft neural voices through the online Edge service, so a connection is needed.
+  In the text `[pause 5]` inserts 5 seconds of silence, `[en]...[/en]` has a chunk read by the English voice.
+- **Italian pronunciation**: `tts_edge.py` accepts an optional preprocessor (`--preprocessor` or the
+  `JSV_TTS_PREPROCESSOR` variable), that is a module with `preprocess_italian(text)` and `_ACCENTI`, for numbers spelled
+  out, acronyms and accents. The voice reads the transformed form, the subtitles show the original text.
+- **Sound effects** (`scripts/sfx.py`): it relies on Real SFX (Clipwing), a third-party tool to install
+  separately (`--real-sfx` or `REAL_SFX_DIR`) with its own sound library. Without it, everything else works.
+- **Render times**: with 4 workers a 10-minute video at 30 fps takes about 15-30 minutes on a laptop.
 
-## Licenza
+## License
 
-MIT, vedi [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

@@ -1,9 +1,25 @@
 {
-  "name": "js-video-engine",
+  "name": "video-engine",
   "private": true,
   "type": "module",
-  "description": "Video in JavaScript: rende scene JavaScript in MP4 con Playwright + FFmpeg",
+  "description": "Video in JavaScript, with an Electron shell: renders JavaScript scenes to MP4 with Playwright and FFmpeg",
   "dependencies": {
-    "playwright": "^1.50.0"
-  }
+    "playwright": "1.65.2"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "eslint": "9.39.1",
+    "husky": "9.1.7"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "test": "node tests/run.mjs",
+    "app": "electron .",
+    "test:py": "node tests/run.mjs --py-only",
+    "lint": "eslint . && .venv/bin/ruff check scripts tools tests",
+    "lint:js": "eslint .",
+    "lint:py": ".venv/bin/ruff check scripts tools tests",
+    "test:node": "node tests/run.mjs --node-only"
+  },
+  "main": "app/main.mjs"
 }

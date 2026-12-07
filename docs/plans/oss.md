@@ -1,0 +1,93 @@
+# oss plan
+
+- **Role**: oss v1
+- **Date**: 2026-12-05
+- **Scope**: oss crea un trio per l'oss e aggiungilo nell'orchestrazione del plan-of-plans
+
+Status: `in-progress`.
+
+Writing: STE100~80. Short sentences, active voice, one idea per sentence, same word for the same thing. Keep about 20% natural tone. Keep findings and summaries short and actionable.
+
+Steps re-derived from the open findings in [the review](../reviews/oss.md) on every run, worst
+first, grouped into one workstream per severity. Mark an executed step or sub-step with `[x]` -
+the next sync keeps the mark while its finding stays open. This file is deleted by the run that
+finds nothing open.
+
+## Dependency graph
+
+```
+WS1 - high
+  WS2 - medium
+    WS3 - low
+```
+
+Depends on: -
+
+Feeds: -
+
+Shared files: -
+
+### WS1 - high
+
+- [x] **WS1-T1 - Step 1 - O1 (high)**: Done in three files plus one new. `package.json` name `video-engine`, description names the Electron shell. `NOTICE` new: upstream project, author, link, one line that this is a derivative, MIT kept. README intro: fork name, derivation line with the upstream link, and the two clone commands now point at `pixu1980/video-engine`. `LICENSE:3-4` carries both copyright lines, MIT text untouched. Gate 1.5: `grep -rn fracabu README.md NOTICE LICENSE package.json` -> README attribution, two NOTICE lines, LICENSE upstream line; the clone commands no longer mention it. Identity mismatch. The remote is pixu1980/video-engine, the LICENSE names fracabu, the README clones fracabu and the package is js-video-engine. Nothing states the project is a derivative.
+  - [x] **WS1-T1.1 - 1.1**: Rename the project for the fork: package name, description and CLI docs use the fork name.
+  - [x] **WS1-T1.2 - 1.2**: Add a NOTICE file: original project, author, license, link, and one line stating this is a derivative.
+  - [x] **WS1-T1.3 - 1.3**: Rewrite the README intro: fork name, one line of derivation with upstream link, then the body.
+  - [x] **WS1-T1.4 - 1.4**: Append a second copyright line for the fork maintainer to LICENSE. Keep the MIT text unchanged.
+  - [x] **WS1-T1.5 - 1.5**: Gate: grep for fracabu returns only the attribution lines in README and NOTICE.
+- [ ] **WS1-T2 - Step 2 - O2 (high)**: No contribution path. There is no CONTRIBUTING, no code of conduct, no issue or pull request template and no sign-off rule, so the first outside issue has nowhere to land.
+  - [ ] **WS1-T2.1 - 2.1**: Write CONTRIBUTING.md: setup, test command, commit convention (Conventional Commits), DCO sign-off with git commit -s, review expectations.
+  - [ ] **WS1-T2.2 - 2.2**: Adopt Contributor Covenant 2.1 as CODE_OF_CONDUCT.md and credit the source. Keep its text intact.
+  - [ ] **WS1-T2.3 - 2.3**: Add .github/ISSUE_TEMPLATE/bug.yml, .github/ISSUE_TEMPLATE/feature.yml and .github/pull_request_template.md.
+  - [ ] **WS1-T2.4 - 2.4**: Add a DCO check to CI, or document the manual check when CI lands.
+  - [ ] **WS1-T2.5 - 2.5**: Gate: a pull request template renders on a test branch and CONTRIBUTING names the exact commands from SKILL.md.
+- [ ] **WS1-T3 - Step 3 - O3 (high)**: No releases. package.json has no version, no tags exist, there is no CHANGELOG, and the package is private. Contributors cannot plan against a version.
+  - [ ] **WS1-T3.1 - 3.1**: Set version 0.1.0 and add license, repository, engines and bugs fields.
+  - [ ] **WS1-T3.2 - 3.2**: Add commitlint or a documented commit rule so the log stays parseable.
+  - [ ] **WS1-T3.3 - 3.3**: Generate CHANGELOG.md from conventional commits at tag time, not from a commit hook.
+  - [ ] **WS1-T3.4 - 3.4**: Add a release workflow: tag vX.Y.Z, build CHANGELOG, draft GitHub release.
+  - [ ] **WS1-T3.5 - 3.5**: Gate: one dry-run release on a scratch tag produces a CHANGELOG entry and a draft release.
+
+### WS2 - medium
+
+- [ ] **WS2-T1 - Step 4 - O12 (medium)**: Orchestration gap. plan-of-plans lists architect, privacy and security trios only, so open OSS work and its blocking edges stay invisible.
+  - [ ] **WS2-T1.1 - 4.1**: Add the oss row to the persona table with audit, review, plan, open findings and blocks.
+  - [ ] **WS2-T1.2 - 4.2**: Add edges: O1, O3 and O4 gate the first public release; O2 gates accepting outside PRs.
+  - [ ] **WS2-T1.3 - 4.3**: Gate: the sync loop finds every trio file, oss included.
+- [ ] **WS2-T2 - Step 5 - O4 (medium)**: The README is technically strong but does not sell or onboard. No badges, no demo line, no contribution or governance link, and the clone command points at the upstream repository.
+  - [ ] **WS2-T2.1 - 5.1**: Open with what it is, why it exists and a 30-second demo block above the fold.
+  - [ ] **WS2-T2.2 - 5.2**: Fix the clone URL and add the fork attribution line.
+  - [ ] **WS2-T2.3 - 5.3**: Add badges: license, Node version, tests once CI exists.
+  - [ ] **WS2-T2.4 - 5.4**: Add links to CONTRIBUTING, CHANGELOG, GOVERNANCE and docs/adr.
+  - [ ] **WS2-T2.5 - 5.5**: Gate: a reader on a clean machine reaches a rendered frame using only README steps.
+- [ ] **WS2-T3 - Step 6 - O5 (medium)**: License metadata is missing outside LICENSE. package.json has no license field, no file carries an SPDX line, and the MIT text lists a single copyright holder.
+  - [ ] **WS2-T3.1 - 6.1**: Add license: MIT to package.json.
+  - [ ] **WS2-T3.2 - 6.2**: Add SPDX headers to engine/runtime.js, engine/components.js, engine/mindmap.js, scripts/render.mjs.
+  - [ ] **WS2-T3.3 - 6.3**: Add the second copyright line in LICENSE and mirror both holders in NOTICE.
+  - [ ] **WS2-T3.4 - 6.4**: Gate: package.json lints clean and every engine entry file starts with an SPDX line.
+- [ ] **WS2-T4 - Step 7 - O6 (medium)**: Decisions are documented but unreachable. ADR 001 to 008 exist, yet README and SKILL never mention them, and there is no maintainer list or decision rule.
+  - [ ] **WS2-T4.1 - 7.1**: Write GOVERNANCE.md: maintainer, how decisions are made (ADR plus PR review), how to propose one, conflict rule between maintainer and donors.
+  - [ ] **WS2-T4.2 - 7.2**: Link docs/adr from README and CONTRIBUTING.
+  - [ ] **WS2-T4.3 - 7.3**: Gate: GOVERNANCE names the ADR folder and the PR review rule.
+- [ ] **WS2-T5 - Step 8 - O7 (medium)**: Funding is undocumented. There is no FUNDING.yml or sponsor section, and the only donor-facing text is a third-party credit inside an example.
+  - [ ] **WS2-T5.1 - 8.1**: State funding policy in GOVERNANCE: none today, or a listed channel.
+  - [ ] **WS2-T5.2 - 8.2**: If a channel exists, add .github/FUNDING.yml and a README section.
+  - [ ] **WS2-T5.3 - 8.3**: Separate donor influence from technical decisions in one sentence.
+  - [ ] **WS2-T5.4 - 8.4**: Gate: GOVERNANCE and README agree on the funding state.
+- [ ] **WS2-T6 - Step 9 - O8 (medium)**: Third-party trademarks are used without a policy. The RuleMCP examples carry the name and a disclaimer, but no document states rules for names, logos and takedowns.
+  - [ ] **WS2-T6.1 - 9.1**: Add TRADEMARKS.md: names belong to their owners, examples are unofficial, no logo redistribution, takedown contact.
+  - [ ] **WS2-T6.2 - 9.2**: Review the committed examples against the policy and adjust wording.
+  - [ ] **WS2-T6.3 - 9.3**: Gate: no committed file ships a third-party logo.
+
+### WS3 - low
+
+- [ ] **WS3-T1 - Step 10 - O10 (low)**: Dependency licenses are unrecorded. Playwright and playwright-core are Apache-2.0 and compatible, but no third-party notice exists.
+  - [ ] **WS3-T1.1 - 10.1**: Write THIRD-PARTY.md with package, version, license and link.
+  - [ ] **WS3-T1.2 - 10.2**: Add a script that regenerates the list from the lockfile.
+  - [ ] **WS3-T1.3 - 10.3**: Gate: the script output matches THIRD-PARTY.md.
+- [ ] **WS3-T2 - Step 11 - O11 (low)**: Skill metadata is incomplete. SKILL.md front matter has name and description only, so a consumer cannot pin a version or read the license.
+  - [ ] **WS3-T2.1 - 11.1**: Add version and license keys to the front matter and keep version in step with O3.
+  - [ ] **WS3-T2.2 - 11.2**: Gate: front matter parses and version equals package.json.
+- [ ] **WS3-T3 - Step 12 - O9 (low)**: The committed demo GIF has no provenance note. A reader cannot tell how it was produced or regenerate it.
+  - [ ] **WS3-T3.1 - 12.1**: Add a caption line: generated from examples/mindmap with the still and sheet commands.
+  - [ ] **WS3-T3.2 - 12.2**: Gate: the README line names the exact command.
