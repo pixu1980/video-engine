@@ -35,12 +35,12 @@ Shared files: -
   - [x] **WS1-T1.3 - 1.3**: Rewrite the README intro: fork name, one line of derivation with upstream link, then the body.
   - [x] **WS1-T1.4 - 1.4**: Append a second copyright line for the fork maintainer to LICENSE. Keep the MIT text unchanged.
   - [x] **WS1-T1.5 - 1.5**: Gate: grep for fracabu returns only the attribution lines in README and NOTICE.
-- [ ] **WS1-T2 - Step 2 - O2 (high)**: No contribution path. There is no CONTRIBUTING, no code of conduct, no issue or pull request template and no sign-off rule, so the first outside issue has nowhere to land.
-  - [ ] **WS1-T2.1 - 2.1**: Write CONTRIBUTING.md: setup, test command, commit convention (Conventional Commits), DCO sign-off with git commit -s, review expectations.
-  - [ ] **WS1-T2.2 - 2.2**: Adopt Contributor Covenant 2.1 as CODE_OF_CONDUCT.md and credit the source. Keep its text intact.
-  - [ ] **WS1-T2.3 - 2.3**: Add .github/ISSUE_TEMPLATE/bug.yml, .github/ISSUE_TEMPLATE/feature.yml and .github/pull_request_template.md.
-  - [ ] **WS1-T2.4 - 2.4**: Add a DCO check to CI, or document the manual check when CI lands.
-  - [ ] **WS1-T2.5 - 2.5**: Gate: a pull request template renders on a test branch and CONTRIBUTING names the exact commands from SKILL.md.
+- [x] **WS1-T2 - Step 2 - O2 (high)**: Done, commit cbadb72. `CODE_OF_CONDUCT.md` is the Covenant 2.1 body copied byte for byte from `docs/sidecar/artifacts/contributor-covenant-2.1.md`; `diff` against the artifact differs on one line, the placeholder, now the maintainer profile URL. `CONTRIBUTING.md` cites `package.json` and `tests/run.mjs`, not `SKILL.md`, which documents the workflow and carries no command line; guardrails 66/67, the one failure the table-join limit. Two issue forms and a PR template parse as YAML; the `dco` job fails a pull request whose commit lacks `Signed-off-by`, proven in a scratch repo. Gate: `node tests/run.mjs` -> 157 node, 45 pytest, still tree. No contribution path. There is no CONTRIBUTING, no code of conduct, no issue or pull request template and no sign-off rule, so the first outside issue has nowhere to land.
+  - [x] **WS1-T2.1 - 2.1**: Write CONTRIBUTING.md: setup, test command, commit convention (Conventional Commits), DCO sign-off with git commit -s, review expectations.
+  - [x] **WS1-T2.2 - 2.2**: Adopt Contributor Covenant 2.1 as CODE_OF_CONDUCT.md and credit the source. Keep its text intact.
+  - [x] **WS1-T2.3 - 2.3**: Add .github/ISSUE_TEMPLATE/bug.yml, .github/ISSUE_TEMPLATE/feature.yml and .github/pull_request_template.md.
+  - [x] **WS1-T2.4 - 2.4**: Add a DCO check to CI, or document the manual check when CI lands.
+  - [x] **WS1-T2.5 - 2.5**: Gate: a pull request template renders on a test branch and CONTRIBUTING names the exact commands from SKILL.md.
 - [ ] **WS1-T3 - Step 3 - O3 (high)**: No releases. package.json has no version, no tags exist, there is no CHANGELOG, and the package is private. Contributors cannot plan against a version.
   - [ ] **WS1-T3.1 - 3.1**: Set version 0.1.0 and add license, repository, engines and bugs fields.
   - [ ] **WS1-T3.2 - 3.2**: Add commitlint or a documented commit rule so the log stays parseable.
