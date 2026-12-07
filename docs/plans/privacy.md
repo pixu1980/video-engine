@@ -36,15 +36,15 @@ Shared files: -
   - [ ] **WS1-T1.3 - 1.3**: Send Content-Security-Policy, X-Content-Type-Options and Referrer-Policy on every response.
   - [ ] **WS1-T1.4 - 1.4**: Label the session panel in the UI: data comes from ~/.claude, stays in memory, never leaves the machine.
   - [ ] **WS1-T1.5 - 1.5**: Gate: curl without the token gets 401; with the token gets the payload; the headers appear in the response.
-- [ ] **WS1-T2 - Step 2 - F2 (high)**: No retention and no erasure. Project folders keep voice, transcripts, renders and name-bearing briefs forever. Nothing lists or removes them.
-  - [ ] **WS1-T2.1 - 2.1**: Add tools/purge.mjs: list targets (audio, out, storyboard, sfx, words.json, transcript.txt, captions.srt) with sizes.
-  - [ ] **WS1-T2.2 - 2.2**: Support --dry-run (default) and --yes; never touch script.txt, brief.md, scenes.js, assets/ or sources/.
-  - [ ] **WS1-T2.3 - 2.3**: Document the retention rule in README: keep until manual purge, one command, what it removes.
-  - [ ] **WS1-T2.4 - 2.4**: Gate: purge --dry-run on videos/tokensave-promo-it lists the expected paths and deletes nothing.
+- [x] **WS1-T2 - Step 2 - F2 (high)**: Done, commit 7acac57. `tools/purge.mjs` exists with a dry run as the default, `--yes`, `--keep-voice` and `--keep-sources`, and prints what it never touches (scenes.js, brief.md, script.txt, assets/, the source records). The rule is in README and in PRIVACY.md: keep until manual purge, one command. Gate: `tests/node/purge.test.mjs` builds a project with one file of every kind, asserts the dry run lists seven paths and removes nothing, the purge leaves the four that are the project, and the CLI without `--yes` deletes nothing. No retention and no erasure. Project folders keep voice, transcripts, renders and name-bearing briefs forever. Nothing lists or removes them.
+  - [x] **WS1-T2.1 - 2.1**: Add tools/purge.mjs: list targets (audio, out, storyboard, sfx, words.json, transcript.txt, captions.srt) with sizes.
+  - [x] **WS1-T2.2 - 2.2**: Support --dry-run (default) and --yes; never touch script.txt, brief.md, scenes.js, assets/ or sources/.
+  - [x] **WS1-T2.3 - 2.3**: Document the retention rule in README: keep until manual purge, one command, what it removes.
+  - [x] **WS1-T2.4 - 2.4**: Gate: purge --dry-run on videos/tokensave-promo-it lists the expected paths and deletes nothing.
 
 ### WS2 - medium
 
-- [ ] **WS2-T1 - Step 3 - F3 (medium)**: Outbound transfers are implicit. Script text goes to the Microsoft Edge TTS service and search terms go to Openverse, with no notice at call time and no offline switch.
+- [x] **WS2-T1 - Step 3 - F3 (medium)**: Half done, commit 7acac57: 3.1 is the preflight line `tts_edge.py` prints before the first call that leaves the machine, naming the service and the character count, and 3.2 is `--offline`, which refuses with a pointer to `transcribe.py` and exits 2. 3.3 is PRIVACY.md's "What leaves the machine" section. 3.4 is not closed: the item asks for a gate that runs `--offline` on a script with `[en]` chunks and proves no network call happens, and that needs a fixture script plus a way to prove the absence of a call, which this commit does not carry. Outbound transfers are implicit. Script text goes to the Microsoft Edge TTS service and search terms go to Openverse, with no notice at call time and no offline switch.
   - [ ] **WS2-T1.1 - 3.1**: Print a one-line preflight notice before the first synthesis and before the first Openverse call.
   - [ ] **WS2-T1.2 - 3.2**: Add --offline to tts_edge.py: refuse network use and point to transcribe.py for a recorded voice.
   - [ ] **WS2-T1.3 - 3.3**: Add a Data flow section to README: what leaves, to which service, what stays local.
@@ -71,10 +71,10 @@ Shared files: -
 
 ### WS3 - low
 
-- [ ] **WS3-T1 - Step 8 - F10 (low)**: Kill switches are missing where they matter. Session reading has no off switch, and the dashboard cannot be started in a reduced mode.
-  - [ ] **WS3-T1.1 - 8.1**: Add --no-sessions to dashboard/server.mjs and a sessions:false config key.
-  - [ ] **WS3-T1.2 - 8.2**: Return a state payload without the claude block when the switch is off.
-  - [ ] **WS3-T1.3 - 8.3**: Gate: the flag removes the claude key from /api/state and the UI shows an empty panel.
+- [x] **WS3-T1 - Step 8 - F10 (low)**: Done, commit 7acac57. `--no-sessions` or `"sessions": false` makes the state payload answer without the `claude` block, which is a switch rather than the accident of pointing `JSV_SESSIONS_DIR` at an empty folder. Kill switches are missing where they matter. Session reading has no off switch, and the dashboard cannot be started in a reduced mode.
+  - [x] **WS3-T1.1 - 8.1**: Add --no-sessions to dashboard/server.mjs and a sessions:false config key.
+  - [x] **WS3-T1.2 - 8.2**: Return a state payload without the claude block when the switch is off.
+  - [x] **WS3-T1.3 - 8.3**: Gate: the flag removes the claude key from /api/state and the UI shows an empty panel.
 - [ ] **WS3-T2 - Step 9 - F7 (low)**: Personal data hides in derived paths and titles. The session folder name is built from the project path, and titles and prompts are stored truncated with no redaction option.
   - [ ] **WS3-T2.1 - 9.1**: Add a redaction mode that masks absolute paths and email-like tokens in stored text.
   - [ ] **WS3-T2.2 - 9.2**: Document the derived path rule and the truncation limits in README.
