@@ -34,7 +34,13 @@ outcome this ADR forbids.
 
 The table carries a `Ships in the app` column, and its answer follows from the delivery forms stated at the top
 of the generated file: a source checkout today, an Electron bundle when one is built, and the Playwright
-browsers downloaded at install. The browser binaries are listed in their own section, labelled as not shipped,
+browsers downloaded at install. The column answers one question, does this package end up in the program a
+person runs, and the manifest fields would answer it backwards on both rows that matter: `electron` is a
+devDependency and is the framework the app is made of, `playwright` is a runtime dependency and belongs to the
+render tool.
+
+Whoever packages the app re-reads the column, and that is the only moment it can change: a new runtime
+dependency is a row the packager must confirm, not a row the generator can decide. The browser binaries are listed in their own section, labelled as not shipped,
 because they are the largest third-party surface here and omitting them would be a quiet omission.
 
 ## Consequences

@@ -49,6 +49,9 @@ test('the artifact states the delivery forms and separates the browsers', () => 
   }
 
   assert.match(text, /not shipped/, 'the browsers section says they are not shipped');
+  assert.match(text, /\| `electron` \| 45\.6\.1 \| MIT \| yes \|/, 'the framework the app is made of ships');
+  assert.match(text, /\| `playwright` \| 1\.65\.2 \| Apache-2\.0 \| no \|/, 'the render tool does not ship in the app');
+  assert.doesNotMatch(text, /\.\.\/\/NOTICE/, 'the link to NOTICE has no doubled separator');
   assert.match(text, /LICENSES\.chromium\.html/, 'a bundle carries the framework notices inside it');
 });
 
