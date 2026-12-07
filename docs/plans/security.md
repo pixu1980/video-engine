@@ -67,11 +67,11 @@ Shared files: -
   - [x] **WS2-T4.2 - 7.2**: Store each source as JSON with url, fetchedAt and excerpt hash; the agent cites hash, not prose.
   - [x] **WS2-T4.3 - 7.3**: Keep a deny list of source fields that may reach a prompt unchanged (raw HTML, scripts).
   - [x] **WS2-T4.4 - 7.4**: Gate: a fixture source containing an instruction is summarized as data and no command runs.
-- [ ] **WS2-T5 - Step 8 - S7 (medium)**: Dependency and download verification is absent. One direct dependency uses a caret range, there is no audit step and no CI, and downloaded media has no content-type or size check.
-  - [ ] **WS2-T5.1 - 8.1**: Pin the exact playwright version and keep the lockfile in the repo.
-  - [ ] **WS2-T5.2 - 8.2**: Add npm audit and pip-audit to CI; fail on high severity.
-  - [ ] **WS2-T5.3 - 8.3**: Check Content-Type and a 10 MB cap before writing a downloaded file.
-  - [ ] **WS2-T5.4 - 8.4**: Gate: CI runs audit; a text/html response is rejected by openverse.py.
+- [x] **WS2-T5 - Step 8 - S7 (medium)**: Done, commit 0fc3543. Audit first: 8.1 was a ghost, closed by ADR 011 — `grep -cE '"[^"]+": *"[~^]' package.json` answers 0 and the committed lockfile carries 100 `integrity:` lines. The plan's path was stale too: it named `scripts/openverse.py` for a file that lives in `tools/`, and this tick says so for the next reader. 8.2 is an `audit` job in `ci.yml`: `pnpm audit --audit-level=high`, plus `pip-audit==2.9.0` against `requirements-dev.txt` with `--strict`. 8.3 hardens `tools/openverse.py`: `download()` takes the kind, refuses a type outside `image/` or `audio/`, refuses a declared or arriving body over the 10 MB cap, refuses an empty body, and writes the destination only after those checks. 8.4 is two gates: `tests/python/test_openverse.py` (5 cases against a local server: html, pdf, oversized, empty, a real audio response) and `tests/node/audit-gate.test.mjs` (4 cases: the job and its command, the pinned tool, exact direct pins, and the unbounded read gone).
+  - [x] **WS2-T5.1 - 8.1**: Pin the exact playwright version and keep the lockfile in the repo.
+  - [x] **WS2-T5.2 - 8.2**: Add npm audit and pip-audit to CI; fail on high severity.
+  - [x] **WS2-T5.3 - 8.3**: Check Content-Type and a 10 MB cap before writing a downloaded file.
+  - [x] **WS2-T5.4 - 8.4**: Gate: CI runs audit; a text/html response is rejected by openverse.py.
 
 ### WS3 - low
 
