@@ -1,0 +1,44 @@
+{
+  "platform": "darwin",
+  "arch": "arm64",
+  "scale": 0.25,
+  "subjects": {
+    "mindmap": {
+      "source": "examples/mindmap/scenes.js",
+      "times": [
+        4,
+        12,
+        22
+      ],
+      "hashes": {
+        "4": "86e0cae777fdbaabd1ee35b7c5698c45f1eef4c50563dfc1dd347cd39222fb57",
+        "12": "622a50cb0d7f9af597d869ef7e242307a85f16e7f1b0090e9a818c18d69e0d72",
+        "22": "97b5810606d00effeb4620dd2b910fd07f6ee321be2d683169ce8b1b05577227"
+      }
+    },
+    "lesson": {
+      "source": "engine/examples/lesson-16x9.scenes.js",
+      "times": [
+        2,
+        17,
+        45
+      ],
+      "hashes": {
+        "2": "cc4329bd261d94d4e8234ada4255d50a9167ed228243a8249aee8e4e03124755",
+        "17": "f2c8942c1a82c4d44ee34ea32ad94e2c6d768542f4cac09a1f6604e87a95b6fd",
+        "45": "e45d90c4083664de6870151b15c798d182b59e225757bf150148420aac0741a1"
+      }
+    },
+    "rulemcp-en": {
+      "source": "examples/rulemcp-promo-en/scenes.js",
+      "times": [
+        20,
+        60
+      ],
+      "hashes": {
+        "20": "792fdd7986ec88458ec945349cc3591de75bcb98417ab8e38284a182136b8eeb",
+        "60": "5ec46175d1de2cf034a550d8e636a7ea7dab3d8cde76335b143b5c5d766713cd"
+      }
+    }
+  }
+}

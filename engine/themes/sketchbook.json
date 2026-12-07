@@ -1,0 +1,20 @@
+{
+  "bg": "#FBFAF5",
+  "bg2": "#EFEDE4",
+  "ink": "#2B2B2B",
+  "muted": "#707070",
+  "accent": "#2F6FDE",
+  "accent2": "#E85D75",
+  "ok": "#2E9E5B",
+  "bad": "#D64545",
+  "card": "#FFFFFF",
+  "cardInk": "#2B2B2B",
+  "marker": "rgba(255,235,59,0.6)",
+  "font": "\"Segoe Print\", \"Comic Sans MS\", cursive",
+  "fontTitle": "\"Segoe Print\", \"Comic Sans MS\", cursive",
+  "fontMono": "Consolas, monospace",
+  "texture": "dots",
+  "radius": 8,
+  "shadow": "none",
+  "rough": true
+}

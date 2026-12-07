@@ -1,0 +1,20 @@
+{
+  "bg": "#F1E6D2",
+  "bg2": "#E6D6B8",
+  "ink": "#29335C",
+  "muted": "#6B6F80",
+  "accent": "#E4572E",
+  "accent2": "#3E92CC",
+  "ok": "#4C956C",
+  "bad": "#D7263D",
+  "card": "#FFFDF7",
+  "cardInk": "#29335C",
+  "marker": "rgba(255,200,87,0.7)",
+  "font": "\"Trebuchet MS\", \"Segoe UI\", sans-serif",
+  "fontTitle": "\"Trebuchet MS\", \"Segoe UI\", sans-serif",
+  "fontMono": "Consolas, monospace",
+  "texture": "fibers",
+  "radius": 6,
+  "shadow": "paper",
+  "rough": false
+}

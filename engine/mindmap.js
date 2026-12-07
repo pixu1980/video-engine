@@ -1,19 +1,19 @@
-/* Mappa mentale animata (albero orizzontale, radice a sinistra, rami curvi) + telecamera con zoom e panoramiche.
- * Caricare con  include: ['mindmap.js']  in defineVideo.
+/* Animated mind map (horizontal tree, root on the left, curved branches) + camera with zoom and panning.
+ * Load it with  include: ['mindmap.js']  in defineVideo.
  *
  *   C.mindmap(ctx, S, {
  *     tree: { label, ref?, id?, color?, at?, open?, children: [...] },
- *     at: 0,                 // comparsa della radice (secondi locali o '@frase')
- *     x: 160, y: 540,        // bordo sinistro e centro verticale della radice (coordinate "mondo")
- *     expand: true,          // true = i rami si allargano quando si aprono i figli (come una mappa che si espande)
+ *     at: 0,                 // root appearance (local seconds or '@phrase')
+ *     x: 160, y: 540,        // left edge and vertical center of the root ("world" coordinates)
+ *     expand: true,          // true = branches widen as children open (like a map unfolding)
  *     camera: [{ at, fit: 'all' | 'root' | id | [ids], d: 1.4, zoom?, maxZoom?, pad?, fitAt? }],
- *     focus:  [{ at, id }],  // evidenzia il nodo (e il suo ramo), attenua il resto; id: null toglie il focus
- *     view: { x, y, w, h },  // zona dello schermo in cui inquadrare la mappa (es. lasciare libero l'avatar)
- *     grid: true,            // griglia di punti nel "mondo": rende visibili le panoramiche
+ *     focus:  [{ at, id }],  // highlight the node (and its branch), dim the rest; id: null removes the focus
+ *     view: { x, y, w, h },  // screen area to frame the map in (e.g. keep the avatar corner free)
+ *     grid: true,            // dot grid in the "world": it makes the panning visible
  *   })
- * Nodo: `open` = quando si aprono i figli (false = mai); senza `open` i figli si aprono da soli `openDelay` s dopo il padre.
- * Figlio con `at` proprio: compare a quel tempo. `ref` = riga piccola sotto l'etichetta (es. 'art. 7').
- * Suoni: C.mindmapSfx(opzioni, inizioScena) -> [{t, type}] calcolati dagli stessi tempi (pop sui nodi, whoosh sulla telecamera).
+ * Node: `open` = when the children open (false = never); without `open` the children open by themselves `openDelay` s after the parent.
+ * A child with its own `at` appears at that time. `ref` = small line under the label (e.g. 'art. 7').
+ * Sounds: C.mindmapSfx(options, sceneStart) -> [{t, type}] computed from the same times (pop on nodes, whoosh on the camera).
  */
 (function () {
   'use strict';
@@ -23,15 +23,15 @@
   const isDark = (hex) => { if (!hex || hex[0] !== '#') return false; const n = parseInt(hex.slice(1), 16); return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 128; };
   const slug = (s) => J.norm(String(s).replace(/\*\*|==/g, '')).slice(0, 40);
 
-  // ---------- tempi (puri: servono anche per gli effetti sonori) ----------
-  /** Indicizza l'albero: id, profondità, colore di ramo, tempo di comparsa (`rt`) e di "slot" nella disposizione (`st`). */
+  // ---------- times (pure: the sound effects need them too) ----------
+  /** Index the tree: id, depth, branch color, appearance time (`rt`) and layout "slot" time (`st`). */
   function index(o, T, th) {
     const pal = o.palette || (isDark(th ? th.bg : '#000000') ? PAL_DARK : PAL_LIGHT);
     const nodes = []; const byId = {};
     const openDelay = o.openDelay != null ? o.openDelay : 0.6; const stagger = o.stagger != null ? o.stagger : 0.14;
     function walk(n, parent, depth, ci) {
       const id = n.id || (parent ? parent.id + '/' : '') + slug(n.label);
-      if (byId[id]) throw new Error('mindmap: id duplicato "' + id + '" (dai un id esplicito al nodo)');
+      if (byId[id]) throw new Error('mindmap: duplicate id "' + id + '" (give the node an explicit id)');
       const color = n.color || (depth === 0 ? th.accent : depth === 1 ? pal[ci % pal.length] : parent.color);
       let rt, st;
       if (!parent) { rt = st = T(n.at != null ? n.at : o.at || 0); }
@@ -41,7 +41,7 @@
       N.openT = n.open === false ? Infinity : n.open != null ? Math.max(T(n.open), rt + 0.2) : rt + openDelay;
       nodes.push(N); byId[id] = N; if (parent) parent.kids.push(N);
       (n.children || []).forEach((c, i) => walk(c, N, depth + 1, i));
-      N.openT = N.kids.length ? Math.min(...N.kids.map((k) => k.st)) : Infinity; // il chevron gira quando compare il primo figlio
+      N.openT = N.kids.length ? Math.min(...N.kids.map((k) => k.st)) : Infinity; // the chevron turns when the first child appears
       return N;
     }
     walk(o.tree, null, 0, 0);
@@ -55,13 +55,13 @@
     const ev = [];
     for (const N of I.nodes) if (isFinite(N.rt)) ev.push({ t: N.rt + 0.07, type: N.depth <= 1 ? 'pop' : 'tick', g: N.depth === 0 ? 1.1 : N.depth === 1 ? 1 : 0.8 });
     for (const k of o.camera || []) if (k.whoosh !== false && T(k.at) > s0 + 0.05) ev.push({ t: T(k.at), type: 'whoosh', g: 0.7 });
-    // niente raffiche: tra due suoni dello stesso tipo almeno 0,09 s
+    // no bursts: at least 0.09 s between two sounds of the same type
     ev.sort((a, b) => a.t - b.t); const out = []; const last = {};
     for (const e of ev) { if (last[e.type] != null && e.t - last[e.type] < 0.09) continue; last[e.type] = e.t; out.push(e); }
     return out;
   };
 
-  // ---------- misure e disposizione ----------
+  // ---------- measurement and layout ----------
   function measure(ctx, S, I, o) {
     const th = S.theme;
     for (const N of I.nodes) {
@@ -73,7 +73,7 @@
       if (N.n.ref) { ctx.save(); ctx.font = C.font(th, rs, 600, 'fontMono'); refW = ctx.measureText(N.n.ref).width; ctx.restore(); }
       N.L = L; N.size = size; N.px = px; N.py = py; N.rs = rs;
       N.w = Math.max(L.width, refW) + px * 2; N.h = L.h + py * 2 + (N.n.ref ? rs * 1.35 : 0);
-      N.chev = N.kids.length ? Math.round(size * 0.42) : 0; // raggio del pulsante di espansione
+      N.chev = N.kids.length ? Math.round(size * 0.42) : 0; // expand-button radius
     }
     const colGap = o.colGap || 120; const colW = [];
     for (const N of I.nodes) colW[N.depth] = Math.max(colW[N.depth] || 0, N.w + (N.chev ? N.chev * 2 + 10 : 0));
@@ -81,7 +81,7 @@
     for (let d = 1; d < colW.length; d++) I.colX[d] = I.colX[d - 1] + colW[d - 1] + colGap;
   }
 
-  /** Disposizione dei nodi visibili all'istante `t` (slot già assegnati): {id: {x (sinistra), y (centro)}} */
+  /** Layout of the nodes visible at time `t` (slots already assigned): {id: {x (left), y (center)}} */
   function layout(I, o, t, S) {
     const gap = o.rowGap || 22; const P = {};
     const vis = (N) => (o.expand === false ? isFinite(N.st) : N.st <= t + 1e-6);
@@ -96,7 +96,7 @@
     return P;
   }
 
-  /** Posizioni continue nel tempo: somma dei passaggi fra disposizioni successive (nessun salto anche se due aperture si sovrappongono). */
+  /** Continuous positions in time: sum of the transitions between successive layouts (no jumps even when two openings overlap). */
   function positionsAt(I, o, t, S) {
     if (!I.events) {
       I.events = [...new Set(I.nodes.map((N) => N.st).filter(isFinite))].sort((a, b) => a - b);
@@ -107,11 +107,11 @@
     const P = {};
     for (const N of I.nodes) {
       if (!(N.st <= t)) continue;
-      let k0 = E.findIndex((e) => Math.abs(e - N.st) < 1e-6); let x = 0, y = 0;
+      const k0 = E.findIndex((e) => Math.abs(e - N.st) < 1e-6); let x = 0, y = 0;
       for (let k = k0; k < E.length && E[k] <= t; k++) {
         const cur = LY[k][N.id];
         let prev;
-        if (k === k0) { // nasce dal pulsante del padre
+        if (k === k0) { // it is born from the parent's button
           if (!N.parent) prev = cur; else { const pp = LY[k][N.parent.id]; prev = { x: pp.x + N.parent.w + N.parent.chev, y: pp.y }; }
           x = prev.x; y = prev.y;
         } else prev = LY[k - 1][N.id];
@@ -123,8 +123,8 @@
     return P;
   }
 
-  // ---------- telecamera ----------
-  /** keys: [{t (assoluto locale), cx, cy, z, d, e}] — restituisce {cx, cy, z} continuo nel tempo (zoom interpolato in scala log). */
+  // ---------- camera ----------
+  /** keys: [{t (absolute local), cx, cy, z, d, e}] — returns a continuous {cx, cy, z} (zoom interpolated on a log scale). */
   function camAt(keys, t) {
     if (!keys.length) return null;
     let cx = keys[0].cx, cy = keys[0].cy, lz = Math.log(keys[0].z);
@@ -135,7 +135,7 @@
     }
     return { cx, cy, z: Math.exp(lz) };
   }
-  /** Telecamera generica: C.camera(ctx, S, {keys:[{at, x, y, zoom, d}], view, breathe}, () => { ...disegno nel mondo... }) */
+  /** Generic camera: C.camera(ctx, S, {keys:[{at, x, y, zoom, d}], view, breathe}, () => { ...drawing in world space... }) */
   C.camera = function (ctx, S, o, draw) {
     const keys = (o.keys || []).map((k) => ({ t: S.T(k.at || 0), cx: k.x, cy: k.y, z: k.zoom || 1, d: k.d, e: k.e }));
     const cam = camAt(keys, S.lt) || { cx: S.W / 2, cy: S.H / 2, z: 1 };
@@ -143,21 +143,21 @@
   };
   function withCam(ctx, S, cam, o, draw) {
     const v = o.view || { x: 0, y: 0, w: S.W, h: S.H };
-    const br = o.breathe != null ? o.breathe : 0.006; // respiro lento: la scena non è mai del tutto ferma
+    const br = o.breathe != null ? o.breathe : 0.006; // slow breathing: the scene is never completely still
     const z = cam.z * (1 + br * Math.sin(S.t * 0.42)); const dx = br * 900 * Math.sin(S.t * 0.27), dy = br * 500 * Math.cos(S.t * 0.31);
     ctx.save(); ctx.translate(v.x + v.w / 2 + dx, v.y + v.h / 2 + dy); ctx.scale(z, z); ctx.translate(-cam.cx, -cam.cy);
     const r = draw(Object.assign({}, cam, { z, view: v, x0: cam.cx - (v.x + v.w / 2 + dx) / z, y0: cam.cy - (v.y + v.h / 2 + dy) / z, x1: cam.cx + (S.W - v.x - v.w / 2 - dx) / z, y1: cam.cy + (S.H - v.y - v.h / 2 - dy) / z }));
     ctx.restore(); return r;
   }
 
-  // ---------- disegno ----------
+  // ---------- drawing ----------
   const CACHE = new WeakMap();
   C.mindmap = function (ctx, S, o) {
     const th = S.theme; const dark = isDark(th.bg);
     let I = CACHE.get(o.tree);
     if (!I || I.sceneStart !== S.scene.start) {
       I = index(o, (x) => S.T(x), th); I.sceneStart = S.scene.start; measure(ctx, S, I, o); CACHE.set(o.tree, I);
-      // telecamera: inquadrature calcolate sulla disposizione a fine movimento
+      // camera: framings computed on the layout at the end of the movement
       const v = o.view || { x: 90, y: 70, w: S.W - 180, h: S.H - 200 };
       I.view = v;
       I.camKeys = (o.camera || []).map((k) => {
@@ -168,9 +168,9 @@
         if (!k.fit || k.fit === 'all') sel = I.nodes;
         else if (k.fit === 'root') sel = [I.root];
         else if (Array.isArray(k.fit)) sel = k.fit.map((id) => I.byId[id]);
-        else { const N = I.byId[k.fit]; if (!N) throw new Error('mindmap camera: id sconosciuto "' + k.fit + '". Id disponibili: ' + Object.keys(I.byId).join(', ')); sel = [N]; const add = (M) => M.kids.forEach((c) => { sel.push(c); if (k.deep) add(c); }); add(N); }
+        else { const N = I.byId[k.fit]; if (!N) throw new Error('mindmap camera: unknown id "' + k.fit + '". Available ids: ' + Object.keys(I.byId).join(', ')); sel = [N]; const add = (M) => M.kids.forEach((c) => { sel.push(c); if (k.deep) add(c); }); add(N); }
         sel = sel.filter((N) => N && P[N.id] && N.rt <= fitAt + 0.01);
-        if (!sel.length) throw new Error('mindmap camera @' + t.toFixed(2) + 's: nessun nodo visibile da inquadrare (' + JSON.stringify(k.fit) + ')');
+        if (!sel.length) throw new Error('mindmap camera @' + t.toFixed(2) + 's: no visible node to frame (' + JSON.stringify(k.fit) + ')');
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const N of sel) { const p = P[N.id]; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + N.w + (N.chev ? N.chev * 2 + 6 : 0)); y0 = Math.min(y0, p.y - N.h / 2); y1 = Math.max(y1, p.y + N.h / 2); }
         const pad = k.pad != null ? k.pad : 60;
@@ -182,18 +182,18 @@
     const t = S.lt; const P = positionsAt(I, o, t, S);
     const cam = camAt(I.camKeys, t) || { cx: S.W / 2, cy: S.H / 2, z: 1 };
 
-    // focus: peso 0..1 per nodo (1 = sul ramo evidenziato), con dissolvenza fra un focus e l'altro
-    const onPath = (N, id) => { if (!id) return true; const F = I.byId[id]; if (!F) throw new Error('mindmap focus: id sconosciuto "' + id + '"'); for (let M = N; M; M = M.parent) if (M === F) return true; for (let M = F; M; M = M.parent) if (M === N) return true; return false; };
+    // focus: weight 0..1 per node (1 = on the highlighted branch), fading between one focus and the next
+    const onPath = (N, id) => { if (!id) return true; const F = I.byId[id]; if (!F) throw new Error('mindmap focus: unknown id "' + id + '"'); for (let M = N; M; M = M.parent) if (M === F) return true; for (let M = F; M; M = M.parent) if (M === N) return true; return false; };
     const focusW = (N) => { let w = 1; let prev = null; for (const f of I.focus) { if (t < f.t) break; const p = ease.inOutCubic(clamp((t - f.t) / 0.45)); const a = prev ? (onPath(N, prev) ? 1 : 0.28) : 1; const b = f.id ? (onPath(N, f.id) ? 1 : 0.28) : 1; w = lerp(a, b, p); prev = f.id; } return w; };
     const focused = (() => { let id = null, ft = 0; for (const f of I.focus) if (t >= f.t) { id = f.id; ft = f.t; } return id ? { N: I.byId[id], t: ft } : null; })();
 
     return withCam(ctx, S, cam, Object.assign({}, o, { view: I.view }), (V) => {
-      if (o.grid !== false) { // griglia di punti nel mondo
+      if (o.grid !== false) { // dot grid in the world
         const sp = 46; ctx.save(); ctx.fillStyle = dark ? 'rgba(148,163,184,0.10)' : 'rgba(0,0,0,0.07)'; const r = 1.6 / Math.max(0.6, V.z) * 1.2;
         for (let gy = Math.floor(V.y0 / sp) * sp; gy < V.y1; gy += sp) for (let gx = Math.floor(V.x0 / sp) * sp; gx < V.x1; gx += sp) { ctx.beginPath(); ctx.arc(gx, gy, r, 0, 6.2832); ctx.fill(); }
         ctx.restore();
       }
-      // rami (curve morbide dal pulsante del padre al bordo sinistro del figlio)
+      // branches (soft curves from the parent button to the child's left edge)
       for (const N of I.nodes) {
         if (!N.parent || !P[N.id]) continue; const a = clamp((t - N.rt + 0.1) / 0.35); if (a <= 0) continue;
         const pp = P[N.parent.id], p = P[N.id]; const x1 = pp.x + N.parent.w + N.parent.chev * 2 + 6, y1 = pp.y, x2 = p.x, y2 = p.y;
@@ -201,7 +201,7 @@
         ctx.save(); ctx.globalAlpha *= a * focusW(N); ctx.strokeStyle = N.color; ctx.lineWidth = N.depth === 1 ? 4 : 3; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2); ctx.stroke(); ctx.restore();
       }
-      // nodi
+      // nodes
       for (const N of I.nodes) {
         const p = P[N.id]; if (!p) continue; const k = (t - N.rt) / 0.5; if (k <= 0) continue;
         const sc = clamp(ease.outBack(clamp(k)), 0, 1.15) * (0.55 + 0.45 * clamp(k * 2)); const a = clamp(k * 2.2) * focusW(N);
@@ -220,7 +220,7 @@
           const ink = N.depth === 0 ? '#ffffff' : dark ? th.ink : th.ink;
           C.text(ctx, S, { L: N.L, text: N.n.label, x: x + N.px, y: y + N.py - N.size * 0.08, w: w - N.px * 2, align: 'left', mode: 'none', color: ink, strongColor: N.depth === 0 ? '#ffffff' : N.color });
           if (N.n.ref) { ctx.save(); ctx.font = C.font(th, N.rs, 600, 'fontMono'); ctx.fillStyle = N.depth === 0 ? 'rgba(255,255,255,0.85)' : C.hexA(N.color, 0.95); ctx.textBaseline = 'alphabetic'; ctx.fillText(N.n.ref, x + N.px, y + N.py + N.L.h + N.rs * 1.05); ctx.restore(); }
-          // pulsante di espansione: ">" chiuso, "<" aperto (ruota quando compaiono i figli)
+          // expand button: ">" closed, "<" open (it rotates when the children appear)
           if (N.chev) {
             const cr = N.chev, cx = x + w + cr + 6, cy = p.y; const op = ease.inOutCubic(clamp((t - N.openT + 0.15) / 0.35));
             ctx.save(); ctx.fillStyle = dark ? '#0f172a' : '#ffffff'; ctx.strokeStyle = N.depth === 0 ? (th.accent2 || N.color) : N.color; ctx.lineWidth = 2.2;

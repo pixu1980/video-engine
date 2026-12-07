@@ -1,0 +1,20 @@
+{
+  "bg": "#FFF6E9",
+  "bg2": "#F7E7CF",
+  "ink": "#1D3557",
+  "muted": "#5E6B7D",
+  "accent": "#FF48B0",
+  "accent2": "#0078BF",
+  "ok": "#00A95C",
+  "bad": "#FF665E",
+  "card": "#FFFDF8",
+  "cardInk": "#1D3557",
+  "marker": "rgba(255,232,0,0.7)",
+  "font": "\"Arial Black\", \"Segoe UI Black\", sans-serif",
+  "fontTitle": "\"Arial Black\", \"Segoe UI Black\", sans-serif",
+  "fontMono": "Consolas, monospace",
+  "texture": "grain",
+  "radius": 0,
+  "shadow": "misreg",
+  "rough": false
+}

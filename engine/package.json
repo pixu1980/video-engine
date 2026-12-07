@@ -1,0 +1,16 @@
+{
+  "name": "js-video-engine-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scene runtime, components and themes for js-video-engine",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./runtime": "./runtime.js",
+    "./components": "./components.js",
+    "./mindmap": "./mindmap.js",
+    "./themes": "./themes/index.json"
+  },
+  "license": "MIT"
+}

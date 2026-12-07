@@ -1,0 +1,2491 @@
+{
+  "$comment": "Editor palette. Hand-maintained mirror of schemas/components.json. Two tests keep it honest: schemas/test/compile.test.mjs validates every example and asserts the catalogue coverage.",
+  "source": "schemas/components.json",
+  "count": 26,
+  "components": {
+    "title": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Lesson opening: kicker, title, subtitle and rule line.",
+      "required": [
+        "title"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "kicker",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "subtitle",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        {
+          "name": "title",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        {
+          "name": "w",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "title",
+        "kicker": "Lesson 3",
+        "title": "The principles of **administrative action**"
+      }
+    },
+    "chapter": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Chapter separator with a numbered disc.",
+      "required": [
+        "num",
+        "title"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "num",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "subtitle",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        {
+          "name": "title",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      ],
+      "example": {
+        "component": "chapter",
+        "num": 1,
+        "title": "Legality"
+      }
+    },
+    "text": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Any rich text; returns the drawn height.",
+      "required": [
+        "text"
+      ],
+      "options": [
+        {
+          "name": "align",
+          "required": false,
+          "schema": "align"
+        },
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "dur",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "family",
+          "required": false,
+          "schema": "family"
+        },
+        {
+          "name": "lh",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0.8,
+            "maximum": 3
+          }
+        },
+        {
+          "name": "mode",
+          "required": false,
+          "schema": "textMode"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        {
+          "name": "w",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "weight",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 900
+          }
+        },
+        {
+          "name": "x",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "text",
+        "text": "A line of **rich** text",
+        "x": 120,
+        "y": 200,
+        "w": 1200,
+        "size": 48
+      }
+    },
+    "layout": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Measures rich text without drawing it.",
+      "required": [
+        "text"
+      ],
+      "options": [
+        {
+          "name": "family",
+          "required": false,
+          "schema": "family"
+        },
+        {
+          "name": "lh",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0.8,
+            "maximum": 3
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        {
+          "name": "w",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "weight",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 900
+          }
+        }
+      ],
+      "example": {
+        "component": "layout",
+        "text": "Measure only",
+        "w": 800,
+        "size": 40
+      }
+    },
+    "bullets": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Progressive bullet list, one item per cue.",
+      "required": [
+        "items",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "items",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 400
+                    },
+                    "at": {
+                      "$ref": "#/$defs/time"
+                    },
+                    "marker": {
+                      "$ref": "#/$defs/marker"
+                    },
+                    "color": {
+                      "$ref": "#/$defs/color"
+                    },
+                    "dim": {
+                      "$ref": "#/$defs/time"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "marker",
+          "required": false,
+          "schema": "marker"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "step",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "bullets",
+        "x": 160,
+        "y": 270,
+        "w": 1300,
+        "items": [
+          "first item",
+          {
+            "text": "second",
+            "marker": "check"
+          }
+        ]
+      }
+    },
+    "norm": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Legal quotation box with reference badge.",
+      "required": [
+        "ref",
+        "text",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "ref",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        {
+          "name": "title",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "norm",
+        "ref": "Art. 97, c. 2, Cost.",
+        "text": "Public offices are organised by law.",
+        "x": 160,
+        "y": 300,
+        "w": 1600
+      }
+    },
+    "callout": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Highlight box for a note or an exam trap.",
+      "required": [
+        "text",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "enum": [
+              "info",
+              "warning",
+              "ok"
+            ]
+          }
+        },
+        {
+          "name": "label",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        {
+          "name": "text",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 1200
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "callout",
+        "text": "A regulation cannot override a law.",
+        "kind": "warning",
+        "label": "Exam trap",
+        "x": 200,
+        "y": 400,
+        "w": 900
+      }
+    },
+    "map": {
+      "group": "scene",
+      "module": "diagrams.js",
+      "summary": "Concept map with nodes and labelled edges.",
+      "required": [
+        "nodes"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "edges",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "maxItems": 80,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "curve": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "dash": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "color": {
+                  "$ref": "#/$defs/color"
+                },
+                "head": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nodes",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "x",
+                "y"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "kind": {
+                  "enum": [
+                    "root",
+                    "node",
+                    "leaf",
+                    "ok",
+                    "bad"
+                  ]
+                },
+                "w": {
+                  "type": "number"
+                },
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "highlight": {
+                  "$ref": "#/$defs/time"
+                },
+                "fill": {
+                  "$ref": "#/$defs/color"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "step",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      ],
+      "example": {
+        "component": "map",
+        "nodes": [
+          {
+            "id": "r",
+            "label": "Root",
+            "x": 960,
+            "y": 200,
+            "kind": "root"
+          },
+          {
+            "id": "a",
+            "label": "Leaf",
+            "x": 400,
+            "y": 520
+          }
+        ],
+        "edges": [
+          {
+            "from": "r",
+            "to": "a"
+          }
+        ]
+      }
+    },
+    "flow": {
+      "group": "scene",
+      "module": "diagrams.js",
+      "summary": "Procedure or phased process, horizontal or vertical.",
+      "required": [
+        "steps",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "enum": [
+              "h",
+              "v"
+            ]
+          }
+        },
+        {
+          "name": "h",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "highlightLast",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "step",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "steps",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "sub": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "num": {
+                  "type": "string",
+                  "maxLength": 8
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "flow",
+        "x": 120,
+        "y": 380,
+        "w": 1680,
+        "steps": [
+          {
+            "label": "Start"
+          },
+          {
+            "label": "Work"
+          },
+          {
+            "label": "End"
+          }
+        ]
+      }
+    },
+    "pyramid": {
+      "group": "scene",
+      "module": "diagrams.js",
+      "summary": "Hierarchy of sources as stacked trapezoids.",
+      "required": [
+        "levels",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "h",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "levels",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "sub": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "color": {
+                  "$ref": "#/$defs/color"
+                },
+                "highlight": {
+                  "$ref": "#/$defs/time"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "step",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "pyramid",
+        "x": 700,
+        "y": 230,
+        "w": 1000,
+        "h": 720,
+        "levels": [
+          {
+            "label": "Constitution"
+          },
+          {
+            "label": "Statutes"
+          },
+          {
+            "label": "Regulations"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "group": "scene",
+      "module": "diagrams.js",
+      "summary": "Events along a horizontal or vertical line.",
+      "required": [
+        "events",
+        "x",
+        "y"
+      ],
+      "options": [
+        {
+          "name": "alternate",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "enum": [
+              "h",
+              "v"
+            ]
+          }
+        },
+        {
+          "name": "events",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "label"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "color": {
+                  "$ref": "#/$defs/color"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "h",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "labelW",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "step",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "w",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "timeline",
+        "x": 200,
+        "y": 500,
+        "w": 1500,
+        "events": [
+          {
+            "date": "1990",
+            "label": "Law 241"
+          },
+          {
+            "date": "2026",
+            "label": "Today"
+          }
+        ]
+      }
+    },
+    "quiz": {
+      "group": "scene",
+      "module": "quiz.js",
+      "summary": "Multiple-choice question with countdown and reveal.",
+      "required": [
+        "question",
+        "options",
+        "correct"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "correct",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        {
+          "name": "countdown",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          }
+        },
+        {
+          "name": "countdownAt",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "explanation",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 800
+          }
+        },
+        {
+          "name": "explanationLabel",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        {
+          "name": "label",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        {
+          "name": "optSize",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "maxLength": 240
+            }
+          }
+        },
+        {
+          "name": "optionsAt",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/$defs/time"
+            }
+          }
+        },
+        {
+          "name": "qSize",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "question",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 600
+          }
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        {
+          "name": "revealAt",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "step",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "y",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "quiz",
+        "question": "Which article?",
+        "options": [
+          "Art. 3",
+          "Art. 97"
+        ],
+        "correct": 1,
+        "countdown": 4
+      }
+    },
+    "badge": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Pill label for a reference or a status.",
+      "required": [
+        "text",
+        "x",
+        "y"
+      ],
+      "options": [
+        {
+          "name": "align",
+          "required": false,
+          "schema": "align"
+        },
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "border",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "family",
+          "required": false,
+          "schema": "family"
+        },
+        {
+          "name": "fill",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "mono",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "radius",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          }
+        },
+        {
+          "name": "rotate",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": -45,
+            "maximum": 45
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "badge",
+        "text": "open source",
+        "x": 300,
+        "y": 300,
+        "size": 28
+      }
+    },
+    "icon": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "One vector icon from the built-in set.",
+      "required": [
+        "name",
+        "x",
+        "y"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "lw",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        {
+          "name": "name",
+          "required": true,
+          "schema": {
+            "enum": [
+              "check",
+              "cross",
+              "warning",
+              "doc",
+              "scale",
+              "building",
+              "person",
+              "clock",
+              "book",
+              "bulb",
+              "question",
+              "gavel",
+              "calendar"
+            ]
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "icon",
+        "name": "check",
+        "x": 1600,
+        "y": 500,
+        "size": 120
+      }
+    },
+    "arrow": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Connection between two points, optional curve.",
+      "required": [
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "curve",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          }
+        },
+        {
+          "name": "d",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "dash",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "name": "head",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "headSize",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 4,
+            "maximum": 60
+          }
+        },
+        {
+          "name": "width",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        {
+          "name": "x1",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x2",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y1",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y2",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "arrow",
+        "x1": 100,
+        "y1": 100,
+        "x2": 500,
+        "y2": 300,
+        "at": 0.4
+      }
+    },
+    "underline": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Hand-drawn underline over existing text.",
+      "required": [
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "d",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "width",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "underline",
+        "x": 200,
+        "y": 400,
+        "w": 320,
+        "at": 0.3
+      }
+    },
+    "marker": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Highlighter over an existing area.",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "d",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "h",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "marker",
+        "x": 200,
+        "y": 360,
+        "w": 320,
+        "h": 40,
+        "at": 0.3
+      }
+    },
+    "counter": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Animated number with prefix and suffix.",
+      "required": [
+        "to",
+        "x",
+        "y"
+      ],
+      "options": [
+        {
+          "name": "align",
+          "required": false,
+          "schema": "align"
+        },
+        {
+          "name": "always",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "d",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "family",
+          "required": false,
+          "schema": "family"
+        },
+        {
+          "name": "from",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "prefix",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "suffix",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        {
+          "name": "to",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "counter",
+        "from": 0,
+        "to": 30,
+        "x": 960,
+        "y": 500,
+        "suffix": " days"
+      }
+    },
+    "image": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Preloaded image, contain or cover fit.",
+      "required": [
+        "key",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "d",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "fit",
+          "required": false,
+          "schema": "fit"
+        },
+        {
+          "name": "h",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "image",
+        "key": "logo",
+        "x": 100,
+        "y": 100,
+        "w": 300,
+        "h": 120,
+        "fit": "contain"
+      }
+    },
+    "panel": {
+      "group": "scene",
+      "module": "shapes.js",
+      "summary": "Container in the theme style.",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        {
+          "name": "fill",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "glow",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "h",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "lineWidth",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          }
+        },
+        {
+          "name": "radius",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120
+          }
+        },
+        {
+          "name": "rotate",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": -45,
+            "maximum": 45
+          }
+        },
+        {
+          "name": "shadow",
+          "required": false,
+          "schema": "shadow"
+        },
+        {
+          "name": "stroke",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "w",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "x",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "panel",
+        "x": 100,
+        "y": 100,
+        "w": 600,
+        "h": 300
+      }
+    },
+    "lowerThird": {
+      "group": "scene",
+      "module": "text.js",
+      "summary": "Speaker name and source bar.",
+      "required": [
+        "title"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "dur",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "sub",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        {
+          "name": "title",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        {
+          "name": "until",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "x",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "lowerThird",
+        "title": "Emiliano Pisu",
+        "sub": "Author",
+        "at": 0.5
+      }
+    },
+    "mindmap": {
+      "group": "scene",
+      "module": "mindmap.js",
+      "summary": "Tree mind map with camera keys and focus.",
+      "required": [
+        "tree"
+      ],
+      "options": [
+        {
+          "name": "at",
+          "required": false,
+          "schema": "time"
+        },
+        {
+          "name": "camera",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at"
+              ],
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "fit": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "all",
+                        "root"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 60
+                      }
+                    }
+                  ]
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "zoom": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 4
+                },
+                "maxZoom": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 4
+                },
+                "pad": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "d": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "e": {
+                  "$ref": "#/$defs/easing"
+                },
+                "deep": {
+                  "type": "boolean"
+                },
+                "fitAt": {
+                  "$ref": "#/$defs/time"
+                },
+                "whoosh": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "colGap",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "expand",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "focus",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at"
+              ],
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "id": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "grid",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "layoutDur",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "maxZoom",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 4
+          }
+        },
+        {
+          "name": "minZoom",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2
+          }
+        },
+        {
+          "name": "openDelay",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "rootSize",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "rowGap",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "size1",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "size2",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "stagger",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "tree",
+          "required": true,
+          "schema": "mindmapNode"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "x",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "name": "y",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "mindmap",
+        "tree": {
+          "label": "Root",
+          "children": [
+            {
+              "label": "Branch"
+            }
+          ]
+        }
+      }
+    },
+    "camera": {
+      "group": "scene",
+      "module": "mindmap.js",
+      "summary": "Camera wrapper for any custom drawing.",
+      "required": [
+        "keys"
+      ],
+      "options": [
+        {
+          "name": "breathe",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.1
+          }
+        },
+        {
+          "name": "keys",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "x",
+                "y"
+              ],
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/time"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "zoom": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 4
+                },
+                "d": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "e": {
+                  "$ref": "#/$defs/easing"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "view",
+          "required": false,
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ],
+      "example": {
+        "component": "camera",
+        "keys": [
+          {
+            "at": 0,
+            "x": 960,
+            "y": 540,
+            "zoom": 1
+          },
+          {
+            "at": 3,
+            "x": 960,
+            "y": 540,
+            "zoom": 1.4
+          }
+        ]
+      }
+    },
+    "captions": {
+      "group": "overlay",
+      "module": "overlays.js",
+      "summary": "Karaoke captions from words.json.",
+      "required": [],
+      "options": [
+        {
+          "name": "activeColor",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "bg",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "maxChars",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 120
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "y",
+          "required": false,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "example": {
+        "component": "captions",
+        "y": 1000,
+        "size": 36
+      }
+    },
+    "progress": {
+      "group": "overlay",
+      "module": "overlays.js",
+      "summary": "Progress bar with optional chapter marks.",
+      "required": [],
+      "options": [
+        {
+          "name": "chapters",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/time"
+            }
+          }
+        },
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "h",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        {
+          "name": "top",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "example": {
+        "component": "progress",
+        "h": 6
+      }
+    },
+    "brand": {
+      "group": "overlay",
+      "module": "text.js",
+      "summary": "Channel brand in a corner.",
+      "required": [],
+      "options": [
+        {
+          "name": "color",
+          "required": false,
+          "schema": "color"
+        },
+        {
+          "name": "margin",
+          "required": false,
+          "schema": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": "size"
+        },
+        {
+          "name": "text",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        {
+          "name": "top",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "example": {
+        "component": "brand",
+        "text": "CHANNEL",
+        "top": true
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JS-Video — theme preview</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 24px; background: #0b0c0e; color: #dfe4ea; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  h1 { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8b95a7; margin: 0 0 20px; }
+  #grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  figure { margin: 0; }
+  canvas { display: block; width: 480px; height: 270px; background: #111; border: 1px solid #232a33; }
+  figcaption { color: #8b95a7; padding: 6px 2px 0; }
+  #status { margin-top: 18px; color: #6b767c; }
+  #status[data-state="error"] { color: #ff6b6b; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Theme preview — one sample frame per theme</h1>
+<div id="grid"></div>
+<p id="status">render…</p>
+<script>window.JSV_OWN_INSTANCE = true;</script>
+<script src="../runtime.js"></script>
+<script type="module">
+  /* Renders one sample frame per theme from engine/themes/*.json (plan step WS3-T4).
+   * Each theme gets its own runtime instance and its own canvas: same components, different tokens. */
+  import { createComponents } from '../components.js';
+
+  const SAMPLE_SECONDS = 1.2;
+  const WIDTH = 1920;
+  const HEIGHT = 1080;
+  const THUMB_WIDTH = 480;
+
+  const sample = (theme) => ({
+    width: WIDTH,
+    height: HEIGHT,
+    fps: 30,
+    duration: 6,
+    theme,
+    transition: 0,
+    scenes: [
+      {
+        id: 'sample',
+        start: 0,
+        draw(ctx, S) {
+          const C = S.C;
+          C.title(ctx, S, { kicker: 'Theme sample', title: 'The **principles** of administrative action', subtitle: 'legality, impartiality, good conduct' });
+          C.badge(ctx, S, { text: 'badge', x: 120, y: 120, size: 26, fill: S.theme.accent });
+          C.panel(ctx, S, { x: 120, y: 760, w: 1680, h: 190 });
+          C.text(ctx, S, { text: 'Rich text: **accent bold**, ==highlighter==, plain.', x: 160, y: 810, w: 1600, size: 44, mode: 'none' });
+          C.icon(ctx, S, { name: 'scale', x: 1720, y: 340, size: 180, color: S.theme.accent });
+        },
+      },
+    ],
+    overlays: [(ctx, S) => S.C.progress(ctx, S, { top: true, h: 8 })],
+  });
+
+  async function renderTheme(name) {
+    const canvas = document.createElement('canvas');
+    const engine = window.createRuntime({ document, canvas });
+    engine.C = createComponents(engine);
+    await engine.loadThemes('./');
+    engine.defineVideo(sample(name));
+    await engine.mount();
+    engine.renderAt(SAMPLE_SECONDS);
+    return { canvas, engine };
+  }
+
+  const grid = document.getElementById('grid');
+  const status = document.getElementById('status');
+  try {
+    const manifest = await (await fetch('index.json', { cache: 'no-store' })).json();
+    const names = manifest.themes || [];
+    const drawn = [];
+    for (const name of names) {
+      const { canvas, engine } = await renderTheme(name);
+      const thumb = document.createElement('canvas');
+      thumb.width = THUMB_WIDTH;
+      thumb.height = Math.round((THUMB_WIDTH * HEIGHT) / WIDTH);
+      thumb.getContext('2d').drawImage(canvas, 0, 0, thumb.width, thumb.height);
+      const figure = document.createElement('figure');
+      const caption = document.createElement('figcaption');
+      caption.textContent = `${name}${name === manifest.default ? ' (default)' : ''}`;
+      figure.append(thumb, caption);
+      grid.append(figure);
+      drawn.push({ name, theme: engine.themeNames.length ? engine.defaultTheme : null });
+    }
+    status.textContent = `${drawn.length} themes rendered at ${SAMPLE_SECONDS}s`;
+    window.__preview = { done: true, themes: names, count: drawn.length };
+  } catch (error) {
+    status.dataset.state = 'error';
+    status.textContent = String((error && error.stack) || error);
+    window.__preview = { done: false, error: String((error && error.message) || error) };
+  }
+</script>
+</body>
+</html>

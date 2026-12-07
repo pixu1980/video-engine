@@ -1,14 +1,19 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>JS-Video</title>
-<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<link rel="stylesheet" href="player.css">
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" data-part="stage"></canvas>
+<div data-part="player" hidden>
+  <span data-part="time"></span>
+  <label for="seek">seek</label>
+  <input id="seek" data-part="seek" type="range" min="0" step="0.01" value="0">
+</div>
+<script src="own-instance.js"></script>
 <script src="runtime.js"></script>
-<script src="components.js"></script>
-<script>JSV.boot();</script>
+<script src="boot.js" type="module"></script>
 </body>
 </html>

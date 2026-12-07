@@ -1,0 +1,20 @@
+{
+  "bg": "#F4EFE3",
+  "bg2": "#E4DCC8",
+  "ink": "#22201C",
+  "muted": "#6A6355",
+  "accent": "#9C2C2C",
+  "accent2": "#2C4C7C",
+  "ok": "#3C6E47",
+  "bad": "#9C2C2C",
+  "card": "#FBF8F0",
+  "cardInk": "#22201C",
+  "marker": "rgba(156,44,44,0.18)",
+  "font": "Georgia, \"Times New Roman\", serif",
+  "fontTitle": "Georgia, \"Times New Roman\", serif",
+  "fontMono": "Consolas, monospace",
+  "texture": "hatch",
+  "radius": 2,
+  "shadow": "hatch",
+  "rough": true
+}

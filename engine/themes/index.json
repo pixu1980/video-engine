@@ -1,0 +1,12 @@
+{
+  "default": "institutional",
+  "themes": [
+    "institutional",
+    "blackboard",
+    "cut-paper",
+    "sketchbook",
+    "risograph",
+    "cross-hatch",
+    "dark-tech"
+  ]
+}
