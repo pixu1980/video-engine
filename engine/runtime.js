@@ -240,6 +240,9 @@ function createRuntime(env) {
       // Number formatting is a property of the video, not of the machine that renders it (F9 / 11.1). Undefined
       // means "use the historical Italian default", which is what every committed golden was drawn with.
       locale: undefined,
+      // Synthetic speech and generated scenes are disclosed by default (ADR 006, privacy F4). `false` turns it off
+      // and is a deliberate choice, which is why it has to be written down rather than left to a default.
+      disclosure: true,
       seed: 7,
       transparent: false,
     }, v);
@@ -490,12 +493,52 @@ function createRuntime(env) {
       ctx.restore();
     }
 
+    drawDisclosure(ctx, mkS(t, null));
+
     for (const o of V.overlays) {
       ctx.save();
       o(ctx, mkS(t, null));
       ctx.restore();
     }
   };
+
+  /**
+   * The synthetic-media note (ADR 006, privacy F4).
+   *
+   * One line, static, drawn last so nothing covers it, and phrased about the material rather than about the people:
+   * the speech is synthesized and the scenes are generated. It is small by design — a note a viewer can read without
+   * it becoming the subject — and it sits inside the safe area, clear of the bottom edge, so no crop can clip it.
+   */
+  function drawDisclosure(ctx, S) {
+    const V = VIDEO;
+
+    if (V.disclosure === false) {
+      return;
+    }
+
+    const text = typeof V.disclosure === 'string' ? V.disclosure : 'Voce sintetica · scene generate';
+    const size = Math.max(14, Math.round(Math.min(V.width, V.height) * 0.018));
+    const margin = Math.round(size * 1.2);
+    const pad = Math.round(size * 0.6);
+
+    ctx.save();
+    ctx.font = '600 ' + size + 'px ' + (S.theme.fontBody || 'sans-serif');
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+
+    const width = ctx.measureText(text).width + pad * 2;
+    const height = size + pad * 2;
+    const x = V.width - margin - width;
+    const y = V.height - margin - height;
+
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(x, y, width, height);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillText(text, x + width - pad, y + pad + size * 0.82);
+    ctx.restore();
+  }
 
   /** The scene state object handed to draw(): times, progress, theme and helpers. */
   function mkS(t, s) {

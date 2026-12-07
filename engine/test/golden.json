@@ -11,9 +11,9 @@
         22
       ],
       "hashes": {
-        "4": "86e0cae777fdbaabd1ee35b7c5698c45f1eef4c50563dfc1dd347cd39222fb57",
-        "12": "622a50cb0d7f9af597d869ef7e242307a85f16e7f1b0090e9a818c18d69e0d72",
-        "22": "97b5810606d00effeb4620dd2b910fd07f6ee321be2d683169ce8b1b05577227"
+        "4": "46c5be548894cb3ca9d691661bf7a861b3eead709174383c8549ff99588fb60e",
+        "12": "ad0b581e89cebc448261a0b931a3dca2cd78e3f485edf721041cb22d86393672",
+        "22": "aec3aa14ad1ffa097da6ff69c14294698b8bfa32defb2282a49efe11c9ac2c43"
       }
     },
     "lesson": {
@@ -24,9 +24,9 @@
         45
       ],
       "hashes": {
-        "2": "cc4329bd261d94d4e8234ada4255d50a9167ed228243a8249aee8e4e03124755",
-        "17": "f2c8942c1a82c4d44ee34ea32ad94e2c6d768542f4cac09a1f6604e87a95b6fd",
-        "45": "e45d90c4083664de6870151b15c798d182b59e225757bf150148420aac0741a1"
+        "2": "482b23c884dfbe19ce8d75e0c29bdb5e5e44ac649cc510c97d0e88170f72ade9",
+        "17": "221cca49bc89768938247c410978f3ced27066d2824e53c98cc6e0ebe3163d2c",
+        "45": "f843e7a43a56134b9f10e4468431a6196fb9141dd5443a031e9b0e73f6933d0b"
       }
     },
     "rulemcp-en": {
@@ -36,8 +36,8 @@
         60
       ],
       "hashes": {
-        "20": "792fdd7986ec88458ec945349cc3591de75bcb98417ab8e38284a182136b8eeb",
-        "60": "5ec46175d1de2cf034a550d8e636a7ea7dab3d8cde76335b143b5c5d766713cd"
+        "20": "a72d05c54fef7955ff372898c39bafc7c6d0bf68f631f184b0358818031c9fef",
+        "60": "cd976b525f27ee2f848af7b9b396f6befbc9d1c037afddb2987f103d33e13ba8"
       }
     }
   }

@@ -78,7 +78,7 @@ test('the gate would have caught the two decisions that drifted', () => {
   // two paths are named here as well.
   assert.ok(fs.existsSync(path.join(ROOT, 'tools', 'purge.mjs')), 'ADR 005 names tools/purge.mjs');
 
-  // ADR 006's disclosure option is still unimplemented, and this batch did not hide that: the item stays open in
-  // docs/plans/privacy.md, where a reader of the plan can see it, rather than being asserted green here.
-  assert.ok(!/disclosure/.test(fs.readFileSync(path.join(ROOT, 'engine', 'runtime.js'), 'utf8')), 'when this flips, tick privacy F4 and delete this line');
+  // ADR 006's disclosure option now ships, so the flip this line was waiting for happened: the assertion reads
+  // forwards, which is the version that would have caught it before the batch wrote the code.
+  assert.match(fs.readFileSync(path.join(ROOT, 'engine', 'runtime.js'), 'utf8'), /disclosure/, 'ADR 006 names the disclosure option');
 });
