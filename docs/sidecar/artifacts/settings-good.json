@@ -1,0 +1,12 @@
+{
+  "voice": "it-IT-IsabellaNeural",
+  "rate": "-2%",
+  "pitch": "+0Hz",
+  "enVoice": "en-US-AndrewNeural",
+  "esVoice": "es-ES-ElviraNeural",
+  "esRate": "-5%",
+  "blocks": [
+    { "index": 0, "voice": "en-US-AndrewNeural", "rate": "+4%" },
+    { "index": 2, "voice": "en-GB-SoniaNeural", "pitch": "+10Hz" }
+  ]
+}

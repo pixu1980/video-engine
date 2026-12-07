@@ -1,0 +1,6 @@
+2026-12-06T21:02:51.716Z START pid=86483 project=/Users/emilianopisu/Projects/pixu1980/apps/video-engine quiet=1.5s stall=300s
+2026-12-06T21:02:51.718Z OUTBOX ARMED blocks=1 command=/rule-next
+2026-12-06T21:02:51.724Z ACTIVE e2e-session.jsonl
+2026-12-06T21:02:51.725Z TURN sidecar — run in progress: node --test docs/sidecar/test-watcher.mjs (sidecar)
+2026-12-06T21:02:53.334Z IDLE e2e-session.jsonl quiet=2s last=message/assistant
+2026-12-06T21:02:53.533Z OUTBOX CONSUMED (empty placeholder)

@@ -1,0 +1,30 @@
+{
+  "url": "http://127.0.0.1:62425/engine/themes/preview.html",
+  "consoleErrors": [],
+  "preview": {
+    "done": true,
+    "themes": [
+      "institutional",
+      "blackboard",
+      "cut-paper",
+      "sketchbook",
+      "risograph",
+      "cross-hatch",
+      "dark-tech"
+    ],
+    "count": 7
+  },
+  "figures": 7,
+  "captions": [
+    "institutional (default)",
+    "blackboard",
+    "cut-paper",
+    "sketchbook",
+    "risograph",
+    "cross-hatch",
+    "dark-tech"
+  ],
+  "status": "7 themes rendered at 1.2s",
+  "statusState": null,
+  "canvasesDrawn": true
+}

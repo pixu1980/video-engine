@@ -1,0 +1,88 @@
+{
+  "blocks": [
+    {
+      "kind": "speech",
+      "text": "Your agent writes code in seconds. But who checks that it follows your project's rules?"
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "Ask three models for the same button, and you get three different answers. Today the style is right. Tomorrow, it's forgotten."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "RuleMCP is an open source MCP server that runs on your machine, and it does three things."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "One: it routes your request to the right skill, out of eighty-two."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "Two: it serves that skill's rules as tools, resources, and prompts."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "Three: it checks the code with guardrails, and the agent fixes it until every check passes."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "Here's the key: no model runs inside the server. Same request, same answer, with any model, and no tokens spent."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "Install it with three commands: clone the repository, enter the folder, and run pnpm setup. The wizard finds your agents and connects them."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "Got rules of your own? Write a skill: your rules in a Markdown file, and the guardrails that check them."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "AI writes the code. The rules stay put."
+    },
+    {
+      "kind": "pause",
+      "seconds": 0.6
+    },
+    {
+      "kind": "speech",
+      "text": "RuleMCP is open source, under the MIT license. If you find it useful, give the repository a star. And if you want to contribute, open an issue or a pull request: small fixes are welcome too."
+    }
+  ]
+}

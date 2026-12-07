@@ -1,0 +1,1 @@
+{"slug": "probe-brief", "title": "Probe", "goal": {"topic": "verify brief-compile"}, "sources": [{"id": "s1", "title": "Source one", "url": "https://example.org/a"}], "claims": [{"id": "c1", "text": "A claim that needs proof", "sources": ["s1"]}], "verification": [{"claim": "c1", "status": "supported", "note": "checked by hand"}]}

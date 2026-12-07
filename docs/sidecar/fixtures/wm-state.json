@@ -1,0 +1,40 @@
+{
+  "updatedAt": "2026-12-06T21:02:53.755Z",
+  "state": "active",
+  "projectRoot": "/Users/emilianopisu/Projects/pixu1980/apps/video-engine",
+  "target": {
+    "file": "/Users/emilianopisu/Projects/pixu1980/apps/video-engine/docs/sidecar/fixtures/wm-session.jsonl",
+    "sessionId": "wm-session",
+    "lastWriteAt": "2026-12-06T21:02:53.706Z",
+    "quietSeconds": 0,
+    "lastRecord": {
+      "type": "message",
+      "role": "assistant"
+    },
+    "lastRecordId": "rec-2"
+  },
+  "idleSince": null,
+  "idleThresholdSeconds": 90,
+  "outbox": {
+    "armed": false,
+    "blockCount": 1,
+    "pendingBlocks": 0,
+    "command": null,
+    "bytes": 48
+  },
+  "work": {
+    "unverified": true,
+    "lastRecordId": "rec-2",
+    "watermark": {
+      "lastRecordId": "rec-1",
+      "verifiedAt": "2026-12-06T00:00:00.000Z"
+    }
+  },
+  "delivery": {
+    "stalled": false,
+    "stalledSince": null,
+    "armedCommand": null,
+    "stallThresholdSeconds": 300
+  },
+  "startedWith": 86634
+}

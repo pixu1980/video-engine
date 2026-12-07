@@ -1,0 +1,3 @@
+2026-12-06T21:02:54.178Z START pid=86655 project=/Users/emilianopisu/Projects/pixu1980/apps/video-engine quiet=0.3s stall=300s
+2026-12-06T21:02:54.184Z IDLE e2e-session.jsonl quiet=3s last=message/assistant
+2026-12-06T21:02:54.185Z TURN sidecar — run in progress: node --test docs/sidecar/test-watcher.mjs (sidecar)

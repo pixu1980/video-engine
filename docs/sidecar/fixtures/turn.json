@@ -1,0 +1,7 @@
+{
+  "holder": "sidecar",
+  "since": null,
+  "reason": "run in progress: node --test docs/sidecar/test-watcher.mjs (sidecar)",
+  "updatedAt": "2026-12-06T21:02:54.185Z",
+  "pid": 86655
+}

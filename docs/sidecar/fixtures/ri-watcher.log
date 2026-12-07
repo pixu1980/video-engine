@@ -1,0 +1,4 @@
+2026-12-06T21:02:53.868Z START pid=86654 project=/Users/emilianopisu/Projects/pixu1980/apps/video-engine quiet=90s stall=300s
+2026-12-06T21:02:53.872Z ACTIVE e2e-session.jsonl
+2026-12-06T21:02:53.873Z TURN sidecar — run in progress: node --test docs/sidecar/test-watcher.mjs (sidecar)
+2026-12-06T21:02:54.075Z REPORT CHANGED cycle.md 6c800db2b30b->fd0439c1dd37

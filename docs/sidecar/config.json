@@ -1,0 +1,45 @@
+{
+  "$comment": "Sidecar settings. Changing them is an owner decision, recorded here.",
+  "targetSession": {
+    "mode": "auto",
+    "sessionDir": "~/.pi/agent/sessions/<project-slug>",
+    "exclude": "PI_SESSION_FILE of this sidecar",
+    "override": null
+  },
+  "idle": {
+    "quietSeconds": 90,
+    "pollIntervalMs": 1000
+  },
+  "intercom": {
+    "$comment": "Delivery is a direct message to the live peer. Names come from intercom_peers. The outbox is only the fallback channel and the delivery ledger.",
+    "enabled": true,
+    "peerName": "Video Engine",
+    "peerSessionId": "01a2460d",
+    "command": "/rule-next",
+    "kind": "command",
+    "requireIdle": true,
+    "waitForReply": false,
+    "onFail": "interview-owner"
+  },
+  "outbox": {
+    "file": "docs/sidecar/outbox.md",
+    "otherChatCheckSeconds": 10,
+    "stallAfterSeconds": 300
+  },
+  "wake": {
+    "$comment": "Optional command run on the idle transition, so a reviewer turn can start without the owner. null disables it.",
+    "command": null,
+    "cooldownSeconds": 300
+  },
+  "reports": {
+    "dir": "docs/sidecar/reports",
+    "index": "docs/sidecar/STATUS.md"
+  },
+  "policy": {
+    "writeScope": ["docs/sidecar/**"],
+    "exemptCommands": ["test", "build", "lint --fix", "pnpm install"],
+    "git": ["status", "diff", "log", "show", "blame"],
+    "loop": "continuous",
+    "onFail": "hold-and-ask"
+  }
+}

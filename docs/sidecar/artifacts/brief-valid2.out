@@ -1,0 +1,17 @@
+# Brief — probe-brief
+
+## Goal
+- Topic: verify brief-compile
+
+## Sources
+| id | title | url | license | fetched | lawful basis | hash |
+| --- | --- | --- | --- | --- | --- | --- |
+| s1 | Source one | https://example.org/a | CC-BY-4.0 |  |  |  |
+
+## Claims
+| claim | source | status |
+| --- | --- | --- |
+| A claim that needs proof | s1 | verified |
+
+## To verify
+- [ ] Confirm the figure (editor)

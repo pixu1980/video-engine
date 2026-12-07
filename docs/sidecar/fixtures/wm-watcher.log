@@ -1,0 +1,3 @@
+2026-12-06T21:02:53.747Z START pid=86634 project=/Users/emilianopisu/Projects/pixu1980/apps/video-engine quiet=90s stall=300s
+2026-12-06T21:02:53.755Z ACTIVE wm-session.jsonl
+2026-12-06T21:02:53.756Z TURN sidecar — run in progress: node --test docs/sidecar/test-watcher.mjs (sidecar)

@@ -1,0 +1,40 @@
+{
+  "updatedAt": "2026-12-06T21:02:53.649Z",
+  "state": "idle",
+  "projectRoot": "/Users/emilianopisu/Projects/pixu1980/apps/video-engine",
+  "target": {
+    "file": "/Users/emilianopisu/Projects/pixu1980/apps/video-engine/docs/sidecar/fixtures/e2e-session.jsonl",
+    "sessionId": "e2e-session",
+    "lastWriteAt": "2026-12-06T21:02:51.675Z",
+    "quietSeconds": 2,
+    "lastRecord": {
+      "type": "message",
+      "role": "assistant"
+    },
+    "lastRecordId": null
+  },
+  "idleSince": "2026-12-06T21:02:51.675Z",
+  "idleThresholdSeconds": 0.5,
+  "outbox": {
+    "armed": true,
+    "blockCount": 1,
+    "pendingBlocks": 1,
+    "command": "/rule-next",
+    "bytes": 59
+  },
+  "work": {
+    "unverified": false,
+    "lastRecordId": null,
+    "watermark": {
+      "lastRecordId": "414719a7",
+      "verifiedAt": "2026-12-06T21:01:00.000Z"
+    }
+  },
+  "delivery": {
+    "stalled": true,
+    "stalledSince": "2026-12-06T21:02:53.649Z",
+    "armedCommand": "/rule-next",
+    "stallThresholdSeconds": 1
+  },
+  "startedWith": 86618
+}

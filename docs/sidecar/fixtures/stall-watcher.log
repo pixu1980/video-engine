@@ -1,0 +1,5 @@
+2026-12-06T21:02:53.640Z START pid=86618 project=/Users/emilianopisu/Projects/pixu1980/apps/video-engine quiet=0.5s stall=1s
+2026-12-06T21:02:53.641Z OUTBOX ARMED blocks=1 command=/rule-next
+2026-12-06T21:02:53.649Z IDLE e2e-session.jsonl quiet=2s last=message/assistant
+2026-12-06T21:02:53.649Z DELIVERY STALLED command=/rule-next idleFor=2s: armed but nobody polled
+2026-12-06T21:02:53.650Z TURN sidecar — run in progress: node --test docs/sidecar/test-watcher.mjs (sidecar)

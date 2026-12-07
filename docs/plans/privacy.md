@@ -1,0 +1,84 @@
+# privacy plan
+
+- **Role**: privacy v2
+- **Date**: 2026-12-05
+- **Scope**: privacy crea un trio per la privacy e aggiungilo nell'orchestrazione del plan-of-plans
+
+Status: `in-progress`.
+
+Writing: STE100~80. Short sentences, active voice, one idea per sentence, same word for the same thing. Keep about 20% natural tone. Keep findings and summaries short and actionable.
+
+Steps re-derived from the open findings in [the review](../reviews/privacy.md) on every run, worst
+first, grouped into one workstream per severity. Mark an executed step or sub-step with `[x]` -
+the next sync keeps the mark while its finding stays open. This file is deleted by the run that
+finds nothing open.
+
+## Dependency graph
+
+```
+WS1 - high
+  WS2 - medium
+    WS3 - low
+```
+
+Depends on: -
+
+Feeds: -
+
+Shared files: -
+
+### WS1 - high
+
+- [ ] **WS1-T1 - Step 1 - F1 (high)**: The monitor republishes Claude Code session content. Prompt text and tool command lines reach /api/state with no access control, no security headers and no opt-out. Keep the data, add the control.
+  - [ ] **WS1-T1.1 - 1.1**: Add a per-run access token: the server prints a URL with ?k=<token>, rejects requests without it.
+  - [ ] **WS1-T1.2 - 1.2**: Add config keys in dashboard/config.json: sessions (on/off) and sessionText (full, short, counts).
+  - [ ] **WS1-T1.3 - 1.3**: Send Content-Security-Policy, X-Content-Type-Options and Referrer-Policy on every response.
+  - [ ] **WS1-T1.4 - 1.4**: Label the session panel in the UI: data comes from ~/.claude, stays in memory, never leaves the machine.
+  - [ ] **WS1-T1.5 - 1.5**: Gate: curl without the token gets 401; with the token gets the payload; the headers appear in the response.
+- [ ] **WS1-T2 - Step 2 - F2 (high)**: No retention and no erasure. Project folders keep voice, transcripts, renders and name-bearing briefs forever. Nothing lists or removes them.
+  - [ ] **WS1-T2.1 - 2.1**: Add tools/purge.mjs: list targets (audio, out, storyboard, sfx, words.json, transcript.txt, captions.srt) with sizes.
+  - [ ] **WS1-T2.2 - 2.2**: Support --dry-run (default) and --yes; never touch script.txt, brief.md, scenes.js, assets/ or sources/.
+  - [ ] **WS1-T2.3 - 2.3**: Document the retention rule in README: keep until manual purge, one command, what it removes.
+  - [ ] **WS1-T2.4 - 2.4**: Gate: purge --dry-run on videos/tokensave-promo-it lists the expected paths and deletes nothing.
+
+### WS2 - medium
+
+- [ ] **WS2-T1 - Step 3 - F3 (medium)**: Outbound transfers are implicit. Script text goes to the Microsoft Edge TTS service and search terms go to Openverse, with no notice at call time and no offline switch.
+  - [ ] **WS2-T1.1 - 3.1**: Print a one-line preflight notice before the first synthesis and before the first Openverse call.
+  - [ ] **WS2-T1.2 - 3.2**: Add --offline to tts_edge.py: refuse network use and point to transcribe.py for a recorded voice.
+  - [ ] **WS2-T1.3 - 3.3**: Add a Data flow section to README: what leaves, to which service, what stays local.
+  - [ ] **WS2-T1.4 - 3.4**: Gate: tts_edge.py --offline on a script with [en] chunks exits with a clear message and no network call.
+- [ ] **WS2-T2 - Step 4 - F4 (medium)**: Synthetic content carries no disclosure. The engine makes synthetic speech and generated scenes, and no field, metadata tag or default on-screen note marks them.
+  - [ ] **WS2-T2.1 - 4.1**: Add a disclosure option to defineVideo: text, position (default bottom), on by default.
+  - [ ] **WS2-T2.2 - 4.2**: Render the note in the overlays stack; allow disclosure: false with an explicit choice in the brief.
+  - [ ] **WS2-T2.3 - 4.3**: Write comment metadata in mux.py: a synthetic-media tag and the disclosure text.
+  - [ ] **WS2-T2.4 - 4.4**: Gate: a still frame at 90 percent of the video shows the note; ffprobe shows the metadata tag.
+- [ ] **WS2-T3 - Step 5 - F5 (medium)**: Scraped third-party content has no provenance. Brief sources are free text, so no URL, license, fetch date or lawful basis is recorded before personal data enters the pipeline.
+  - [ ] **WS2-T3.1 - 5.1**: Add schemas/source.schema.json: url, title, fetchedAt, license, excerptHash, lawfulBasis, claims.
+  - [ ] **WS2-T3.2 - 5.2**: Add tools/fetch-source.mjs: one URL to one record, excerpt and hash, no crawler.
+  - [ ] **WS2-T3.3 - 5.3**: Block the render when a source record lacks lawfulBasis and the project has scraped sources.
+  - [ ] **WS2-T3.4 - 5.4**: Gate: a project with one source without lawfulBasis fails the preflight; with it, the render proceeds.
+- [ ] **WS2-T4 - Step 6 - F6 (medium)**: Both local servers are open to any local caller. They bind loopback, which is good, but ship no token, no CSP and no anti-framing headers, and they serve project files as-is.
+  - [ ] **WS2-T4.1 - 6.1**: Share one helper that sets CSP, X-Content-Type-Options, Referrer-Policy and X-Frame-Options on both servers.
+  - [ ] **WS2-T4.2 - 6.2**: Require the per-run token from F1 on render.mjs --serve, not only on the dashboard.
+  - [ ] **WS2-T4.3 - 6.3**: Restrict /file/ to the artifact list (out, storyboard) instead of any path under the project.
+  - [ ] **WS2-T4.4 - 6.4**: Gate: a fetch of /file/<slug>/script.txt returns 403; a storyboard PNG still loads.
+- [ ] **WS2-T5 - Step 7 - F8 (medium)**: Orchestration gap. plan-of-plans lists only product plans, so persona trios and their blocking edges are invisible. The Electron workstream has no privacy gate.
+  - [ ] **WS2-T5.1 - 7.1**: Add a Persona trios table to plan-of-plans.md: role, audit, review, plan, open findings, blocks.
+  - [ ] **WS2-T5.2 - 7.2**: Add edges: privacy F1, F5 and F6 block WS6 of _electron-app.md; privacy F2 blocks delivery steps.
+  - [ ] **WS2-T5.3 - 7.3**: Gate: every trio file appears in the index. Check it with the grep loop in plan-of-plans.md.
+
+### WS3 - low
+
+- [ ] **WS3-T1 - Step 8 - F10 (low)**: Kill switches are missing where they matter. Session reading has no off switch, and the dashboard cannot be started in a reduced mode.
+  - [ ] **WS3-T1.1 - 8.1**: Add --no-sessions to dashboard/server.mjs and a sessions:false config key.
+  - [ ] **WS3-T1.2 - 8.2**: Return a state payload without the claude block when the switch is off.
+  - [ ] **WS3-T1.3 - 8.3**: Gate: the flag removes the claude key from /api/state and the UI shows an empty panel.
+- [ ] **WS3-T2 - Step 9 - F7 (low)**: Personal data hides in derived paths and titles. The session folder name is built from the project path, and titles and prompts are stored truncated with no redaction option.
+  - [ ] **WS3-T2.1 - 9.1**: Add a redaction mode that masks absolute paths and email-like tokens in stored text.
+  - [ ] **WS3-T2.2 - 9.2**: Document the derived path rule and the truncation limits in README.
+  - [ ] **WS3-T2.3 - 9.3**: Gate: a fixture session line with a home path renders as <path> under redaction.
+- [ ] **WS3-T3 - Step 10 - F9 (low)**: No privacy documentation. README has no data-handling section and the repo has no privacy note, so a user cannot learn what is stored and what leaves the machine.
+  - [ ] **WS3-T3.1 - 10.1**: Add PRIVACY.md: local-only default, stored files, outbound calls, retention, purge command, disclosure.
+  - [ ] **WS3-T3.2 - 10.2**: Link it from README and SKILL.md.
+  - [ ] **WS3-T3.3 - 10.3**: Gate: README links resolve and PRIVACY.md names every file the pipeline writes.
