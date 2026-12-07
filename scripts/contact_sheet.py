@@ -15,6 +15,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jsv_common import ffmpeg, media_duration  # noqa: E402
 
 
+# A monospace face for the timestamps, chosen by probing candidates instead of assuming Windows (F9 / 11.2).
+# The order is per platform, and the first path that exists wins; when none does, FFmpeg draws its default, which
+# is a fallback a render can live with.
+FONT_CANDIDATES = {
+    "win32": ["C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/seguisym.ttf"],
+    "darwin": ["/System/Library/Fonts/Menlo.ttc", "/System/Library/Fonts/SFNSMono.ttf", "/Library/Fonts/Andale Mono.ttf"],
+    "linux": ["/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf"],
+}
+
+
+def probe_font():
+    """The drawtext font argument for this machine, or None when no candidate exists."""
+    for candidate in FONT_CANDIDATES.get(sys.platform, []) + FONT_CANDIDATES["linux"]:
+        if Path(candidate).exists():
+            # FFmpeg wants the colon and backslash escaped when the path is a drawtext option.
+            return candidate.replace("\\", "/").replace(":", "\\:")
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
@@ -28,7 +47,7 @@ def main():
     dur = media_duration(vid)
     times = [float(x) for x in a.times.split(",")] if a.times else [dur * (i + 0.5) / a.n for i in range(a.n)]
     out = Path(a.out) if a.out else vid.with_name(vid.stem + "_sheet.png")
-    font = "C\\:/Windows/Fonts/consola.ttf" if Path("C:/Windows/Fonts/consola.ttf").exists() else None
+    font = probe_font()
     with tempfile.TemporaryDirectory() as td:
         files = []
         for i, t in enumerate(times):

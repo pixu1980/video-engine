@@ -237,6 +237,9 @@ function createRuntime(env) {
       theme: R.defaultTheme,
       transition: 0.35,
       overlays: [],
+      // Number formatting is a property of the video, not of the machine that renders it (F9 / 11.1). Undefined
+      // means "use the historical Italian default", which is what every committed golden was drawn with.
+      locale: undefined,
       seed: 7,
       transparent: false,
     }, v);
@@ -511,6 +514,7 @@ function createRuntime(env) {
       theme: V.theme,
       fps: V.fps,
       scene: s,
+      locale: V.locale,
       words: R.words,
       video: V,
       ease,
