@@ -60,11 +60,11 @@ Shared files: -
   - [ ] **WS2-T2.3 - 5.3**: Add badges: license, Node version, tests once CI exists.
   - [ ] **WS2-T2.4 - 5.4**: Add links to CONTRIBUTING, CHANGELOG, GOVERNANCE and docs/adr.
   - [ ] **WS2-T2.5 - 5.5**: Gate: a reader on a clean machine reaches a rendered frame using only README steps.
-- [ ] **WS2-T3 - Step 6 - O5 (medium)**: License metadata is missing outside LICENSE. package.json has no license field, no file carries an SPDX line, and the MIT text lists a single copyright holder.
-  - [ ] **WS2-T3.1 - 6.1**: Add license: MIT to package.json.
-  - [ ] **WS2-T3.2 - 6.2**: Add SPDX headers to engine/runtime.js, engine/components.js, engine/mindmap.js, scripts/render.mjs.
-  - [ ] **WS2-T3.3 - 6.3**: Add the second copyright line in LICENSE and mirror both holders in NOTICE.
-  - [ ] **WS2-T3.4 - 6.4**: Gate: package.json lints clean and every engine entry file starts with an SPDX line.
+- [x] **WS2-T3 - Step 6 - O5 (medium)**: Done, commit f50dcea. Audit first: `license: MIT`, `repository` and `bugs` were already in the manifest from O3, and LICENSE plus NOTICE already named both holders from O1, so 6.1 and 6.3 were satisfied before this batch and are recorded as such. The real gap was 6.2: `grep -rn SPDX engine scripts` answered 0 outside `.venv` and the audit text. All eleven `engine/*.js` and `scripts/render.mjs` now open with `SPDX-License-Identifier: MIT`, below the shebang where one exists; `tests/node/spdx.test.mjs` 4/4 gates the manifest fields, every engine header, the shebang position and both holders. Lint debt found on the way: three imports and two unused parameters made `pnpm lint` red while the suite was green — fixed here.
+  - [x] **WS2-T3.1 - 6.1**: Add license: MIT to package.json.
+  - [x] **WS2-T3.2 - 6.2**: Add SPDX headers to engine/runtime.js, engine/components.js, engine/mindmap.js, scripts/render.mjs.
+  - [x] **WS2-T3.3 - 6.3**: Add the second copyright line in LICENSE and mirror both holders in NOTICE.
+  - [x] **WS2-T3.4 - 6.4**: Gate: package.json lints clean and every engine entry file starts with an SPDX line.
 - [ ] **WS2-T4 - Step 7 - O6 (medium)**: Decisions are documented but unreachable. ADR 001 to 008 exist, yet README and SKILL never mention them, and there is no maintainer list or decision rule.
   - [ ] **WS2-T4.1 - 7.1**: Write GOVERNANCE.md: maintainer, how decisions are made (ADR plus PR review), how to propose one, conflict rule between maintainer and donors.
   - [ ] **WS2-T4.2 - 7.2**: Link docs/adr from README and CONTRIBUTING.
