@@ -202,16 +202,32 @@ test('both servers send the four security headers, refusals included', { timeout
 
 test('the dashboard serves artifacts only, never a source file', { timeout: 90000 }, async () => {
   // ADR 004: /file/ is for what a person looks at. scenes.js, brief.md and words.json are not that.
+  // The fixture is built here: videos/ is gitignored, so a fresh checkout has nothing to serve and the
+  // assertion would pass or fail on local data instead of on the rule.
+  const fixture = path.join(ROOT, 'videos', 'route-fixture');
+  fs.mkdirSync(path.join(fixture, 'storyboard'), { recursive: true });
+  fs.mkdirSync(path.join(fixture, 'audio'), { recursive: true });
+  fs.writeFileSync(path.join(fixture, 'scenes.js'), '// source, never served\n');
+  fs.writeFileSync(path.join(fixture, 'brief.md'), '# Brief\n');
+  // A one-pixel PNG: the route answers on the lookup and the extension, and this decodes as an image.
+  fs.writeFileSync(
+    path.join(fixture, 'storyboard', '_board.png'),
+    Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64'),
+  );
+  // One MPEG frame header and padding: enough for a byte route, not a decodable voice track.
+  fs.writeFileSync(path.join(fixture, 'audio', 'voice.mp3'), Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0x64]), Buffer.alloc(413, 0)]));
+
   const port = 3476;
   const { child, token } = await start([path.join(ROOT, 'dashboard', 'server.mjs')], port, { PORT: String(port) });
 
   try {
-    assert.equal((await get(port, '/file/tokensave-promo-it/scenes.js', { token })).status, 404, 'a source file is refused');
-    assert.equal((await get(port, '/file/tokensave-promo-it/brief.md', { token })).status, 404, 'a brief is refused');
-    assert.equal((await get(port, '/file/tokensave-promo-it/storyboard/_board.png', { token })).status, 200, 'a frame is served');
-    assert.equal((await get(port, '/file/tokensave-promo-it/audio/voice.mp3', { token })).status, 200, 'the voice is served');
+    assert.equal((await get(port, '/file/route-fixture/scenes.js', { token })).status, 404, 'a source file is refused');
+    assert.equal((await get(port, '/file/route-fixture/brief.md', { token })).status, 404, 'a brief is refused');
+    assert.equal((await get(port, '/file/route-fixture/storyboard/_board.png', { token })).status, 200, 'a frame is served');
+    assert.equal((await get(port, '/file/route-fixture/audio/voice.mp3', { token })).status, 200, 'the voice is served');
   } finally {
     child.kill('SIGTERM');
+    fs.rmSync(fixture, { recursive: true, force: true });
   }
 });
 

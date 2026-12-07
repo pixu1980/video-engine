@@ -20,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROBE = path.join(ROOT, 'videos', 'job-probe');
+// A second fixture, named so that `listProjects` keeps it: `-probe` folders are hidden on purpose and
+// `videos/` is gitignored, so on a fresh checkout this is the only project the list can answer with.
+const VISIBLE = path.join(ROOT, 'videos', 'ipc-fixture');
 const ESCAPE = path.join(ROOT, 'videos', 'symlink-probe');
 
 /** A folder and a JSON file that live outside the repo, reachable only through a symlink. */
@@ -35,6 +38,7 @@ function makeProbeProject(outside) {
   // Idempotent on purpose: a killed run can leave the symlink behind, and a throw before scenes.js is
   // written turns the probe into "unknown project" for every later test.
   fs.mkdirSync(PROBE, { recursive: true });
+  fs.mkdirSync(VISIBLE, { recursive: true });
 
   if (outside) {
     fs.rmSync(ESCAPE, { force: true });
@@ -60,6 +64,13 @@ function makeProbeProject(outside) {
       '',
     ].join('\n'),
   );
+  fs.copyFileSync(path.join(PROBE, 'scenes.js'), path.join(VISIBLE, 'scenes.js'));
+}
+
+/** Remove both fixtures. A killed run leaves them behind, so every test that makes one removes one. */
+function removeFixtures() {
+  fs.rmSync(PROBE, { recursive: true, force: true });
+  fs.rmSync(VISIBLE, { recursive: true, force: true });
 }
 
 function runSelfTest(options = {}) {
@@ -71,12 +82,13 @@ test('the preload surface answers, and the theme registry comes through IPC', { 
 
   try {
     const facts = await runSelfTest();
-    assert.ok(facts.projectCount >= 1, 'projects.list must return the probe project');
+    assert.ok(facts.projects.includes('ipc-fixture'), 'projects.list must return a real folder, not only probes');
+    assert.ok(facts.projectCount >= 1, 'projects.list must return at least the fixture');
     assert.equal(facts.themes.count, 7, 'the seven themes must arrive without an http origin');
     assert.equal(facts.themes.defaultTheme, 'institutional');
     assert.deepEqual(facts.readKeys, ['artifacts', 'brief', 'job', 'script', 'slug', 'words']);
   } finally {
-    fs.rmSync(PROBE, { recursive: true, force: true });
+    removeFixtures();
     fs.rmSync(ESCAPE, { force: true });
   }
 });
@@ -103,7 +115,7 @@ test('every hostile argument is refused in main, with a reason', { timeout: 1600
       assert.notEqual(value, 'accepted');
     }
   } finally {
-    fs.rmSync(PROBE, { recursive: true, force: true });
+    removeFixtures();
     fs.rmSync(ESCAPE, { force: true });
     fs.rmSync(outside, { recursive: true, force: true });
   }
@@ -120,7 +132,7 @@ test('a job started from the renderer runs through jobrun and reports events', {
     assert.ok(facts.job.events > 0, 'job events must reach the renderer');
     assert.ok(facts.job.artifacts >= 1, 'the artifact list must show the render output');
   } finally {
-    fs.rmSync(PROBE, { recursive: true, force: true });
+    removeFixtures();
     fs.rmSync(ESCAPE, { force: true });
   }
 });
@@ -152,7 +164,7 @@ test('a brief saves into a project that does not exist yet', { timeout: 160000 }
     assert.match(fs.readFileSync(path.join(dir, 'brief.md'), 'utf8'), /^# Brief/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
-    fs.rmSync(PROBE, { recursive: true, force: true });
+    removeFixtures();
   }
 });
 
@@ -165,6 +177,6 @@ test('probe folders stay hidden from the list the owner sees', { timeout: 160000
     assert.equal(facts.probeHidden, true, 'a leftover probe is not a project in the UI');
     assert.doesNotMatch(facts.projects.join(','), /-probe/);
   } finally {
-    fs.rmSync(PROBE, { recursive: true, force: true });
+    removeFixtures();
   }
 });
