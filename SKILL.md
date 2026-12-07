@@ -1,5 +1,7 @@
 ---
 name: video-engine
+version: 0.1.0
+license: MIT
 description: >-
   Animated videos written in JavaScript and rendered to MP4 (Playwright + FFmpeg), free and local: lessons,
   explainers, quizzes, vertical shorts, mind maps. The voice (Edge TTS, or recorded and transcribed with Whisper)
@@ -7,14 +9,14 @@ description: >-
   "lesson video", "short or reel", "quiz video", "animate this diagram".
 ---
 
-# js-video — video with Claude + JavaScript
+# video-engine: video with Claude and JavaScript
 
 **Key idea**: a video is a *function of time*. `scenes.js` describes what to draw at time `t`;
 headless Chromium (Playwright) draws every frame, FFmpeg joins them with the audio. Same `t` ⇒ same frame,
 so every frame can be regenerated and **looked at** (PNG) before rendering everything.
 
 ```
-SKILL = folder of this skill (the root of the js-video-engine repo)
+SKILL = folder of this skill (the root of this repository)
 engine/      runtime.js (time, cues, themes)  components.js (graphic blocks)  mindmap.js  index.html  examples/
 scripts/     check_deps.py new_project.py transcribe.py tts_edge.py render.mjs contact_sheet.py mux.py compose.py sfx.py
 tools/       check_script.py check_cues.py script_from_table.py storyboard_sheets.py insert_clips.py compose_avatar.py ...

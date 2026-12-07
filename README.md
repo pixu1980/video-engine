@@ -204,7 +204,7 @@ The repo is also a [Claude Code](https://claude.com/claude-code) skill: `SKILL.m
 
 ```bash
 git clone https://github.com/pixu1980/video-engine ~/.claude/skills/video-engine
-cd ~/.claude/skills/js-video && npm install && npx playwright install chromium
+cd ~/.claude/skills/video-engine && pnpm install && pnpm exec playwright install chromium
 ```
 
 Then just ask, for example, *"make a 2-minute video explaining X, Edge voice, 16:9"*. Claude writes
