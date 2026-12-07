@@ -1,5 +1,15 @@
 {
   "name": "video-engine",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pixu1980/video-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pixu1980/video-engine/issues"
+  },
+  "homepage": "https://github.com/pixu1980/video-engine#readme",
   "private": true,
   "type": "module",
   "description": "Video in JavaScript, with an Electron shell: renders JavaScript scenes to MP4 with Playwright and FFmpeg",

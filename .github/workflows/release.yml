@@ -1,0 +1,43 @@
+# Release (plan step WS1-T3, O3).
+#
+# A release starts from a tag and from nothing else. The job refuses to run on a branch, refuses a tag that
+# disagrees with package.json, and refuses a CHANGELOG.md that misses a commit in the range. The notes are
+# generated from the log at this moment, so a hand-written entry cannot drift from what shipped.
+#
+# Half of this file is CI-only: creating the draft release needs a runner with a token and a pushed tag. The
+# half a person can run locally is `node tools/release-check.mjs` and `node tools/changelog.mjs --check`.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: The tag must agree with package.json
+        run: node tools/release-check.mjs --tag "$GITHUB_REF_NAME"
+
+      - name: CHANGELOG.md must cover this tag
+        run: node tools/changelog.mjs --tag "$GITHUB_REF_NAME" --check
+
+      - name: Generate the notes from the log
+        run: node tools/changelog.mjs --tag "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
