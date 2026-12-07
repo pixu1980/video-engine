@@ -75,10 +75,10 @@ Shared files: -
 
 ### WS3 - low
 
-- [ ] **WS3-T1 - Step 9 - S10 (low)**: The trust boundary is undocumented. There is no page that states what is trusted, what is model output, and which server serves what.
-  - [ ] **WS3-T1.1 - 9.1**: Write docs/contracts/trust-boundaries.md: components, data classes, entry points, residual risks.
-  - [ ] **WS3-T1.2 - 9.2**: Link it from README and SKILL.md.
-  - [ ] **WS3-T1.3 - 9.3**: Gate: every entry point named in the file exists in the repo.
+- [x] **WS3-T1 - Step 9 - S10 (low)**: Done, commit 315896a, after the hole in c5c4ec4. The page already existed for the servers; what it lacked was fetched text, and that section is now the boundary itself: `<source url sha256 fetched>` as the wrapper, the hash as the citation, `DENIED_FIELDS` refusing rather than cleaning, the attribute rule (four characters removed, then a shape check, with the timestamp shape written out), and the removal of script and style bodies. It also says what the code does not do: `sourceBlock` composes and does not validate. `tests/node/trust-boundaries.test.mjs` gates the page: every path it names exists, the wrapper and the timestamp shape are named, and README and SKILL both link it.
+  - [x] **WS3-T1.1 - 9.1**: Write docs/contracts/trust-boundaries.md: components, data classes, entry points, residual risks.
+  - [x] **WS3-T1.2 - 9.2**: Link it from README and SKILL.md.
+  - [x] **WS3-T1.3 - 9.3**: Gate: every entry point named in the file exists in the repo.
 - [ ] **WS3-T2 - Step 10 - S8 (low)**: The monitor payload has no ceiling. /api/state scans every session file and returns all events, so size grows with history. Measured payload today is 3661 bytes, with no cap in code.
   - [ ] **WS3-T2.1 - 10.1**: Cap scanned files (50), sessions (12) and events per response (80, already applied to the claude panel).
   - [ ] **WS3-T2.2 - 10.2**: Skip files larger than 32 MB and log the skip.
