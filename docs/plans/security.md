@@ -79,10 +79,10 @@ Shared files: -
   - [x] **WS3-T1.1 - 9.1**: Write docs/contracts/trust-boundaries.md: components, data classes, entry points, residual risks.
   - [x] **WS3-T1.2 - 9.2**: Link it from README and SKILL.md.
   - [x] **WS3-T1.3 - 9.3**: Gate: every entry point named in the file exists in the repo.
-- [ ] **WS3-T2 - Step 10 - S8 (low)**: The monitor payload has no ceiling. /api/state scans every session file and returns all events, so size grows with history. Measured payload today is 3661 bytes, with no cap in code.
-  - [ ] **WS3-T2.1 - 10.1**: Cap scanned files (50), sessions (12) and events per response (80, already applied to the claude panel).
-  - [ ] **WS3-T2.2 - 10.2**: Skip files larger than 32 MB and log the skip.
-  - [ ] **WS3-T2.3 - 10.3**: Gate: a fixture with 200 session files returns a bounded payload and a truncated flag.
+- [x] **WS3-T2 - Step 10 - S8 (low)**: Done, commit 0023100. Audit first: 10.1's event limit and 10.2's session limit were already present (`events.slice(-80)` and `sessions.slice(0, 12)`), so those are recorded as satisfied rather than rebuilt. The real work: `walk()` stops at `MAX_SCANNED_FILES = 50`, `sessionFiles()` skips a file over `32 * 1024 * 1024` and logs it as `[skip]`, and the reply carries a top-level `truncated` object with `files`, `filesScanned`, `filesSkipped`, `sessions` and `events` — a bounded payload with no flag is the worse of the two, because a reader cannot tell a complete answer from a clipped one. The symlink safety is now written down: `readdirSync(withFileTypes)` reports a link as a link, so the walk cannot follow a loop. The server also accepts `JSV_SESSIONS_DIR`, so the gate can point it at a fixture instead of `dashboard/config.json`. Gate: `tests/node/payload-ceiling.test.mjs` builds 200 session files, starts the server on a free port, reads one state reply and asserts both the bounds and the flag.
+  - [x] **WS3-T2.1 - 10.1**: Cap scanned files (50), sessions (12) and events per response (80, already applied to the claude panel).
+  - [x] **WS3-T2.2 - 10.2**: Skip files larger than 32 MB and log the skip.
+  - [x] **WS3-T2.3 - 10.3**: Gate: a fixture with 200 session files returns a bounded payload and a truncated flag.
 - [ ] **WS3-T3 - Step 11 - S9 (low)**: Artifacts land with default permissions. Voice audio, transcripts and briefs are created with umask defaults, readable by other local users.
   - [ ] **WS3-T3.1 - 11.1**: Write sensitive files with mode 0o600 and directories with 0o700.
   - [ ] **WS3-T3.2 - 11.2**: Add a note in PRIVACY.md that permissions are local-user only.
