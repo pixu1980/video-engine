@@ -98,7 +98,11 @@
   <div class="col side">
     <section><h2>now</h2><div class="now" id="now"></div><div id="running"></div></section>
     <section><h2>system processes</h2><div id="procs"></div></section>
-    <section><h2>claude activity</h2><div class="log" id="log"></div></section>
+    <section>
+      <h2>claude activity</h2>
+      <p class="faint" id="session-source">read from ~/.claude, kept in memory, never sent anywhere</p>
+      <div class="log" id="log"></div>
+    </section>
     <section><h2>tokens</h2><div id="tokens"></div></section>
   </div>
 </div>

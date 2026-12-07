@@ -25,16 +25,43 @@ const TOKEN = createToken();
 
 /** Optional dashboard settings: {"sessionsDir": "...", "prices": {"<model>": {...}}}. */
 function readConfig() {
+  let fromFile = {};
+
   try {
-    return JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8'));
+    fromFile = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8'));
   } catch (error) {
-    return {};
+    fromFile = {};
+  }
+
+  // A test sets a key without writing config.json, the same way VIDEO_ENGINE_VIDEOS and JSV_SESSIONS_DIR stand in
+  // for the real roots. It merges over the file, so a key the file sets is still the file's.
+  try {
+    return { ...fromFile, ...JSON.parse(process.env.JSV_CONFIG_OVERRIDE || '{}') };
+  } catch (error) {
+    return fromFile;
   }
 }
 
 const CFG = readConfig();
 /** Session reading has an off switch, and an explicit one: `--no-sessions` or `"sessions": false` in the config. */
 const SESSIONS_OFF = process.argv.includes('--no-sessions') || CFG.sessions === false;
+/** How much session text a reply may carry: `full` (the default), `short` (a clipped line) or `counts` (no text).
+ *  Config key `sessionText`, because "the monitor shows my prompts" is a decision a person makes, not a default
+ *  they discover (privacy F1.2). */
+const SESSION_TEXT = ['full', 'short', 'counts'].includes(CFG.sessionText) ? CFG.sessionText : 'full';
+
+/** Reduce one event to what `sessionText` allows. `counts` keeps the shape and drops the words. */
+function redactEvent(event) {
+  if (SESSION_TEXT === 'full' || typeof event.text !== 'string') {
+    return event;
+  }
+
+  if (SESSION_TEXT === 'counts') {
+    return { ...event, text: '' };
+  }
+
+  return { ...event, text: event.text.slice(0, 60) };
+}
 // Claude Code sessions folder for this project (C:\projects\js-video-engine ->
 // C--projects-js-video-engine); otherwise "sessionsDir" in config.json
 // A test points this at a fixture directory, the same way VIDEO_ENGINE_VIDEOS points at project fixtures.
@@ -640,7 +667,7 @@ function state() {
     claude: SESSIONS_OFF
       ? null
       : current
-      ? { id: current.id, title: current.title, model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running, events: current.events.slice(-MAX_EVENTS), eventsTruncated: current.events.length > MAX_EVENTS }
+      ? { id: current.id, title: SESSION_TEXT === 'counts' ? '' : current.title.slice(0, 120), model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running: running.map(redactEvent), events: current.events.slice(-MAX_EVENTS).map(redactEvent), eventsTruncated: current.events.length > MAX_EVENTS }
       : null,
     tokens: {
       today,
