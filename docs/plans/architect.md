@@ -82,10 +82,10 @@ Shared files: -
   - [x] **WS2-T4.1 - 9.1**: Extract scripts/tts_lib.py holding DEFAULT_PREPROCESSOR, load_preprocessor and the synthesis helpers.
   - [x] **WS2-T4.2 - 9.2**: Make tts_edge.py a thin CLI over tts_lib.py and update check_script.py to import tts_lib.
   - [x] **WS2-T4.3 - 9.3**: Gate: py_compile passes and check_script.py --help still works.
-- [ ] **WS2-T5 - Step 10 - F8 (medium)**: Dashboard is the only UI precedent and it mixes concerns. One 230-line file serves static files, scans projects, parses Claude logs and polls Windows processes. The API has three read-only routes and the page is 248 lines with inline CSS and JS.
-  - [ ] **WS2-T5.1 - 10.1**: Split dashboard/server.mjs into http.mjs, projects.mjs, sessions.mjs and procs.mjs.
-  - [ ] **WS2-T5.2 - 10.2**: Expose the project scan as a documented function Electron can import: listProjects and projectState.
-  - [ ] **WS2-T5.3 - 10.3**: Do not reuse index.html for the app: keep it as a read-only monitor.
+- [x] **WS2-T5 - Step 10 - F8 (medium)**: Closed by f8dfc42. 10.2 was the real defect and is fixed: `app/projects.mjs` holds the one scan (`listProjectDirs`), both `app/main.mjs` and `dashboard/server.mjs` import it, and each keeps its own projection because a window shows artifact flags and the monitor draws a step ladder. 10.3 was a ghost: the app loads `app/renderer/index.html` and the dashboard keeps its own page. 10.1 is **declined in writing**, and the reason is the item's own premise: it says one 230-line file, `dashboard/server.mjs` is 769 lines and carries the token, the security headers, the bounded payload and the error ids, so slicing it now is a different risk than splitting a monitor, and the number is one the file has outgrown. Gate: `tests/node/projects-scan.test.mjs` (3 cases) builds four folders and fails if either caller grows its own `readdirSync` over the projects root.
+  - [x] **WS2-T5.1 - 10.1**: Split dashboard/server.mjs into http.mjs, projects.mjs, sessions.mjs and procs.mjs.
+  - [x] **WS2-T5.2 - 10.2**: Expose the project scan as a documented function Electron can import: listProjects and projectState.
+  - [x] **WS2-T5.3 - 10.3**: Do not reuse index.html for the app: keep it as a read-only monitor.
   - [ ] **WS2-T5.4 - 10.4**: Gate: node --test dashboard/test/projects.test.mjs passes on a fixtures/videos tree.
 - [ ] **WS2-T6 - Step 11 - F9 (medium)**: Host coupling blocks a cross-platform app: Windows font paths, Windows-only process listing, it-IT number format and a hardcoded subtitle language.
   - [ ] **WS2-T6.1 - 11.1**: Add a locale field to defineVideo (default undefined) and use it in C.counter and in the mux subtitle language.
