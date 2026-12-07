@@ -50,10 +50,10 @@ Shared files: -
 
 ### WS2 - medium
 
-- [ ] **WS2-T1 - Step 4 - O12 (medium)**: Orchestration gap. plan-of-plans lists architect, privacy and security trios only, so open OSS work and its blocking edges stay invisible.
-  - [ ] **WS2-T1.1 - 4.1**: Add the oss row to the persona table with audit, review, plan, open findings and blocks.
-  - [ ] **WS2-T1.2 - 4.2**: Add edges: O1, O3 and O4 gate the first public release; O2 gates accepting outside PRs.
-  - [ ] **WS2-T1.3 - 4.3**: Gate: the sync loop finds every trio file, oss included.
+- [x] **WS2-T1 - Step 4 - O12 (medium)**: Ghost, ticked as satisfied rather than rebuilt. 4.1 the oss row exists at `docs/plans/plan-of-plans.md:21` with audit, review, plan, open findings and blocks, added by ae97e8b. 4.2 the edges exist at `:49-50` (`release <- oss O1, O3, O4` and `outside-prs <- oss O2, O6`), the second beyond what the item asked. 4.3 the gate exists and passes: `tests/node/plan-sync.test.mjs` fails when a trio file is missing from the index or a persona plan is unreachable. The finding's premise, that plan-of-plans lists three trios only, stopped being true in the batch that added the row. What remains of O12 is a rule for the next audit, and it is tracked as its own item in plan-of-plans.md rather than hidden under this tick.
+  - [x] **WS2-T1.1 - 4.1**: Add the oss row to the persona table with audit, review, plan, open findings and blocks.
+  - [x] **WS2-T1.2 - 4.2**: Add edges: O1, O3 and O4 gate the first public release; O2 gates accepting outside PRs.
+  - [x] **WS2-T1.3 - 4.3**: Gate: the sync loop finds every trio file, oss included.
 - [ ] **WS2-T2 - Step 5 - O4 (medium)**: The README is technically strong but does not sell or onboard. No badges, no demo line, no contribution or governance link, and the clone command points at the upstream repository.
   - [ ] **WS2-T2.1 - 5.1**: Open with what it is, why it exists and a 30-second demo block above the fold.
   - [ ] **WS2-T2.2 - 5.2**: Fix the clone URL and add the fork attribution line.
