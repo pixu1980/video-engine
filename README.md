@@ -1,5 +1,9 @@
 # video-engine
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node 22](https://img.shields.io/badge/node-22-green.svg)](#requirements)
+[![CI: Linux](https://img.shields.io/badge/CI-Linux-lightgrey.svg)](#requirements)
+
 **Animated videos written in JavaScript and rendered to MP4.** Free, local, no video editor:
 lessons, explainers, quizzes, vertical shorts, mind maps.
 
@@ -7,7 +11,14 @@ A fork of [js-video-engine](https://github.com/fracabu/js-video-engine) by fraca
 License. This repository adds the Electron shell, the JSON contracts and the test suite. Attribution is
 in [NOTICE](NOTICE).
 
-<p align="center"><img src="docs/mind-map.gif" width="720" alt="Animated mind map with camera, rendered with js-video-engine"></p>
+<p align="center"><img src="docs/mind-map.gif" width="720" alt="An animated mind map with a camera move"></p>
+
+<p align="center"><sub>This GIF is this project's own output: the mind map scene above, rendered headless by
+<code>node scripts/render.mjs</code> and captured with <code>--still</code>. Nothing in it is a mockup.</sub></p>
+
+```bash
+git clone https://github.com/pixu1980/video-engine && cd video-engine && pnpm install && pnpm test
+```
 
 > A small engine that turns JavaScript scenes into MP4 videos. Each frame is a pure function of time
 > drawn on a Canvas by headless Chromium (Playwright) and piped into FFmpeg; a voice track (Edge TTS or a recorded
@@ -43,11 +54,15 @@ sfx.py: + sound effects at the instants declared in scenes.js (optional)
 
 | What | Why | How |
 |---|---|---|
-| Node.js 20+ | render | `npm install` and then `npx playwright install chromium` |
+| Node.js 22 | render, tests | `pnpm install` and then `pnpm exec playwright install chromium` |
 | FFmpeg | video and audio encoding | on the `PATH` (Windows: `winget install Gyan.FFmpeg`) |
-| Python 3.10+ | voice, mux, tools | `pip install edge-tts` |
+| Python 3.11 | voice, mux, tools | `pip install edge-tts` |
 | optional | transcribe a recorded voice | `pip install faster-whisper` |
 | optional | storyboard sheets | `pip install pillow` |
+
+Versions above match what CI installs (`node-version: 22`, `python-version: '3.11'`). CI runs on Linux
+only, and that is the only platform these tests prove. macOS is where the project is developed; Windows is
+untested.
 
 `python scripts/check_deps.py` checks everything and prints the commands for what is missing.
 
@@ -64,7 +79,7 @@ to its default fonts, or declare your own in the theme (`fontFaces`).
 
 ```bash
 git clone https://github.com/pixu1980/video-engine && cd video-engine
-npm install && npx playwright install chromium
+pnpm install && pnpm exec playwright install chromium
 python scripts/check_deps.py
 
 # 1. a new project, with the example scenes.js of the format
@@ -229,6 +244,14 @@ The times passed to `music.py` are the scene starts (`render.mjs --meta`): if th
 - **Sound effects** (`scripts/sfx.py`): it relies on Real SFX (Clipwing), a third-party tool to install
   separately (`--real-sfx` or `REAL_SFX_DIR`) with its own sound library. Without it, everything else works.
 - **Render times**: with 4 workers a 10-minute video at 30 fps takes about 15-30 minutes on a laptop.
+
+## Contributing and decisions
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, the commands, the commit rule and the review expectations.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): the Contributor Covenant 2.1, with the address to report to.
+- [CHANGELOG.md](CHANGELOG.md): what each release changed, generated from the commit log.
+- [docs/adr](docs/adr/ADR.md): the decisions, from the declarative scene format to this release gate.
+- [NOTICE](NOTICE): the upstream project and what this fork adds.
 
 ## License
 
