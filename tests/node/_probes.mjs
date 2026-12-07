@@ -14,7 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const VIDEOS = path.join(ROOT, 'videos');
+// The sweep clears the fixtures of this run, not the owner's projects (`tests/node/_videos.mjs`).
+const VIDEOS = process.env.VIDEO_ENGINE_VIDEOS ?? path.join(ROOT, 'videos');
 
 if (fs.existsSync(VIDEOS)) {
   const stale = fs.readdirSync(VIDEOS, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.endsWith('-probe'));

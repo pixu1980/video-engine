@@ -15,7 +15,9 @@ import { setSecurityHeaders } from '../app/security-headers.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const VIDEOS = path.join(ROOT, 'videos');
+// Where projects live. A test run points this at a private directory, so a killed suite
+// cannot leave a fixture on the owner's first screen.
+const VIDEOS = process.env.VIDEO_ENGINE_VIDEOS ?? path.join(ROOT, 'videos');
 const PORT = Number(process.env.PORT || 5180);
 /** Per-run token for this server (S2). Printed once, in the URL below. */
 const TOKEN = createToken();

@@ -13,10 +13,11 @@ import { call } from './_app.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { fixtureDir, fixtureRoot } from './_videos.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PROBE = path.join(ROOT, 'videos', 'gate-probe');
+const PROBE = fixtureDir('gate-probe');
 
 /** A project the gate can render in under a second: one scene, small canvas. */
 function makeProbe() {
@@ -61,13 +62,13 @@ test('the app opens on macOS, loads a project and runs a --still job from the re
 
 test('the gate leaves no process and no folder behind', () => {
   assert.equal(fs.existsSync(PROBE), false, 'the probe folder is removed');
-  const leftovers = fs.readdirSync(path.join(ROOT, 'videos')).filter((name) => name.startsWith('gate-'));
+  const leftovers = fs.readdirSync(fixtureRoot()).filter((name) => name.startsWith('gate-'));
 
   assert.deepEqual(leftovers, [], 'no gate fixture survives a run');
 });
 
 test('a probe folder never outlives the suite start', { timeout: 60000 }, () => {
-  const stale = path.join(ROOT, 'videos', 'crashed-probe');
+  const stale = fixtureDir('crashed-probe');
 
   fs.mkdirSync(stale, { recursive: true });
   fs.writeFileSync(path.join(stale, 'scenes.js'), '// left behind by a killed run\n');
@@ -85,7 +86,7 @@ test('the screens self check removes the project it created', { timeout: 160000 
   // Its own slug: `screens-probe` belongs to tests/node/screens.test.mjs, which sets
   // SHELL_SELFTEST_KEEP=1 so the fixture survives its asserts. A test that deletes must not delete a
   // folder another file is reading.
-  const fixture = path.join(ROOT, 'videos', 'cleanup-probe');
+  const fixture = fixtureDir('cleanup-probe');
 
   fs.rmSync(fixture, { recursive: true, force: true });
 

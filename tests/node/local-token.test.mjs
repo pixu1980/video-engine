@@ -16,6 +16,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fixtureDir, removeFixtureDir } from './_videos.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -204,7 +205,7 @@ test('the dashboard serves artifacts only, never a source file', { timeout: 9000
   // ADR 004: /file/ is for what a person looks at. scenes.js, brief.md and words.json are not that.
   // The fixture is built here: videos/ is gitignored, so a fresh checkout has nothing to serve and the
   // assertion would pass or fail on local data instead of on the rule.
-  const fixture = path.join(ROOT, 'videos', 'route-fixture');
+  const fixture = fixtureDir('route-fixture');
   fs.mkdirSync(path.join(fixture, 'storyboard'), { recursive: true });
   fs.mkdirSync(path.join(fixture, 'audio'), { recursive: true });
   fs.writeFileSync(path.join(fixture, 'scenes.js'), '// source, never served\n');
@@ -227,7 +228,7 @@ test('the dashboard serves artifacts only, never a source file', { timeout: 9000
     assert.equal((await get(port, '/file/route-fixture/audio/voice.mp3', { token })).status, 200, 'the voice is served');
   } finally {
     child.kill('SIGTERM');
-    fs.rmSync(fixture, { recursive: true, force: true });
+    removeFixtureDir('route-fixture');
   }
 });
 

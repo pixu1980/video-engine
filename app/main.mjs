@@ -23,7 +23,9 @@ import { hardenJson } from '../schemas/harden.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const VIDEOS = path.join(ROOT, 'videos');
+// Where projects live. A test run points this at a private directory, so a killed suite
+// cannot leave a fixture on the owner's first screen.
+const VIDEOS = process.env.VIDEO_ENGINE_VIDEOS ?? path.join(ROOT, 'videos');
 const RENDERER = path.join(HERE, 'renderer', 'index.html');
 const PRELOAD = path.join(HERE, 'preload.cjs'); // CJS: a sandboxed preload cannot be an ES module
 
@@ -427,13 +429,16 @@ function fetchSource(payload) {
     reject(String(result.stderr || result.stdout || 'fetch failed').trim().slice(0, 300));
   }
 
-  const written = String(result.stdout).split('\n')[0].trim();
+  const written = path.resolve(ROOT, String(result.stdout).split('\n')[0].trim());
 
-  if (!written.startsWith('videos/')) {
+  // The record must land inside this project's sources folder. The tool answers with a path relative to
+  // ROOT, and ROOT is not the only place projects live: a test run points VIDEOS elsewhere, so containment
+  // is checked against the resolved path rather than against a `videos/` prefix.
+  if (written !== path.join(dir, 'sources') && !written.startsWith(path.join(dir, 'sources') + path.sep)) {
     reject('sources.fetch: unexpected output path');
   }
 
-  return JSON.parse(fs.readFileSync(path.join(ROOT, written), 'utf8'));
+  return JSON.parse(fs.readFileSync(written, 'utf8'));
 }
 
 /** Read a JSON file that crosses IPC: bounded, and with no structural keys (security item S1). */

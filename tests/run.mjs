@@ -112,6 +112,9 @@ function startBroker() {
   // A private directory with a random name: a predictable socket under /tmp can be squatted, and a
   // killed run would leave the next one tripping over the file.
   const socketDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-app-'));
+  // Projects live here for the whole run: the broker, the dashboard tests and the Electron tests agree on
+  // one root, and the owner's videos/ is never touched (see tests/node/_videos.mjs).
+  process.env.VIDEO_ENGINE_VIDEOS = process.env.VIDEO_ENGINE_VIDEOS ?? fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-videos-'));
   const child = spawn(path.join(ROOT, 'node_modules', '.bin', 'electron'), ['.'], {
     cwd: ROOT,
     env: { ...process.env, SHELL_SELFTEST: 'serve', JSV_APP_SOCK: path.join(socketDir, 'app.sock') },

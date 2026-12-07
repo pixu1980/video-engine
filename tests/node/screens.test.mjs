@@ -13,10 +13,11 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import test from 'node:test';
+import { fixtureDir, removeFixtureDir } from './_videos.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PROBE = path.join(ROOT, 'videos', 'screens-probe');
+const PROBE = fixtureDir('screens-probe');
 const ELECTRON = path.join(ROOT, 'node_modules', '.bin', 'electron');
 
 function makeProbe() {

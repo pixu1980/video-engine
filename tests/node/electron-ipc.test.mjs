@@ -12,6 +12,7 @@
  */
 import assert from 'node:assert/strict';
 import { call } from './_app.mjs';
+import { fixtureDir, removeFixtureDir } from './_videos.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,11 +20,12 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PROBE = path.join(ROOT, 'videos', 'job-probe');
-// A second fixture, named so that `listProjects` keeps it: `-probe` folders are hidden on purpose and
-// `videos/` is gitignored, so on a fresh checkout this is the only project the list can answer with.
-const VISIBLE = path.join(ROOT, 'videos', 'ipc-fixture');
-const ESCAPE = path.join(ROOT, 'videos', 'symlink-probe');
+// Both fixtures live in a private root (`tests/node/_videos.mjs`), never in the owner's videos/. The probe
+// keeps the `-probe` suffix so the hidden rule stays under test; the second keeps a neutral name so the
+// list has one project to answer with on a fresh checkout.
+const PROBE = fixtureDir('job-probe');
+const VISIBLE = fixtureDir('ipc-fixture');
+const ESCAPE = fixtureDir('symlink-probe');
 
 /** A folder and a JSON file that live outside the repo, reachable only through a symlink. */
 function makeEscapeTarget() {
@@ -69,8 +71,8 @@ function makeProbeProject(outside) {
 
 /** Remove both fixtures. A killed run leaves them behind, so every test that makes one removes one. */
 function removeFixtures() {
-  fs.rmSync(PROBE, { recursive: true, force: true });
-  fs.rmSync(VISIBLE, { recursive: true, force: true });
+  removeFixtureDir('job-probe');
+  removeFixtureDir('ipc-fixture');
 }
 
 function runSelfTest(options = {}) {
@@ -151,7 +153,7 @@ test('the preload exports only the named surface, no raw ipcRenderer', () => {
 
 test('a brief saves into a project that does not exist yet', { timeout: 160000 }, async () => {
   const slug = 'create-probe';
-  const dir = path.join(ROOT, 'videos', slug);
+  const dir = fixtureDir(slug);
 
   makeProbeProject();
   fs.rmSync(dir, { recursive: true, force: true });

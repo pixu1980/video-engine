@@ -17,6 +17,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fixtureDir, removeFixtureDir } from './_videos.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -117,7 +118,7 @@ test('render --serve answers 404 for a symlink that leaves the project', { timeo
 });
 
 test('the dashboard answers 404 for a symlink that leaves the project', { timeout: 90000 }, async () => {
-  const probe = path.join(ROOT, 'videos', '_s3probe');
+  const probe = fixtureDir('_s3probe');
   const { secret } = makeProbeFolder();
 
   fs.mkdirSync(path.join(probe, 'storyboard'), { recursive: true });
