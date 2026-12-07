@@ -30,12 +30,12 @@ Shared files: -
 
 ### WS1 - high
 
-- [ ] **WS1-T1 - Step 1 - F1 (high)**: The monitor republishes Claude Code session content. Prompt text and tool command lines reach /api/state with no access control, no security headers and no opt-out. Keep the data, add the control.
-  - [ ] **WS1-T1.1 - 1.1**: Add a per-run access token: the server prints a URL with ?k=<token>, rejects requests without it.
-  - [ ] **WS1-T1.2 - 1.2**: Add config keys in dashboard/config.json: sessions (on/off) and sessionText (full, short, counts).
-  - [ ] **WS1-T1.3 - 1.3**: Send Content-Security-Policy, X-Content-Type-Options and Referrer-Policy on every response.
-  - [ ] **WS1-T1.4 - 1.4**: Label the session panel in the UI: data comes from ~/.claude, stays in memory, never leaves the machine.
-  - [ ] **WS1-T1.5 - 1.5**: Gate: curl without the token gets 401; with the token gets the payload; the headers appear in the response.
+- [x] **WS1-T1 - Step 1 - F1 (high)**: Closed by cf8b67d, with 1.1, 1.3 and 1.5 already delivered by S2 and S5. 1.2 is `sessionText` with `full`, `short` and `counts`: short clips every event line to sixty characters, counts keeps the shape and drops the words and the derived title, and the key reads from `dashboard/config.json` or `JSV_CONFIG_OVERRIDE`, which is how a test sets it without writing the file. 1.1 is the per-run token and 1.3 the four security headers, both from Security WS1-T2; 1.5 is `tests/node/local-token.test.mjs`, which answers 401 without the token, 200 with it, and checks the headers on every response including the refusal. 1.4 is one line above the log: read from ~/.claude, kept in memory, never sent anywhere. Gate: `tests/node/session-text.test.mjs` starts the server three times against a 300-character fixture prompt and asserts each mode, plus the label.
+  - [x] **WS1-T1.1 - 1.1**: Add a per-run access token: the server prints a URL with ?k=<token>, rejects requests without it.
+  - [x] **WS1-T1.2 - 1.2**: Add config keys in dashboard/config.json: sessions (on/off) and sessionText (full, short, counts).
+  - [x] **WS1-T1.3 - 1.3**: Send Content-Security-Policy, X-Content-Type-Options and Referrer-Policy on every response.
+  - [x] **WS1-T1.4 - 1.4**: Label the session panel in the UI: data comes from ~/.claude, stays in memory, never leaves the machine.
+  - [x] **WS1-T1.5 - 1.5**: Gate: curl without the token gets 401; with the token gets the payload; the headers appear in the response.
 - [x] **WS1-T2 - Step 2 - F2 (high)**: Done, commit 7acac57. `tools/purge.mjs` exists with a dry run as the default, `--yes`, `--keep-voice` and `--keep-sources`, and prints what it never touches (scenes.js, brief.md, script.txt, assets/, the source records). The rule is in README and in PRIVACY.md: keep until manual purge, one command. Gate: `tests/node/purge.test.mjs` builds a project with one file of every kind, asserts the dry run lists seven paths and removes nothing, the purge leaves the four that are the project, and the CLI without `--yes` deletes nothing. No retention and no erasure. Project folders keep voice, transcripts, renders and name-bearing briefs forever. Nothing lists or removes them.
   - [x] **WS1-T2.1 - 2.1**: Add tools/purge.mjs: list targets (audio, out, storyboard, sfx, words.json, transcript.txt, captions.srt) with sizes.
   - [x] **WS1-T2.2 - 2.2**: Support --dry-run (default) and --yes; never touch script.txt, brief.md, scenes.js, assets/ or sources/.
