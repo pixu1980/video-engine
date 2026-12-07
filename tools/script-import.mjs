@@ -16,8 +16,7 @@
  * - A pause marker splits blocks, inline or on its own line, exactly like tts_edge.py.
  */
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../app/entry.mjs';
 
 const NESTED = /\[(en|es)\]([\s\S]*?)\[\/(?:en|es)\]/i;
 const VOICE_TAG = /\[voice:([a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural)\]([\s\S]*?)\[\/voice\]/i;
@@ -56,7 +55,7 @@ export function importScript(text) {
   return { spec: { blocks }, warnings };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const [, , txtPath, outPath] = process.argv;
   if (!txtPath) {
     console.error('usage: node tools/script-import.mjs <script.txt> [script.json]');

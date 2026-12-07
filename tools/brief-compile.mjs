@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../schemas/validate.mjs';
 import { hardenJson } from '../schemas/harden.mjs';
+import { isMain } from '../app/entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'schemas', 'brief.schema.json'), 'utf8'));
@@ -220,7 +221,7 @@ export function compileBrief(spec) {
   return { markdown: lines.join('\n'), warnings };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const [, , specPath, outPath] = process.argv;
 
   if (!specPath) {

@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from '../app/entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -71,7 +72,7 @@ function print(catalogue, locale, summary) {
   process.stdout.write(JSON.stringify({ ...catalogue, voices }, null, 2) + '\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const localeIndex = args.indexOf('--locale');
   const locale = localeIndex >= 0 ? args[localeIndex + 1] : null;

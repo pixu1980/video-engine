@@ -17,8 +17,7 @@
  * schemas/script.schema.json. A full JSON Schema engine is not used here.
  */
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../app/entry.mjs';
 
 const NESTED_LANGUAGES = new Set(['en', 'es']);
 const VOICE = /^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$/;
@@ -197,7 +196,7 @@ export function compileScript(spec) {
   return { text: parts.join('\n') + '\n', warnings };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const [, , specPath, outPath] = process.argv;
 
   if (!specPath) {

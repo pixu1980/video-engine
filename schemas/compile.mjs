@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hardenJson } from './harden.mjs';
+import { isMain } from '../app/entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CATALOG = JSON.parse(fs.readFileSync(path.join(HERE, 'components.json'), 'utf8'));
@@ -385,7 +386,7 @@ export function compile(spec, options = {}) {
   return { code: lines.join('\n'), warnings };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const [, , specPath, outPath] = process.argv;
 
   if (!specPath) {

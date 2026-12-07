@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../schemas/validate.mjs';
 import { hardenJson } from '../schemas/harden.mjs';
+import { isMain } from '../app/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas', 'source.schema.json'), 'utf8'));
@@ -208,7 +209,7 @@ function writeRecord(record, dir) {
   return path.relative(ROOT, file);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     const record = await fetchSource(options);
