@@ -16,7 +16,12 @@
 
 /* Disclosure constants (ADR 006, privacy F4): one alpha, a readable size and a title-safe margin.
  * The gate in tests/node/disclosure.test.mjs reads these five the way a reader would, and computes the contrast
- * against every theme background, because a value that is only right on a dark theme is not a value. */
+ * against every theme background, because a value that is only right on a dark theme is not a value.
+ *
+ * The gate rests on one assumption, stated here so it can be checked when the number moves: at 0.78 the plate caps
+ * at luma 56 even over a pure-white scene element, so white ink keeps about 10.9:1 whatever is drawn behind it. That
+ * is why measuring against the theme background is enough. Below roughly 0.7 the reasoning stops holding and the
+ * gate has to sample rendered pixels instead of theme JSON. */
 const DISCLOSURE_TEXT = 'Voce sintetica · scene generate';
 const DISCLOSURE_PLATE = 'rgba(0,0,0,0.78)';
 const DISCLOSURE_INK = '#FFFFFF';

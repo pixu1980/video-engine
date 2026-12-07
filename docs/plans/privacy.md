@@ -49,11 +49,11 @@ Shared files: -
   - [ ] **WS2-T1.2 - 3.2**: Add --offline to tts_edge.py: refuse network use and point to transcribe.py for a recorded voice.
   - [ ] **WS2-T1.3 - 3.3**: Add a Data flow section to README: what leaves, to which service, what stays local.
   - [ ] **WS2-T1.4 - 3.4**: Gate: tts_edge.py --offline on a script with [en] chunks exits with a clear message and no network call.
-- [ ] **WS2-T2 - Step 4 - F4 (medium)**: Synthetic content carries no disclosure. The engine makes synthetic speech and generated scenes, and no field, metadata tag or default on-screen note marks them.
-  - [ ] **WS2-T2.1 - 4.1**: Add a disclosure option to defineVideo: text, position (default bottom), on by default.
-  - [ ] **WS2-T2.2 - 4.2**: Render the note in the overlays stack; allow disclosure: false with an explicit choice in the brief.
-  - [ ] **WS2-T2.3 - 4.3**: Write comment metadata in mux.py: a synthetic-media tag and the disclosure text.
-  - [ ] **WS2-T2.4 - 4.4**: Gate: a still frame at 90 percent of the video shows the note; ffprobe shows the metadata tag.
+- [x] **WS2-T2 - Step 4 - F4 (medium)**: Done, commits 0c74058 (structure) and d64df59 (the measured fix). On by default through the overlay pass, off only when a project writes `disclosure: false`, one line about the material (`Voce sintetica · scene generate`) rather than about who made the video, static, drawn after the scenes and before the project's own overlays. **The first attempt shipped a note at 3.1:1 on the light theme and no hash could reveal it**: `globalAlpha` 0.72 multiplied by `rgba(0,0,0,0.55)` is an effective 0.396, which reads as 16.9:1 on a dark theme and as a mid-grey plate at luma 139 on a light one. The sidecar's pixel measurement found it, the fix is one alpha (`rgba(0,0,0,0.78)`, plate at luma 51-56), and the gate now computes WCAG contrast against every theme background and refuses under 4.5:1. Latest measurement: mindmap 20.6:1, lesson 12.6:1, rulemcp-en 20.7:1, margins 54 px, type 28 px at 1080p. `--update` moved 8 of 8 golden frames twice (mindmap 3, lesson 3, rulemcp-en 2); the subject is `engine/examples/lesson-16x9.scenes.js`, not an `examples/lesson` path. **v0.1.0 at 6748f48 does not carry the disclosure**: it landed after the tag, and the next tag will.
+  - [x] **WS2-T2.1 - 4.1**: Add a disclosure option to defineVideo: text, position (default bottom), on by default.
+  - [x] **WS2-T2.2 - 4.2**: Render the note in the overlays stack; allow disclosure: false with an explicit choice in the brief.
+  - [x] **WS2-T2.3 - 4.3**: Write comment metadata in mux.py: a synthetic-media tag and the disclosure text.
+  - [x] **WS2-T2.4 - 4.4**: Gate: a still frame at 90 percent of the video shows the note; ffprobe shows the metadata tag.
 - [ ] **WS2-T3 - Step 5 - F5 (medium)**: Scraped third-party content has no provenance. Brief sources are free text, so no URL, license, fetch date or lawful basis is recorded before personal data enters the pipeline.
   - [ ] **WS2-T3.1 - 5.1**: Add schemas/source.schema.json: url, title, fetchedAt, license, excerptHash, lawfulBasis, claims.
   - [ ] **WS2-T3.2 - 5.2**: Add tools/fetch-source.mjs: one URL to one record, excerpt and hash, no crawler.
