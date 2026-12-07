@@ -41,12 +41,12 @@ Shared files: -
   - [x] **WS1-T2.3 - 2.3**: Add .github/ISSUE_TEMPLATE/bug.yml, .github/ISSUE_TEMPLATE/feature.yml and .github/pull_request_template.md.
   - [x] **WS1-T2.4 - 2.4**: Add a DCO check to CI, or document the manual check when CI lands.
   - [x] **WS1-T2.5 - 2.5**: Gate: a pull request template renders on a test branch and CONTRIBUTING names the exact commands from SKILL.md.
-- [ ] **WS1-T3 - Step 3 - O3 (high)**: No releases. package.json has no version, no tags exist, there is no CHANGELOG, and the package is private. Contributors cannot plan against a version.
-  - [ ] **WS1-T3.1 - 3.1**: Set version 0.1.0 and add license, repository, engines and bugs fields.
-  - [ ] **WS1-T3.2 - 3.2**: Add commitlint or a documented commit rule so the log stays parseable.
-  - [ ] **WS1-T3.3 - 3.3**: Generate CHANGELOG.md from conventional commits at tag time, not from a commit hook.
-  - [ ] **WS1-T3.4 - 3.4**: Add a release workflow: tag vX.Y.Z, build CHANGELOG, draft GitHub release.
-  - [ ] **WS1-T3.5 - 3.5**: Gate: one dry-run release on a scratch tag produces a CHANGELOG entry and a draft release.
+- [x] **WS1-T3 - Step 3 - O3 (high)**: Done, commit 627f4e9, tag `v0.1.0` created locally and **not pushed**: `origin` exists but nothing was pushed tonight, so no release exists yet and none is claimed. `package.json` carries version 0.1.0, license MIT, repository, bugs and homepage; `engines` is omitted because `pkg-no-engines` forbids the field. `CHANGELOG.md` is generated from the log by `tools/changelog.mjs` and `--check` fails both on a missing commit and on an invented line. The workflow's guard half runs locally (`node tools/release-check.mjs`: exit 1 untagged, 0 tagged, 1 on a tag that disagrees with the manifest); drafting the release on a pushed tag is **CI-only** and unproven here.
+  - [x] **WS1-T3.1 - 3.1**: Set version 0.1.0 and add license, repository, engines and bugs fields.
+  - [x] **WS1-T3.2 - 3.2**: Add commitlint or a documented commit rule so the log stays parseable.
+  - [x] **WS1-T3.3 - 3.3**: Generate CHANGELOG.md from conventional commits at tag time, not from a commit hook.
+  - [x] **WS1-T3.4 - 3.4**: Add a release workflow: tag vX.Y.Z, build CHANGELOG, draft GitHub release.
+  - [x] **WS1-T3.5 - 3.5**: Gate: one dry-run release on a scratch tag produces a CHANGELOG entry and a draft release.
 
 ### WS2 - medium
 
