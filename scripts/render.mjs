@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
 /**
  * Render a js-video project.
  *
@@ -448,7 +449,7 @@ function stillTimes(meta, spec) {
 }
 
 /** Write the stills and their mosaic, or the contact sheet. */
-async function writeStills(browser, probe, meta, spec, token) {
+async function writeStills(browser, probe, meta, spec) {
   const { times, labels } = stillTimes(meta, spec);
   const sceneAt = (t) => (meta.scenes.find((s) => t >= s.start && t < s.end) || meta.scenes[meta.scenes.length - 1]).id;
   const frames = [];
@@ -498,7 +499,7 @@ async function writeStills(browser, probe, meta, spec, token) {
 }
 
 /** Frames at -0.1 / 0 / +0.1 s around every sfx accent, as sync sheets. */
-async function writeSfxSheets(browser, probe, meta, token) {
+async function writeSfxSheets(browser, probe, meta) {
   const events = meta.sfx || [];
 
   if (!events.length) {
@@ -696,13 +697,13 @@ async function main() {
     }
 
     if (opt['sfx-sheet']) {
-      await writeSfxSheets(browser, probe, meta, token);
+      await writeSfxSheets(browser, probe, meta);
 
       return;
     }
 
     if (opt.still || opt.sheet) {
-      await writeStills(browser, probe, meta, String(opt.still || opt.sheet), token);
+      await writeStills(browser, probe, meta, String(opt.still || opt.sheet));
 
       return;
     }

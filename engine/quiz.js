@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* JS-Video components — one module per family, installed by the barrel in components.js.
  *
  * Every installer receives (C, J, U): C is the component map, J the runtime API (clamp, lerp, ease,

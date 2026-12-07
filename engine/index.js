@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * ESM entry for the engine (plan step WS1-T1).
  *

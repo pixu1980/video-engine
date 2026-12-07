@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* JS-Video runtime - a video is a function of time: renderAt(t) -> one frame.
  * Rules: no Date.now(), no Math.random() and no requestAnimationFrame while drawing.
  * Everything depends on t (seconds). Same t => same frame.

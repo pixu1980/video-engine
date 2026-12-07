@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* The page owns its runtime instance (WS1-T3), so the classic install at the bottom of runtime.js
  * stands down and engine/boot.js creates the instance itself.
  *

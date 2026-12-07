@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* Browser shim (WS1-T3, WS3-T2): the page creates the runtime through the factory, installs the
  * component families through the barrel and exposes the hooks scripts/render.mjs waits for.
  *

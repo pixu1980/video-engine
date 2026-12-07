@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* JS-Video components — barrel (plan step WS3-T2).
  *
  * The component families live in one module each: text.js, shapes.js, diagrams.js, quiz.js,

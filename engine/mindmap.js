@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* Animated mind map (horizontal tree, root on the left, curved branches) + camera with zoom and panning.
  * Load it with  include: ['mindmap.js']  in defineVideo.
  *
