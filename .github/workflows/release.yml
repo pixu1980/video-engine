@@ -24,12 +24,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 12.25.1
+
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+          cache: pnpm
 
       - name: The tag must agree with package.json
         run: node tools/release-check.mjs --tag "$GITHUB_REF_NAME"
+
+      - name: The tree must be mergeable
+        run: pnpm install --frozen-lockfile && pnpm lint
 
       - name: CHANGELOG.md must cover this tag
         run: node tools/changelog.mjs --tag "$GITHUB_REF_NAME" --check

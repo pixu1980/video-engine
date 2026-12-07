@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PYTHON = path.join(ROOT, '.venv', 'bin', 'python');
+const PYTHON_RUFF = path.join(ROOT, '.venv', 'bin', 'ruff');
 const SOURCE_DIRS = ['app', 'engine', 'scripts', 'schemas', 'tools', 'tests'];
 const SOURCE_FILES = ['package.json', 'requirements-dev.txt', 'pnpm-lock.yaml'];
 
@@ -136,7 +137,7 @@ function startBroker() {
 const only = process.argv.includes('--node-only') ? 'node' : process.argv.includes('--py-only') ? 'py' : 'both';
 const before = fingerprint();
 const sweep = run(process.execPath, [path.join(ROOT, 'tests', 'node', '_probes.mjs')], 'probe sweep');
-const statuses = { sweep, node: 0, python: 0 };
+const statuses = { sweep, node: 0, python: 0, lint: 0 };
 
 let broker = null;
 
@@ -160,11 +161,26 @@ if (broker && broker.child) {
   fs.rmSync(broker.socketDir, { recursive: true, force: true });
 }
 
+// Lint runs last, inside the same fingerprint window and the same exit code. A suite that passes while
+// `eslint .` fails is a tree nobody can merge, and calling that green was a claim this runner could not
+// support: the gate now means tests and style.
+statuses.lint = run(process.execPath, [path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js'), '.'], 'lint');
+
+if (fs.existsSync(PYTHON_RUFF)) {
+  const ruff = run(PYTHON_RUFF, ['check', 'scripts', 'tools', 'tests'], 'ruff');
+
+  if (ruff !== 0) {
+    statuses.lint = ruff;
+  }
+} else {
+  process.stdout.write('\n── ruff ──\nruff is not installed in .venv; the Python style gate did not run\n');
+}
+
 const moved = movedBefore(before, fingerprint());
 const failed = Object.entries(statuses).filter(([, code]) => code !== 0);
 
 process.stdout.write('\n── summary ──\n');
-process.stdout.write('node ' + statuses.node + ' · python ' + statuses.python + '\n');
+process.stdout.write('node ' + statuses.node + ' · python ' + statuses.python + ' · lint ' + statuses.lint + '\n');
 
 if (moved.length) {
   process.stdout.write('the tree moved during the run: this result is not a measurement\n');
@@ -181,4 +197,4 @@ if (failed.length) {
   process.exit(1);
 }
 
-process.stdout.write('both suites green on a still tree\n');
+process.stdout.write('both suites green, lint clean, on a still tree\n');

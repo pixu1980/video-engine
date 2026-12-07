@@ -1,7 +1,9 @@
 # Continuous integration (plan step WS8-T5, finding F11).
 #
 # One command, the same one a person runs: `pnpm test`. It runs the Node suites, the engine goldens,
-# the schema gates and pytest; nothing else is duplicated here, so a red build means a red local suite.
+# the schema gates, pytest and the lint gate (ADR 013); nothing else is duplicated here, so a red build means a
+# red local suite. The separate `Lint` step below stays for fast feedback: a style error should fail in
+# seconds rather than after the Electron suites.
 #
 # The four app-gate files launch Electron. Electron has no headless mode, so the whole suite runs under
 # a virtual display on Linux: `xvfb-run`. There is no network access beyond the install step, and no
