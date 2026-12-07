@@ -1,0 +1,24 @@
+# Ruff configuration (plan step WS8-T5, finding F11).
+#
+# The baseline rule set is deliberately small: this repository predates the linter, and a large set
+# would demand a reformat of working code in the same batch that introduces the gate. Rules that
+# catch defects are on; style choices that only rearrange code are off until someone asks for them.
+
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = [
+  "E9",   # syntax and runtime errors: the class that actually breaks a run
+  "F63",  # invalid print/syntax patterns
+  "F7",   # broken control flow
+  "F82",  # undefined name in __all__
+]
+ignore = []
+
+[lint.per-file-ignores]
+"scripts/*" = []
+"tools/*" = []
+
+[format]
+quote-style = "double"

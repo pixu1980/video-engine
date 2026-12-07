@@ -1,0 +1,3 @@
+# Python test surface (plan step WS8-T2). Exact pins: ABI and assertion output change between minors.
+pytest==9.2.0
+ruff==0.14.6
