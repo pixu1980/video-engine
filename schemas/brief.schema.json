@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://js-video-engine.local/schemas/brief.schema.json",
+  "title": "js-video-engine brief",
+  "description": "Declarative project brief (plan step WS4-T3, findings F5 and F6). A renderer turns it into brief.md. Sources carry provenance, claims carry what must not be invented, verification carries what a human must check. Closed by design.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "goal"],
+  "properties": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "profile": { "type": "string", "maxLength": 60 },
+    "format": { "enum": ["lesson", "short", "quiz", "map", "square"] },
+    "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Za-z0-9]{2,8})?$", "maxLength": 20 },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic"],
+      "properties": {
+        "topic": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "audience": { "type": "string", "maxLength": 200 },
+        "outcome": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": { "enum": ["recorded", "edge-tts", "none"] },
+        "file": { "type": "string", "maxLength": 512 },
+        "duration": { "type": "number", "minimum": 0, "maximum": 14400 }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": { "type": "string", "maxLength": 60 },
+        "references": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 300 } }
+      }
+    },
+    "sources": {
+      "description": "Where every fact comes from. A source without provenance is not a source.",
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "claims": {
+      "description": "Assertions the video states. Each one names its source and whether it was checked.",
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/claim" }
+    },
+    "verification": {
+      "description": "Points a human must confirm before the voice or the render.",
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/verificationItem" }
+    },
+    "structure": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/sceneRow" }
+    },
+    "revisions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "type": "string", "maxLength": 300 }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": { "type": "string", "maxLength": 512 },
+        "author": { "type": "string", "maxLength": 120 },
+        "license": { "type": "string", "maxLength": 60 },
+        "fetchedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "excerptHash": { "type": "string", "pattern": "^[a-f0-9]{16,64}$" },
+        "lawfulBasis": {
+          "description": "Why this material may be used. Required for third-party personal data.",
+          "enum": ["public-domain", "cc-license", "quoted-short", "own-material", "consent", "not-applicable"]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "sourceId": { "type": "string", "maxLength": 60 },
+        "status": { "enum": ["verified", "unverified", "invented"], "default": "unverified" },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "verificationItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "owner": { "type": "string", "maxLength": 60 },
+        "done": { "type": "boolean", "default": false }
+      }
+    },
+    "sceneRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+        "start": { "type": "string", "maxLength": 40 },
+        "end": { "type": "string", "maxLength": 40 },
+        "content": { "type": "string", "maxLength": 300 },
+        "components": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 40 } }
+      }
+    }
+  }
+}

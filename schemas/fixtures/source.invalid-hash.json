@@ -1,0 +1,8 @@
+{
+  "url": "https://example.test/article",
+  "title": "A short hash",
+  "fetchedAt": "2026-12-06T18:00:00Z",
+  "excerpt": "text",
+  "hash": "abc123",
+  "claims": []
+}

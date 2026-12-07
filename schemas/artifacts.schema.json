@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://js-video-engine.local/schemas/artifacts.schema.json",
+  "title": "js-video-engine artifact list",
+  "description": "out/artifacts.json, written by scripts/jobrun.mjs (plan step WS5-T4, finding F12). One entry per file a finished job produced, with the stage that wrote it. Closed by design.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["job", "artifacts"],
+  "properties": {
+    "job": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/artifact" }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "stage", "bytes", "at"],
+      "properties": {
+        "path": {
+          "description": "Relative to the project folder, forward slashes, never absolute and never with a parent segment.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$)).+$"
+        },
+        "stage": { "enum": ["tts", "transcribe", "render", "mux"] },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

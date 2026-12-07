@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://js-video-engine.local/schemas/script.schema.json",
+  "title": "js-video-engine script",
+  "description": "Declarative script for the voice stage (plan step WS4-T1, findings F5 and F6). A compiler turns it into script.txt with [pause N], [en] and [voice:x] markup. Closed by design: an unknown key is an error, never a silent copy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "blocks"
+  ],
+  "properties": {
+    "language": {
+      "description": "BCP 47 tag of the main voice, e.g. it-IT.",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Za-z0-9]{2,8})?$",
+      "maxLength": 20
+    },
+    "voice": {
+      "$ref": "#/$defs/voiceName"
+    },
+    "rate": {
+      "$ref": "#/$defs/rate"
+    },
+    "pitch": {
+      "$ref": "#/$defs/pitch"
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    }
+  },
+  "$defs": {
+    "voiceName": {
+      "description": "An edge-tts short name, e.g. it-IT-IsabellaNeural.",
+      "type": "string",
+      "pattern": "^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$",
+      "maxLength": 60
+    },
+    "rate": {
+      "description": "Relative speed as edge-tts expects it, e.g. -8% or +6%.",
+      "type": "string",
+      "pattern": "^[+-][0-9]{1,3}%$",
+      "maxLength": 8
+    },
+    "pitch": {
+      "description": "Relative pitch as edge-tts expects it, e.g. +0Hz or -20Hz.",
+      "type": "string",
+      "pattern": "^[+-][0-9]{1,4}Hz$",
+      "maxLength": 8
+    },
+    "cue": {
+      "description": "Named point inside a speech block. The compiler maps it to a phrase in the transcript; scenes refer to it by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "phrase"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 60
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "end": {
+          "type": "boolean",
+          "default": false
+        },
+        "offset": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10,
+          "default": 0
+        }
+      }
+    },
+    "speech": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "const": "speech"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "voice": {
+          "$ref": "#/$defs/voiceName"
+        },
+        "rate": {
+          "$ref": "#/$defs/rate"
+        },
+        "pitch": {
+          "$ref": "#/$defs/pitch"
+        },
+        "cues": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/cue"
+          }
+        },
+        "language": {
+          "description": "Language of this block. When it differs from the script language, a native voice reads it and the pronunciation preprocessor is skipped.",
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Za-z0-9]{2,8})?$",
+          "maxLength": 20
+        }
+      }
+    },
+    "pause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "seconds"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pause"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/speech"
+        },
+        {
+          "$ref": "#/$defs/pause"
+        }
+      ]
+    }
+  }
+}

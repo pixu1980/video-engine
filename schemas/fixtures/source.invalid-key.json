@@ -1,0 +1,9 @@
+{
+  "url": "https://example.test/article",
+  "title": "An extra key",
+  "fetchedAt": "2026-12-06T18:00:00Z",
+  "excerpt": "text",
+  "hash": "4f2a1c8e0b7d35619ac2f0b8d1e7c5a94b3f0d6e8c1a2b5d4e7f0a3c6b9d2e15",
+  "claims": [],
+  "scrapedBy": "a key nobody declared"
+}

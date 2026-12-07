@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://js-video-engine.local/schemas/theme.schema.json",
+  "title": "js-video-engine theme file",
+  "description": "One theme file from engine/themes. The token list lives in components.json; this file only points at it (WS3-T1).",
+  "$ref": "components.json#/$defs/theme"
+}

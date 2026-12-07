@@ -1,0 +1,2485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://js-video-engine.local/schemas/components.json",
+  "title": "js-video-engine component catalogue",
+  "description": "Single source for component options. scene.schema.json references these $defs, and the editor palette reads x-palette. Keys are component names used by C.<name>.",
+  "$defs": {
+    "time": {
+      "description": "Seconds local to the scene, or a cue '@phrase' from the transcript.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^@\\S",
+          "maxLength": 200
+        }
+      ]
+    },
+    "easing": {
+      "enum": [
+        "linear",
+        "inQuad",
+        "outQuad",
+        "inOutQuad",
+        "outCubic",
+        "inOutCubic",
+        "outQuint",
+        "outBack",
+        "outElastic"
+      ]
+    },
+    "align": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ]
+    },
+    "family": {
+      "enum": [
+        "font",
+        "fontTitle",
+        "fontMono"
+      ]
+    },
+    "textMode": {
+      "enum": [
+        "words",
+        "fade",
+        "type",
+        "none"
+      ]
+    },
+    "marker": {
+      "properties": {
+        "component": {
+          "const": "marker"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "d": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "component",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "fit": {
+      "enum": [
+        "contain",
+        "cover"
+      ]
+    },
+    "shadow": {
+      "enum": [
+        "soft",
+        "paper",
+        "misreg",
+        "glow",
+        "hatch",
+        "none",
+        "deep",
+        "hard"
+      ]
+    },
+    "texture": {
+      "enum": [
+        "paper",
+        "fibers",
+        "grain",
+        "chalk",
+        "dots",
+        "grid",
+        "hatch",
+        "none",
+        "indigo-glow",
+        "dotgrid"
+      ]
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{3,8}|rgba?\\([^)]{3,60}\\))$",
+      "maxLength": 64
+    },
+    "size": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 400
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bg",
+        "ink",
+        "accent"
+      ],
+      "properties": {
+        "bg": {
+          "$ref": "#/$defs/color"
+        },
+        "bg2": {
+          "$ref": "#/$defs/color"
+        },
+        "ink": {
+          "$ref": "#/$defs/color"
+        },
+        "muted": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        },
+        "accent2": {
+          "$ref": "#/$defs/color"
+        },
+        "ok": {
+          "$ref": "#/$defs/color"
+        },
+        "bad": {
+          "$ref": "#/$defs/color"
+        },
+        "card": {
+          "$ref": "#/$defs/color"
+        },
+        "cardInk": {
+          "$ref": "#/$defs/color"
+        },
+        "marker": {
+          "$ref": "#/$defs/color"
+        },
+        "font": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fontTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fontMono": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "texture": {
+          "$ref": "#/$defs/texture"
+        },
+        "shadow": {
+          "$ref": "#/$defs/shadow"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "rough": {
+          "type": "boolean"
+        },
+        "border": {
+          "type": "boolean"
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "shadowOffset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "kickerFont": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "captionBg": {
+          "$ref": "#/$defs/color"
+        },
+        "captionActive": {
+          "$ref": "#/$defs/color"
+        },
+        "badgeFill": {
+          "$ref": "#/$defs/color"
+        },
+        "markFill": {
+          "$ref": "#/$defs/color"
+        },
+        "markInk": {
+          "$ref": "#/$defs/color"
+        },
+        "darkInk": {
+          "$ref": "#/$defs/color"
+        },
+        "fontFaces": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "family",
+              "src"
+            ],
+            "properties": {
+              "family": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "src": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "style": {
+                "type": "string",
+                "maxLength": 20
+              }
+            }
+          }
+        }
+      }
+    },
+    "themePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bg": {
+          "$ref": "#/$defs/color"
+        },
+        "bg2": {
+          "$ref": "#/$defs/color"
+        },
+        "ink": {
+          "$ref": "#/$defs/color"
+        },
+        "muted": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        },
+        "accent2": {
+          "$ref": "#/$defs/color"
+        },
+        "ok": {
+          "$ref": "#/$defs/color"
+        },
+        "bad": {
+          "$ref": "#/$defs/color"
+        },
+        "card": {
+          "$ref": "#/$defs/color"
+        },
+        "cardInk": {
+          "$ref": "#/$defs/color"
+        },
+        "marker": {
+          "$ref": "#/$defs/color"
+        },
+        "font": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fontTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fontMono": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "texture": {
+          "$ref": "#/$defs/texture"
+        },
+        "shadow": {
+          "$ref": "#/$defs/shadow"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "rough": {
+          "type": "boolean"
+        },
+        "border": {
+          "type": "boolean"
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "shadowOffset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "kickerFont": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "captionBg": {
+          "$ref": "#/$defs/color"
+        },
+        "captionActive": {
+          "$ref": "#/$defs/color"
+        },
+        "badgeFill": {
+          "$ref": "#/$defs/color"
+        },
+        "markFill": {
+          "$ref": "#/$defs/color"
+        },
+        "markInk": {
+          "$ref": "#/$defs/color"
+        },
+        "darkInk": {
+          "$ref": "#/$defs/color"
+        },
+        "fontFaces": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "family",
+              "src"
+            ],
+            "properties": {
+              "family": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "src": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "style": {
+                "type": "string",
+                "maxLength": 20
+              }
+            }
+          }
+        }
+      },
+      "description": "Partial token patch: any subset of the theme tokens."
+    },
+    "themeOverrides": {
+      "$ref": "#/$defs/themePatch"
+    },
+    "mindmapNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "open": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "w": {
+          "type": "number"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/mindmapNode"
+          }
+        }
+      }
+    },
+    "sfxEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t",
+        "type"
+      ],
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/time"
+        },
+        "dt": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 5
+        },
+        "type": {
+          "enum": [
+            "whoosh",
+            "thump",
+            "hit",
+            "pop",
+            "tick",
+            "click",
+            "key",
+            "chime",
+            "success",
+            "riser",
+            "drop"
+          ]
+        },
+        "g": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "len": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "title": {
+      "properties": {
+        "component": {
+          "const": "title"
+        },
+        "kicker": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "x": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "chapter": {
+      "properties": {
+        "component": {
+          "const": "chapter"
+        },
+        "num": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "num",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "properties": {
+        "component": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
+        },
+        "family": {
+          "$ref": "#/$defs/family"
+        },
+        "align": {
+          "$ref": "#/$defs/align"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "mode": {
+          "$ref": "#/$defs/textMode"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "dur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lh": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "component",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "layout": {
+      "properties": {
+        "component": {
+          "const": "layout"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "w": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
+        },
+        "family": {
+          "$ref": "#/$defs/family"
+        },
+        "lh": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "component",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "bullets": {
+      "properties": {
+        "component": {
+          "const": "bullets"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 400
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "at": {
+                    "$ref": "#/$defs/time"
+                  },
+                  "marker": {
+                    "$ref": "#/$defs/marker"
+                  },
+                  "color": {
+                    "$ref": "#/$defs/color"
+                  },
+                  "dim": {
+                    "$ref": "#/$defs/time"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "marker": {
+          "$ref": "#/$defs/marker"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "items",
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false
+    },
+    "norm": {
+      "properties": {
+        "component": {
+          "const": "norm"
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": [
+        "component",
+        "ref",
+        "text",
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false
+    },
+    "callout": {
+      "properties": {
+        "component": {
+          "const": "callout"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kind": {
+          "enum": [
+            "info",
+            "warning",
+            "ok"
+          ]
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "text",
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "properties": {
+        "component": {
+          "const": "map"
+        },
+        "nodes": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "root",
+                  "node",
+                  "leaf",
+                  "ok",
+                  "bad"
+                ]
+              },
+              "w": {
+                "type": "number"
+              },
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "highlight": {
+                "$ref": "#/$defs/time"
+              },
+              "fill": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "to": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "curve": {
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2
+              },
+              "dash": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "head": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": [
+        "component",
+        "nodes"
+      ],
+      "additionalProperties": false
+    },
+    "flow": {
+      "properties": {
+        "component": {
+          "const": "flow"
+        },
+        "steps": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "sub": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "num": {
+                "type": "string",
+                "maxLength": 8
+              }
+            }
+          }
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "dir": {
+          "enum": [
+            "h",
+            "v"
+          ]
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "highlightLast": {
+          "type": "boolean"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "steps",
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false
+    },
+    "pyramid": {
+      "properties": {
+        "component": {
+          "const": "pyramid"
+        },
+        "levels": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "sub": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "highlight": {
+                "$ref": "#/$defs/time"
+              }
+            }
+          }
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "levels",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "timeline": {
+      "properties": {
+        "component": {
+          "const": "timeline"
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "label"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          }
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "dir": {
+          "enum": [
+            "h",
+            "v"
+          ]
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "labelW": {
+          "type": "number"
+        },
+        "alternate": {
+          "type": "boolean"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "events",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "quiz": {
+      "properties": {
+        "component": {
+          "const": "quiz"
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "maxLength": 240
+          }
+        },
+        "optionsAt": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/time"
+          }
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "countdown": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "countdownAt": {
+          "$ref": "#/$defs/time"
+        },
+        "revealAt": {
+          "$ref": "#/$defs/time"
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "explanationLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "y": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "optSize": {
+          "$ref": "#/$defs/size"
+        },
+        "qSize": {
+          "$ref": "#/$defs/size"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": [
+        "component",
+        "question",
+        "options",
+        "correct"
+      ],
+      "additionalProperties": false
+    },
+    "badge": {
+      "properties": {
+        "component": {
+          "const": "badge"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "align": {
+          "$ref": "#/$defs/align"
+        },
+        "fill": {
+          "$ref": "#/$defs/color"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "rotate": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 45
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "mono": {
+          "type": "boolean"
+        },
+        "family": {
+          "$ref": "#/$defs/family"
+        },
+        "border": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "text",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "icon": {
+      "properties": {
+        "component": {
+          "const": "icon"
+        },
+        "name": {
+          "enum": [
+            "check",
+            "cross",
+            "warning",
+            "doc",
+            "scale",
+            "building",
+            "person",
+            "clock",
+            "book",
+            "bulb",
+            "question",
+            "gavel",
+            "calendar"
+          ]
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "lw": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "component",
+        "name",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "arrow": {
+      "properties": {
+        "component": {
+          "const": "arrow"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number"
+        },
+        "y2": {
+          "type": "number"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "d": {
+          "type": "number",
+          "minimum": 0
+        },
+        "curve": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "dash": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "head": {
+          "type": "boolean"
+        },
+        "headSize": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "component",
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "additionalProperties": false
+    },
+    "underline": {
+      "properties": {
+        "component": {
+          "const": "underline"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "d": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "component",
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false
+    },
+    "counter": {
+      "properties": {
+        "component": {
+          "const": "counter"
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "d": {
+          "type": "number",
+          "minimum": 0
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "suffix": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "align": {
+          "$ref": "#/$defs/align"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "always": {
+          "type": "boolean"
+        },
+        "family": {
+          "$ref": "#/$defs/family"
+        }
+      },
+      "required": [
+        "component",
+        "to",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "properties": {
+        "component": {
+          "const": "image"
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "fit": {
+          "$ref": "#/$defs/fit"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "d": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "component",
+        "key",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "panel": {
+      "properties": {
+        "component": {
+          "const": "panel"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "fill": {
+          "$ref": "#/$defs/color"
+        },
+        "stroke": {
+          "$ref": "#/$defs/color"
+        },
+        "shadow": {
+          "$ref": "#/$defs/shadow"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "lineWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "glow": {
+          "$ref": "#/$defs/color"
+        },
+        "rotate": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 45
+        }
+      },
+      "required": [
+        "component",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "lowerThird": {
+      "properties": {
+        "component": {
+          "const": "lowerThird"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sub": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "dur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "until": {
+          "$ref": "#/$defs/time"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": [
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "mindmap": {
+      "properties": {
+        "component": {
+          "const": "mindmap"
+        },
+        "tree": {
+          "$ref": "#/$defs/mindmapNode"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "expand": {
+          "type": "boolean"
+        },
+        "grid": {
+          "type": "boolean"
+        },
+        "openDelay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stagger": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rootSize": {
+          "$ref": "#/$defs/size"
+        },
+        "size1": {
+          "$ref": "#/$defs/size"
+        },
+        "size2": {
+          "$ref": "#/$defs/size"
+        },
+        "colGap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rowGap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "layoutDur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxZoom": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "minZoom": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          }
+        },
+        "camera": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "fit": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "all",
+                      "root"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 60
+                    }
+                  }
+                ]
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 4
+              },
+              "maxZoom": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 4
+              },
+              "pad": {
+                "type": "number",
+                "minimum": 0
+              },
+              "d": {
+                "type": "number",
+                "minimum": 0
+              },
+              "e": {
+                "$ref": "#/$defs/easing"
+              },
+              "deep": {
+                "type": "boolean"
+              },
+              "fitAt": {
+                "$ref": "#/$defs/time"
+              },
+              "whoosh": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "focus": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "component",
+        "tree"
+      ],
+      "additionalProperties": false
+    },
+    "camera": {
+      "properties": {
+        "component": {
+          "const": "camera"
+        },
+        "keys": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 4
+              },
+              "d": {
+                "type": "number",
+                "minimum": 0
+              },
+              "e": {
+                "$ref": "#/$defs/easing"
+              }
+            }
+          }
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          }
+        },
+        "breathe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1
+        }
+      },
+      "required": [
+        "component",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "captions": {
+      "properties": {
+        "component": {
+          "const": "captions"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "maxChars": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "bg": {
+          "$ref": "#/$defs/color"
+        },
+        "activeColor": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "additionalProperties": false
+    },
+    "progress": {
+      "properties": {
+        "component": {
+          "const": "progress"
+        },
+        "top": {
+          "type": "boolean"
+        },
+        "h": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "chapters": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/time"
+          }
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "additionalProperties": false
+    },
+    "brand": {
+      "properties": {
+        "component": {
+          "const": "brand"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "top": {
+          "type": "boolean"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-palette": {
+    "title": {
+      "group": "scene",
+      "summary": "Lesson opening: kicker, title, subtitle and rule line.",
+      "required": [
+        "title"
+      ],
+      "options": [
+        "at",
+        "kicker",
+        "size",
+        "subtitle",
+        "title",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "chapter": {
+      "group": "scene",
+      "summary": "Chapter separator with a numbered disc.",
+      "required": [
+        "num",
+        "title"
+      ],
+      "options": [
+        "at",
+        "num",
+        "subtitle",
+        "title"
+      ]
+    },
+    "text": {
+      "group": "scene",
+      "summary": "Any rich text; returns the drawn height.",
+      "required": [
+        "text"
+      ],
+      "options": [
+        "align",
+        "at",
+        "color",
+        "dur",
+        "family",
+        "lh",
+        "mode",
+        "size",
+        "text",
+        "w",
+        "weight",
+        "x",
+        "y"
+      ]
+    },
+    "layout": {
+      "group": "scene",
+      "summary": "Measures rich text without drawing it.",
+      "required": [
+        "text"
+      ],
+      "options": [
+        "family",
+        "lh",
+        "size",
+        "text",
+        "w",
+        "weight"
+      ]
+    },
+    "bullets": {
+      "group": "scene",
+      "summary": "Progressive bullet list, one item per cue.",
+      "required": [
+        "items",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        "at",
+        "items",
+        "marker",
+        "size",
+        "step",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "norm": {
+      "group": "scene",
+      "summary": "Legal quotation box with reference badge.",
+      "required": [
+        "ref",
+        "text",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        "at",
+        "ref",
+        "size",
+        "text",
+        "title",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "callout": {
+      "group": "scene",
+      "summary": "Highlight box for a note or an exam trap.",
+      "required": [
+        "text",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        "at",
+        "icon",
+        "kind",
+        "label",
+        "text",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "map": {
+      "group": "scene",
+      "summary": "Concept map with nodes and labelled edges.",
+      "required": [
+        "nodes"
+      ],
+      "options": [
+        "at",
+        "edges",
+        "nodes",
+        "size",
+        "step"
+      ]
+    },
+    "flow": {
+      "group": "scene",
+      "summary": "Procedure or phased process, horizontal or vertical.",
+      "required": [
+        "steps",
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        "at",
+        "dir",
+        "h",
+        "highlightLast",
+        "step",
+        "steps",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "pyramid": {
+      "group": "scene",
+      "summary": "Hierarchy of sources as stacked trapezoids.",
+      "required": [
+        "levels",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        "at",
+        "h",
+        "levels",
+        "step",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "timeline": {
+      "group": "scene",
+      "summary": "Events along a horizontal or vertical line.",
+      "required": [
+        "events",
+        "x",
+        "y"
+      ],
+      "options": [
+        "alternate",
+        "at",
+        "dir",
+        "events",
+        "h",
+        "labelW",
+        "step",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "quiz": {
+      "group": "scene",
+      "summary": "Multiple-choice question with countdown and reveal.",
+      "required": [
+        "question",
+        "options",
+        "correct"
+      ],
+      "options": [
+        "at",
+        "correct",
+        "countdown",
+        "countdownAt",
+        "explanation",
+        "explanationLabel",
+        "label",
+        "optSize",
+        "options",
+        "optionsAt",
+        "qSize",
+        "question",
+        "ref",
+        "revealAt",
+        "size",
+        "step",
+        "y"
+      ]
+    },
+    "badge": {
+      "group": "scene",
+      "summary": "Pill label for a reference or a status.",
+      "required": [
+        "text",
+        "x",
+        "y"
+      ],
+      "options": [
+        "align",
+        "at",
+        "border",
+        "color",
+        "family",
+        "fill",
+        "mono",
+        "radius",
+        "rotate",
+        "size",
+        "text",
+        "x",
+        "y"
+      ]
+    },
+    "icon": {
+      "group": "scene",
+      "summary": "One vector icon from the built-in set.",
+      "required": [
+        "name",
+        "x",
+        "y"
+      ],
+      "options": [
+        "at",
+        "color",
+        "lw",
+        "name",
+        "size",
+        "x",
+        "y"
+      ]
+    },
+    "arrow": {
+      "group": "scene",
+      "summary": "Connection between two points, optional curve.",
+      "required": [
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "options": [
+        "at",
+        "color",
+        "curve",
+        "d",
+        "dash",
+        "head",
+        "headSize",
+        "width",
+        "x1",
+        "x2",
+        "y1",
+        "y2"
+      ]
+    },
+    "underline": {
+      "group": "scene",
+      "summary": "Hand-drawn underline over existing text.",
+      "required": [
+        "x",
+        "y",
+        "w"
+      ],
+      "options": [
+        "at",
+        "color",
+        "d",
+        "w",
+        "width",
+        "x",
+        "y"
+      ]
+    },
+    "marker": {
+      "group": "scene",
+      "summary": "Highlighter over an existing area.",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        "at",
+        "color",
+        "d",
+        "h",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "counter": {
+      "group": "scene",
+      "summary": "Animated number with prefix and suffix.",
+      "required": [
+        "to",
+        "x",
+        "y"
+      ],
+      "options": [
+        "align",
+        "always",
+        "at",
+        "color",
+        "d",
+        "family",
+        "from",
+        "prefix",
+        "size",
+        "suffix",
+        "to",
+        "x",
+        "y"
+      ]
+    },
+    "image": {
+      "group": "scene",
+      "summary": "Preloaded image, contain or cover fit.",
+      "required": [
+        "key",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        "at",
+        "d",
+        "fit",
+        "h",
+        "key",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "panel": {
+      "group": "scene",
+      "summary": "Container in the theme style.",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "options": [
+        "fill",
+        "glow",
+        "h",
+        "lineWidth",
+        "radius",
+        "rotate",
+        "shadow",
+        "stroke",
+        "w",
+        "x",
+        "y"
+      ]
+    },
+    "lowerThird": {
+      "group": "scene",
+      "summary": "Speaker name and source bar.",
+      "required": [
+        "title"
+      ],
+      "options": [
+        "at",
+        "dur",
+        "size",
+        "sub",
+        "title",
+        "until",
+        "x",
+        "y"
+      ]
+    },
+    "mindmap": {
+      "group": "scene",
+      "summary": "Tree mind map with camera keys and focus.",
+      "required": [
+        "tree"
+      ],
+      "options": [
+        "at",
+        "camera",
+        "colGap",
+        "expand",
+        "focus",
+        "grid",
+        "layoutDur",
+        "maxZoom",
+        "minZoom",
+        "openDelay",
+        "rootSize",
+        "rowGap",
+        "size1",
+        "size2",
+        "stagger",
+        "tree",
+        "view",
+        "x",
+        "y"
+      ]
+    },
+    "camera": {
+      "group": "scene",
+      "summary": "Camera wrapper for any custom drawing.",
+      "required": [
+        "keys"
+      ],
+      "options": [
+        "breathe",
+        "keys",
+        "view"
+      ]
+    },
+    "captions": {
+      "group": "overlay",
+      "summary": "Karaoke captions from words.json.",
+      "required": [],
+      "options": [
+        "activeColor",
+        "bg",
+        "maxChars",
+        "size",
+        "y"
+      ]
+    },
+    "progress": {
+      "group": "overlay",
+      "summary": "Progress bar with optional chapter marks.",
+      "required": [],
+      "options": [
+        "chapters",
+        "color",
+        "h",
+        "top"
+      ]
+    },
+    "brand": {
+      "group": "overlay",
+      "summary": "Channel brand in a corner.",
+      "required": [],
+      "options": [
+        "color",
+        "margin",
+        "size",
+        "text",
+        "top"
+      ]
+    }
+  }
+}

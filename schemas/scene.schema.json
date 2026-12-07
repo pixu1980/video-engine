@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://js-video-engine.local/schemas/scene.schema.json",
+  "title": "js-video-engine scene specification",
+  "description": "Declarative form of a js-video project. A compiler turns it into scenes.js (ADR 001). Sections map to JSV.defineVideo and to the component option tables in references/components.md. Closed by design: an unknown key is an error, never a silent copy (ADR 007). Component options live in components.json; this file references them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenes"
+  ],
+  "properties": {
+    "width": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 7680,
+      "default": 1920
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 7680,
+      "default": 1080
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120,
+      "default": 30
+    },
+    "duration": {
+      "description": "Seconds, or the literal 'audio' for words.json duration + tail.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 14400
+        },
+        {
+          "const": "audio"
+        }
+      ],
+      "default": "audio"
+    },
+    "tail": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 0.6
+    },
+    "theme": {
+      "description": "A theme name from engine/themes/*.json, or an inline theme object.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 60
+        },
+        {
+          "$ref": "components.json#/$defs/theme"
+        }
+      ],
+      "default": "institutional"
+    },
+    "themeOverrides": {
+      "$ref": "components.json#/$defs/themePatch"
+    },
+    "audio": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "Preview track used by render.mjs --serve."
+    },
+    "images": {
+      "type": "object",
+      "maxProperties": 50,
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 512
+      },
+      "description": "key -> path, read by C.image."
+    },
+    "transition": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5,
+      "default": 0.35
+    },
+    "transparent": {
+      "type": "boolean",
+      "default": false
+    },
+    "include": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 256
+      },
+      "description": "Extra engine scripts, e.g. mindmap.js."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    },
+    "overlays": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/componentCall"
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "components.json#/$defs/sfxEvent"
+      }
+    }
+  },
+  "$defs": {
+    "componentCall": {
+      "description": "One overlay call.",
+      "type": "object",
+      "required": [
+        "component"
+      ],
+      "oneOf": [
+        {
+          "$ref": "components.json#/$defs/captions"
+        },
+        {
+          "$ref": "components.json#/$defs/progress"
+        },
+        {
+          "$ref": "components.json#/$defs/brand"
+        }
+      ]
+    },
+    "scene": {
+      "description": "One scene. `elements` become C.<component>(ctx, S, options) calls inside draw(ctx, S).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "start",
+        "elements"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 60
+        },
+        "start": {
+          "$ref": "components.json#/$defs/time"
+        },
+        "end": {
+          "$ref": "components.json#/$defs/time"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "transition": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "elements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/element"
+          }
+        }
+      }
+    },
+    "element": {
+      "description": "One component call. Variants come from components.json, so the palette and the validator cannot drift.",
+      "type": "object",
+      "required": [
+        "component"
+      ],
+      "oneOf": [
+        {
+          "$ref": "components.json#/$defs/title"
+        },
+        {
+          "$ref": "components.json#/$defs/chapter"
+        },
+        {
+          "$ref": "components.json#/$defs/text"
+        },
+        {
+          "$ref": "components.json#/$defs/layout"
+        },
+        {
+          "$ref": "components.json#/$defs/bullets"
+        },
+        {
+          "$ref": "components.json#/$defs/norm"
+        },
+        {
+          "$ref": "components.json#/$defs/callout"
+        },
+        {
+          "$ref": "components.json#/$defs/map"
+        },
+        {
+          "$ref": "components.json#/$defs/flow"
+        },
+        {
+          "$ref": "components.json#/$defs/pyramid"
+        },
+        {
+          "$ref": "components.json#/$defs/timeline"
+        },
+        {
+          "$ref": "components.json#/$defs/quiz"
+        },
+        {
+          "$ref": "components.json#/$defs/badge"
+        },
+        {
+          "$ref": "components.json#/$defs/icon"
+        },
+        {
+          "$ref": "components.json#/$defs/arrow"
+        },
+        {
+          "$ref": "components.json#/$defs/underline"
+        },
+        {
+          "$ref": "components.json#/$defs/marker"
+        },
+        {
+          "$ref": "components.json#/$defs/counter"
+        },
+        {
+          "$ref": "components.json#/$defs/image"
+        },
+        {
+          "$ref": "components.json#/$defs/panel"
+        },
+        {
+          "$ref": "components.json#/$defs/lowerThird"
+        },
+        {
+          "$ref": "components.json#/$defs/mindmap"
+        },
+        {
+          "$ref": "components.json#/$defs/camera"
+        }
+      ]
+    }
+  }
+}
