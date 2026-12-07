@@ -2,6 +2,7 @@
 
 - **Role**: architect v2
 - **Date**: 2026-12-05
+- **Audit date**: 2026-12-05
 - **Scope**: Render and scene customization surface, plus the path to an Electron app with a vanilla web UI for data entry, scraping inputs and generated-content analysis.
 
 Status: `in-progress`.

@@ -5,6 +5,16 @@ Single entry point for the work in flight.
 Two kinds of documents feed it. Product plans live in `docs/plans/_*.md`. Persona trios live in
 `docs/audits/<role>.md`, `docs/reviews/<role>.md` and `docs/plans/<role>.md`.
 
+A persona plan is a snapshot taken on its audit date. An item is scheduled only after
+`git log --since=<audit date>` shows it is still missing, and each persona plan names that date in its header.
+Five items so far were already satisfied when their turn came (architect F1, F2, F10, F12 and oss O12), and every
+one of them cost a batch that the rule below would have shortened.
+
+## Standing items
+
+- [ ] **Snapshot rule gate**: `tests/node/plan-sync.test.mjs` refuses a persona plan that carries no audit date, so
+  the rule above is enforced by a test rather than by good intentions. Added under oss WS2-T1, which found the gap.
+
 ## Product plans
 
 | Plan | File | Status | Open work |

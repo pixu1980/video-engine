@@ -41,6 +41,27 @@ test('every persona plan appears in the index', () => {
   assert.deepEqual(missing, [], 'a persona plan must be reachable from the table');
 });
 
+test('every persona plan names the audit date it descends from', () => {
+  // A persona plan is a snapshot. Without its date nobody can tell whether an item is a finding or a memory:
+  // five items were already satisfied when their turn came, and each one cost a batch to discover.
+  const undated = [];
+
+  for (const name of personaPlans()) {
+    const plan = fs.readFileSync(path.join(ROOT, 'docs', 'plans', name), 'utf8');
+    const audit = fs.readFileSync(path.join(ROOT, 'docs', 'audits', name), 'utf8');
+    const planDate = /^- \*\*Audit date\*\*: (\d{4}-\d{2}-\d{2})$/m.exec(plan)?.[1] ?? null;
+    const auditDate = /^- \*\*Date\*\*: (\d{4}-\d{2}-\d{2})$/m.exec(audit)?.[1] ?? null;
+
+    if (planDate === null) {
+      undated.push(name + ': no audit date in the plan header');
+    } else if (planDate !== auditDate) {
+      undated.push(name + ': plan says ' + planDate + ', its audit says ' + auditDate);
+    }
+  }
+
+  assert.deepEqual(undated, [], 'the plan and its audit must agree on the date the snapshot was taken');
+});
+
 test('the security trio is a row with its blocking edges', () => {
   const index = fs.readFileSync(INDEX, 'utf8');
   const row = index.split('\n').find((line) => line.startsWith('| security |'));

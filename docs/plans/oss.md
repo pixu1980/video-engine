@@ -2,6 +2,7 @@
 
 - **Role**: oss v1
 - **Date**: 2026-12-05
+- **Audit date**: 2026-12-05
 - **Scope**: oss crea un trio per l'oss e aggiungilo nell'orchestrazione del plan-of-plans
 
 Status: `in-progress`.

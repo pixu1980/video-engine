@@ -2,6 +2,7 @@
 
 - **Role**: security v2
 - **Date**: 2026-12-05
+- **Audit date**: 2026-12-05
 - **Scope**: security crea un trio per la security e aggiungilo nell'orchestrazione del plan-of-plans
 
 Status: `in-progress`.
