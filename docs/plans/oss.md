@@ -86,9 +86,9 @@ Shared files: -
   - [x] **WS3-T1.1 - 10.1**: Write THIRD-PARTY.md with package, version, license and link.
   - [x] **WS3-T1.2 - 10.2**: Add a script that regenerates the list from the lockfile.
   - [x] **WS3-T1.3 - 10.3**: Gate: the script output matches THIRD-PARTY.md.
-- [ ] **WS3-T2 - Step 11 - O11 (low)**: Skill metadata is incomplete. SKILL.md front matter has name and description only, so a consumer cannot pin a version or read the license.
-  - [ ] **WS3-T2.1 - 11.1**: Add version and license keys to the front matter and keep version in step with O3.
-  - [ ] **WS3-T2.2 - 11.2**: Gate: front matter parses and version equals package.json.
+- [x] **WS3-T2 - Step 11 - O11 (low)**: Done, commit 6dd09fb. `SKILL.md` front matter carries `name: video-engine`, `version: 0.1.0`, `license: MIT`; `package.json` is the source of truth for the version and the skill copies it, which `tests/node/skill.test.mjs` enforces (flipping the skill to 0.2.0 fails the test). Two residues the sub-items did not name are fixed here: the H1 still read `# js-video — video with Claude + JavaScript` and the folder map said `the root of the js-video-engine repo`, both now this project. `README.md:207` ran `npm install && npx playwright install chromium` in a pnpm-only project on a path that exists only where the upstream skill is installed; it now says `cd ~/.claude/skills/video-engine && pnpm install && pnpm exec playwright install chromium`, and the class is gated: no `npm` or `npx` anywhere in the README, and none inside any code fence.
+  - [x] **WS3-T2.1 - 11.1**: Add version and license keys to the front matter and keep version in step with O3.
+  - [x] **WS3-T2.2 - 11.2**: Gate: front matter parses and version equals package.json.
 - [x] **WS3-T3 - Step 12 - O9 (low)**: Done, commits 656cd61 and 3eb29bc. The first added the provenance sentence; the second replaced it with the exact command, `node scripts/render.mjs examples/mindmap --still scenes --sheet scenes`, because naming the tool without the flags leaves a reader unable to regenerate the frames. The gate is `tests/node/readme.test.mjs`: the sentence names the command and `examples/mindmap` exists.
   - [x] **WS3-T3.1 - 12.1**: Add a caption line: generated from examples/mindmap with the still and sheet commands.
   - [x] **WS3-T3.2 - 12.2**: Gate: the README line names the exact command.
