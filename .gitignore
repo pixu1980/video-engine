@@ -18,3 +18,4 @@ docs/sidecar/watch.pid
 docs/sidecar/turn.json
 docs/sidecar/idle-state.json
 docs/sidecar/report-integrity.json
+.DS_Store

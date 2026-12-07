@@ -1,0 +1,3809 @@
+{
+  "source": "edge-tts list_voices",
+  "count": 315,
+  "voices": [
+    {
+      "shortName": "af-ZA-AdriNeural",
+      "locale": "af-ZA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "af-ZA-WillemNeural",
+      "locale": "af-ZA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "am-ET-AmehaNeural",
+      "locale": "am-ET",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "am-ET-MekdesNeural",
+      "locale": "am-ET",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-AE-FatimaNeural",
+      "locale": "ar-AE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-AE-HamdanNeural",
+      "locale": "ar-AE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-BH-AliNeural",
+      "locale": "ar-BH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-BH-LailaNeural",
+      "locale": "ar-BH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-DZ-AminaNeural",
+      "locale": "ar-DZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-DZ-IsmaelNeural",
+      "locale": "ar-DZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-EG-SalmaNeural",
+      "locale": "ar-EG",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-EG-ShakirNeural",
+      "locale": "ar-EG",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-IQ-BasselNeural",
+      "locale": "ar-IQ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-IQ-RanaNeural",
+      "locale": "ar-IQ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-JO-SanaNeural",
+      "locale": "ar-JO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-JO-TaimNeural",
+      "locale": "ar-JO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-KW-FahedNeural",
+      "locale": "ar-KW",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-KW-NouraNeural",
+      "locale": "ar-KW",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-LB-LaylaNeural",
+      "locale": "ar-LB",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-LB-RamiNeural",
+      "locale": "ar-LB",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-LY-ImanNeural",
+      "locale": "ar-LY",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-LY-OmarNeural",
+      "locale": "ar-LY",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-MA-JamalNeural",
+      "locale": "ar-MA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-MA-MounaNeural",
+      "locale": "ar-MA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-OM-AbdullahNeural",
+      "locale": "ar-OM",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-OM-AyshaNeural",
+      "locale": "ar-OM",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-QA-AmalNeural",
+      "locale": "ar-QA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-QA-MoazNeural",
+      "locale": "ar-QA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-SA-HamedNeural",
+      "locale": "ar-SA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-SA-ZariyahNeural",
+      "locale": "ar-SA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-SY-AmanyNeural",
+      "locale": "ar-SY",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-SY-LaithNeural",
+      "locale": "ar-SY",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-TN-HediNeural",
+      "locale": "ar-TN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-TN-ReemNeural",
+      "locale": "ar-TN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-YE-MaryamNeural",
+      "locale": "ar-YE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ar-YE-SalehNeural",
+      "locale": "ar-YE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "az-AZ-BabekNeural",
+      "locale": "az-AZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "az-AZ-BanuNeural",
+      "locale": "az-AZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bg-BG-BorislavNeural",
+      "locale": "bg-BG",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bg-BG-KalinaNeural",
+      "locale": "bg-BG",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bn-BD-NabanitaNeural",
+      "locale": "bn-BD",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bn-BD-PradeepNeural",
+      "locale": "bn-BD",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bn-IN-BashkarNeural",
+      "locale": "bn-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bn-IN-TanishaaNeural",
+      "locale": "bn-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bs-BA-GoranNeural",
+      "locale": "bs-BA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "bs-BA-VesnaNeural",
+      "locale": "bs-BA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ca-ES-EnricNeural",
+      "locale": "ca-ES",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ca-ES-JoanaNeural",
+      "locale": "ca-ES",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "cs-CZ-AntoninNeural",
+      "locale": "cs-CZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "cs-CZ-VlastaNeural",
+      "locale": "cs-CZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "cy-GB-AledNeural",
+      "locale": "cy-GB",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "cy-GB-NiaNeural",
+      "locale": "cy-GB",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "da-DK-ChristelNeural",
+      "locale": "da-DK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "da-DK-JeppeNeural",
+      "locale": "da-DK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "de-AT-IngridNeural",
+      "locale": "de-AT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "de-AT-JonasNeural",
+      "locale": "de-AT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "de-CH-JanNeural",
+      "locale": "de-CH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "de-CH-LeniNeural",
+      "locale": "de-CH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "de-DE-ChristophNeural",
+      "locale": "de-DE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "de-DE-TanjaNeural",
+      "locale": "de-DE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "el-GR-AthinaNeural",
+      "locale": "el-GR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "el-GR-NestorasNeural",
+      "locale": "el-GR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-AU-NatashaNeural",
+      "locale": "en-AU",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-AU-WilliamMultilingualNeural",
+      "locale": "en-AU",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-CA-ClaraNeural",
+      "locale": "en-CA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-CA-LiamNeural",
+      "locale": "en-CA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-GB-LibbyNeural",
+      "locale": "en-GB",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-GB-MaisieNeural",
+      "locale": "en-GB",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-GB-RyanNeural",
+      "locale": "en-GB",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-GB-SoniaNeural",
+      "locale": "en-GB",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-GB-ThomasNeural",
+      "locale": "en-GB",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-HK-SamNeural",
+      "locale": "en-HK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-HK-YanNeural",
+      "locale": "en-HK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-IE-ConnorNeural",
+      "locale": "en-IE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-IE-EmilyNeural",
+      "locale": "en-IE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-IN-NeerjaExpressiveNeural",
+      "locale": "en-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-IN-NeerjaNeural",
+      "locale": "en-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-IN-PrabhatNeural",
+      "locale": "en-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-KE-AsiliaNeural",
+      "locale": "en-KE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-KE-ChilembaNeural",
+      "locale": "en-KE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-NG-AbeoNeural",
+      "locale": "en-NG",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-NG-EzinneNeural",
+      "locale": "en-NG",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-NZ-MitchellNeural",
+      "locale": "en-NZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-NZ-MollyNeural",
+      "locale": "en-NZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-PH-JamesNeural",
+      "locale": "en-PH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-PH-RosaNeural",
+      "locale": "en-PH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-SG-LunaNeural",
+      "locale": "en-SG",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-SG-WayneNeural",
+      "locale": "en-SG",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-TZ-ElimuNeural",
+      "locale": "en-TZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-TZ-ImaniNeural",
+      "locale": "en-TZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-US-AnaNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "Cartoon",
+        "Conversation"
+      ],
+      "personalities": [
+        "Cute"
+      ]
+    },
+    {
+      "shortName": "en-US-AndrewMultilingualNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Authentic",
+        "Confident",
+        "Honest",
+        "Warm"
+      ]
+    },
+    {
+      "shortName": "en-US-AndrewNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Authentic",
+        "Confident",
+        "Honest",
+        "Warm"
+      ]
+    },
+    {
+      "shortName": "en-US-AriaNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Confident",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-US-AvaMultilingualNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Caring",
+        "Expressive",
+        "Friendly",
+        "Pleasant"
+      ]
+    },
+    {
+      "shortName": "en-US-AvaNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Caring",
+        "Expressive",
+        "Friendly",
+        "Pleasant"
+      ]
+    },
+    {
+      "shortName": "en-US-BrianMultilingualNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Approachable",
+        "Casual",
+        "Sincere"
+      ]
+    },
+    {
+      "shortName": "en-US-BrianNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Approachable",
+        "Casual",
+        "Sincere"
+      ]
+    },
+    {
+      "shortName": "en-US-ChristopherNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Authority",
+        "Reliable"
+      ]
+    },
+    {
+      "shortName": "en-US-EmmaMultilingualNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Cheerful",
+        "Clear",
+        "Conversational"
+      ]
+    },
+    {
+      "shortName": "en-US-EmmaNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "Conversation",
+        "Copilot"
+      ],
+      "personalities": [
+        "Cheerful",
+        "Clear",
+        "Conversational"
+      ]
+    },
+    {
+      "shortName": "en-US-EricNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Rational"
+      ]
+    },
+    {
+      "shortName": "en-US-GuyNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Passion"
+      ]
+    },
+    {
+      "shortName": "en-US-JennyNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Comfort",
+        "Considerate",
+        "Friendly"
+      ]
+    },
+    {
+      "shortName": "en-US-MichelleNeural",
+      "locale": "en-US",
+      "gender": "Female",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Friendly",
+        "Pleasant"
+      ]
+    },
+    {
+      "shortName": "en-US-RogerNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Lively"
+      ]
+    },
+    {
+      "shortName": "en-US-SteffanNeural",
+      "locale": "en-US",
+      "gender": "Male",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Rational"
+      ]
+    },
+    {
+      "shortName": "en-ZA-LeahNeural",
+      "locale": "en-ZA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "en-ZA-LukeNeural",
+      "locale": "en-ZA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-AR-ElenaNeural",
+      "locale": "es-AR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-AR-TomasNeural",
+      "locale": "es-AR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-BO-MarceloNeural",
+      "locale": "es-BO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-BO-SofiaNeural",
+      "locale": "es-BO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CL-CatalinaNeural",
+      "locale": "es-CL",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CL-LorenzoNeural",
+      "locale": "es-CL",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CO-GonzaloNeural",
+      "locale": "es-CO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CO-SalomeNeural",
+      "locale": "es-CO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CR-JuanNeural",
+      "locale": "es-CR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CR-MariaNeural",
+      "locale": "es-CR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CU-BelkysNeural",
+      "locale": "es-CU",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-CU-ManuelNeural",
+      "locale": "es-CU",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-DO-EmilioNeural",
+      "locale": "es-DO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-DO-RamonaNeural",
+      "locale": "es-DO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-EC-AndreaNeural",
+      "locale": "es-EC",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-EC-LuisNeural",
+      "locale": "es-EC",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-ES-AlvaroNeural",
+      "locale": "es-ES",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-ES-ElviraNeural",
+      "locale": "es-ES",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-ES-XimenaNeural",
+      "locale": "es-ES",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-GQ-JavierNeural",
+      "locale": "es-GQ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-GQ-TeresaNeural",
+      "locale": "es-GQ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-GT-AndresNeural",
+      "locale": "es-GT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-GT-MartaNeural",
+      "locale": "es-GT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-HN-CarlosNeural",
+      "locale": "es-HN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-HN-KarlaNeural",
+      "locale": "es-HN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-MX-DaliaNeural",
+      "locale": "es-MX",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-MX-JorgeNeural",
+      "locale": "es-MX",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-NI-FedericoNeural",
+      "locale": "es-NI",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-NI-YolandaNeural",
+      "locale": "es-NI",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PA-MargaritaNeural",
+      "locale": "es-PA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PA-RobertoNeural",
+      "locale": "es-PA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PE-AlexNeural",
+      "locale": "es-PE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PE-CamilaNeural",
+      "locale": "es-PE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PR-KarinaNeural",
+      "locale": "es-PR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PR-VictorNeural",
+      "locale": "es-PR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PY-MarioNeural",
+      "locale": "es-PY",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-PY-TaniaNeural",
+      "locale": "es-PY",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-SV-LorenaNeural",
+      "locale": "es-SV",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-SV-RodrigoNeural",
+      "locale": "es-SV",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-US-AlonsoNeural",
+      "locale": "es-US",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-US-PalomaNeural",
+      "locale": "es-US",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-UY-MateoNeural",
+      "locale": "es-UY",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-UY-ValentinaNeural",
+      "locale": "es-UY",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-VE-PaolaNeural",
+      "locale": "es-VE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "es-VE-SebastianNeural",
+      "locale": "es-VE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "et-EE-AnuNeural",
+      "locale": "et-EE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "et-EE-KertNeural",
+      "locale": "et-EE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fa-IR-DilaraNeural",
+      "locale": "fa-IR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fa-IR-FaridNeural",
+      "locale": "fa-IR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fi-FI-HarriNeural",
+      "locale": "fi-FI",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fi-FI-NooraNeural",
+      "locale": "fi-FI",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fil-PH-AngeloNeural",
+      "locale": "fil-PH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fil-PH-BlessicaNeural",
+      "locale": "fil-PH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-BE-CharlineNeural",
+      "locale": "fr-BE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-BE-GerardNeural",
+      "locale": "fr-BE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-CA-AntoineNeural",
+      "locale": "fr-CA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-CA-JeanNeural",
+      "locale": "fr-CA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-CA-SylvieNeural",
+      "locale": "fr-CA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-CA-ThierryNeural",
+      "locale": "fr-CA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-CH-ArianeNeural",
+      "locale": "fr-CH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-CH-FabriceNeural",
+      "locale": "fr-CH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-FR-YvesNeural",
+      "locale": "fr-FR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "fr-FR-YvetteNeural",
+      "locale": "fr-FR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ga-IE-ColmNeural",
+      "locale": "ga-IE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ga-IE-OrlaNeural",
+      "locale": "ga-IE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "gl-ES-RoiNeural",
+      "locale": "gl-ES",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "gl-ES-SabelaNeural",
+      "locale": "gl-ES",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "gu-IN-DhwaniNeural",
+      "locale": "gu-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "gu-IN-NiranjanNeural",
+      "locale": "gu-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "he-IL-AvriNeural",
+      "locale": "he-IL",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "he-IL-HilaNeural",
+      "locale": "he-IL",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "hi-IN-MadhurNeural",
+      "locale": "hi-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "hi-IN-SwaraNeural",
+      "locale": "hi-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "hr-HR-GabrijelaNeural",
+      "locale": "hr-HR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "hr-HR-SreckoNeural",
+      "locale": "hr-HR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "hu-HU-NoemiNeural",
+      "locale": "hu-HU",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "hu-HU-TamasNeural",
+      "locale": "hu-HU",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "id-ID-ArdiNeural",
+      "locale": "id-ID",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "id-ID-GadisNeural",
+      "locale": "id-ID",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "is-IS-GudrunNeural",
+      "locale": "is-IS",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "is-IS-GunnarNeural",
+      "locale": "is-IS",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "it-IT-DiegoNeural",
+      "locale": "it-IT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "it-IT-ElsaNeural",
+      "locale": "it-IT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "it-IT-GiuseppeMultilingualNeural",
+      "locale": "it-IT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "it-IT-IsabellaNeural",
+      "locale": "it-IT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "iu-Cans-CA-SiqiniqNeural",
+      "locale": "iu-Cans-CA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "iu-Cans-CA-TaqqiqNeural",
+      "locale": "iu-Cans-CA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "iu-Latn-CA-SiqiniqNeural",
+      "locale": "iu-Latn-CA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "iu-Latn-CA-TaqqiqNeural",
+      "locale": "iu-Latn-CA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ja-JP-KeitaNeural",
+      "locale": "ja-JP",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ja-JP-NanamiNeural",
+      "locale": "ja-JP",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "jv-ID-DimasNeural",
+      "locale": "jv-ID",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "jv-ID-SitiNeural",
+      "locale": "jv-ID",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ka-GE-EkaNeural",
+      "locale": "ka-GE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ka-GE-GiorgiNeural",
+      "locale": "ka-GE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "kk-KZ-AigulNeural",
+      "locale": "kk-KZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "kk-KZ-DauletNeural",
+      "locale": "kk-KZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "km-KH-PisethNeural",
+      "locale": "km-KH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "km-KH-SreymomNeural",
+      "locale": "km-KH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "kn-IN-GaganNeural",
+      "locale": "kn-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "kn-IN-SapnaNeural",
+      "locale": "kn-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ko-KR-HyunsuMultilingualNeural",
+      "locale": "ko-KR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ko-KR-InJoonNeural",
+      "locale": "ko-KR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ko-KR-SunHiNeural",
+      "locale": "ko-KR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "lo-LA-ChanthavongNeural",
+      "locale": "lo-LA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "lo-LA-KeomanyNeural",
+      "locale": "lo-LA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "lt-LT-LeonasNeural",
+      "locale": "lt-LT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "lt-LT-OnaNeural",
+      "locale": "lt-LT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "lv-LV-EveritaNeural",
+      "locale": "lv-LV",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "lv-LV-NilsNeural",
+      "locale": "lv-LV",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mk-MK-AleksandarNeural",
+      "locale": "mk-MK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mk-MK-MarijaNeural",
+      "locale": "mk-MK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ml-IN-MidhunNeural",
+      "locale": "ml-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ml-IN-SobhanaNeural",
+      "locale": "ml-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mn-MN-BataaNeural",
+      "locale": "mn-MN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mn-MN-YesuiNeural",
+      "locale": "mn-MN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mr-IN-AarohiNeural",
+      "locale": "mr-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mr-IN-ManoharNeural",
+      "locale": "mr-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ms-MY-OsmanNeural",
+      "locale": "ms-MY",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ms-MY-YasminNeural",
+      "locale": "ms-MY",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mt-MT-GraceNeural",
+      "locale": "mt-MT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "mt-MT-JosephNeural",
+      "locale": "mt-MT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "my-MM-NilarNeural",
+      "locale": "my-MM",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "my-MM-ThihaNeural",
+      "locale": "my-MM",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nb-NO-FinnNeural",
+      "locale": "nb-NO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nb-NO-PernilleNeural",
+      "locale": "nb-NO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ne-NP-HemkalaNeural",
+      "locale": "ne-NP",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ne-NP-SagarNeural",
+      "locale": "ne-NP",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nl-BE-ArnaudNeural",
+      "locale": "nl-BE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nl-BE-DenaNeural",
+      "locale": "nl-BE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nl-NL-ColetteNeural",
+      "locale": "nl-NL",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nl-NL-FennaNeural",
+      "locale": "nl-NL",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "nl-NL-MaartenNeural",
+      "locale": "nl-NL",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pl-PL-MarekNeural",
+      "locale": "pl-PL",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pl-PL-ZofiaNeural",
+      "locale": "pl-PL",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ps-AF-GulNawazNeural",
+      "locale": "ps-AF",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ps-AF-LatifaNeural",
+      "locale": "ps-AF",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pt-BR-AntonioNeural",
+      "locale": "pt-BR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pt-BR-FranciscaNeural",
+      "locale": "pt-BR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pt-BR-ThalitaMultilingualNeural",
+      "locale": "pt-BR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pt-PT-DuarteNeural",
+      "locale": "pt-PT",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "pt-PT-RaquelNeural",
+      "locale": "pt-PT",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ro-RO-AlinaNeural",
+      "locale": "ro-RO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ro-RO-EmilNeural",
+      "locale": "ro-RO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ru-RU-DmitryNeural",
+      "locale": "ru-RU",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ru-RU-SvetlanaNeural",
+      "locale": "ru-RU",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "si-LK-SameeraNeural",
+      "locale": "si-LK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "si-LK-ThiliniNeural",
+      "locale": "si-LK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sk-SK-LukasNeural",
+      "locale": "sk-SK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sk-SK-ViktoriaNeural",
+      "locale": "sk-SK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sl-SI-PetraNeural",
+      "locale": "sl-SI",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sl-SI-RokNeural",
+      "locale": "sl-SI",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "so-SO-MuuseNeural",
+      "locale": "so-SO",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "so-SO-UbaxNeural",
+      "locale": "so-SO",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sq-AL-AnilaNeural",
+      "locale": "sq-AL",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sq-AL-IlirNeural",
+      "locale": "sq-AL",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sr-RS-NicholasNeural",
+      "locale": "sr-RS",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sr-RS-SophieNeural",
+      "locale": "sr-RS",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "su-ID-JajangNeural",
+      "locale": "su-ID",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "su-ID-TutiNeural",
+      "locale": "su-ID",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sv-SE-MattiasNeural",
+      "locale": "sv-SE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sv-SE-SofieNeural",
+      "locale": "sv-SE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sw-KE-RafikiNeural",
+      "locale": "sw-KE",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sw-KE-ZuriNeural",
+      "locale": "sw-KE",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sw-TZ-DaudiNeural",
+      "locale": "sw-TZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "sw-TZ-RehemaNeural",
+      "locale": "sw-TZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-IN-PallaviNeural",
+      "locale": "ta-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-IN-ValluvarNeural",
+      "locale": "ta-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-LK-KumarNeural",
+      "locale": "ta-LK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-LK-SaranyaNeural",
+      "locale": "ta-LK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-MY-KaniNeural",
+      "locale": "ta-MY",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-MY-SuryaNeural",
+      "locale": "ta-MY",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-SG-AnbuNeural",
+      "locale": "ta-SG",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ta-SG-VenbaNeural",
+      "locale": "ta-SG",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "te-IN-MohanNeural",
+      "locale": "te-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "te-IN-ShrutiNeural",
+      "locale": "te-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "th-TH-NiwatNeural",
+      "locale": "th-TH",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "th-TH-PremwadeeNeural",
+      "locale": "th-TH",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "tr-TR-AhmetNeural",
+      "locale": "tr-TR",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "tr-TR-EmelNeural",
+      "locale": "tr-TR",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "uk-UA-OstapNeural",
+      "locale": "uk-UA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "uk-UA-PolinaNeural",
+      "locale": "uk-UA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ur-IN-GulNeural",
+      "locale": "ur-IN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ur-IN-SalmanNeural",
+      "locale": "ur-IN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ur-PK-AsadNeural",
+      "locale": "ur-PK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "ur-PK-UzmaNeural",
+      "locale": "ur-PK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "uz-UZ-MadinaNeural",
+      "locale": "uz-UZ",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "uz-UZ-SardorNeural",
+      "locale": "uz-UZ",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "vi-VN-HoaiMyNeural",
+      "locale": "vi-VN",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "vi-VN-NamMinhNeural",
+      "locale": "vi-VN",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zh-CN-XiaoxiaoNeural",
+      "locale": "zh-CN",
+      "gender": "Female",
+      "categories": [
+        "News",
+        "Novel"
+      ],
+      "personalities": [
+        "Warm"
+      ]
+    },
+    {
+      "shortName": "zh-CN-XiaoyiNeural",
+      "locale": "zh-CN",
+      "gender": "Female",
+      "categories": [
+        "Cartoon",
+        "Novel"
+      ],
+      "personalities": [
+        "Lively"
+      ]
+    },
+    {
+      "shortName": "zh-CN-YunjianNeural",
+      "locale": "zh-CN",
+      "gender": "Male",
+      "categories": [
+        " Novel",
+        "Sports"
+      ],
+      "personalities": [
+        "Passion"
+      ]
+    },
+    {
+      "shortName": "zh-CN-YunxiNeural",
+      "locale": "zh-CN",
+      "gender": "Male",
+      "categories": [
+        "Novel"
+      ],
+      "personalities": [
+        "Lively",
+        "Sunshine"
+      ]
+    },
+    {
+      "shortName": "zh-CN-YunxiaNeural",
+      "locale": "zh-CN",
+      "gender": "Male",
+      "categories": [
+        "Cartoon",
+        "Novel"
+      ],
+      "personalities": [
+        "Cute"
+      ]
+    },
+    {
+      "shortName": "zh-CN-YunyangNeural",
+      "locale": "zh-CN",
+      "gender": "Male",
+      "categories": [
+        "News"
+      ],
+      "personalities": [
+        "Professional",
+        "Reliable"
+      ]
+    },
+    {
+      "shortName": "zh-CN-liaoning-XiaobeiNeural",
+      "locale": "zh-CN-liaoning",
+      "gender": "Female",
+      "categories": [
+        "Dialect"
+      ],
+      "personalities": [
+        "Humorous"
+      ]
+    },
+    {
+      "shortName": "zh-CN-shaanxi-XiaoniNeural",
+      "locale": "zh-CN-shaanxi",
+      "gender": "Female",
+      "categories": [
+        "Dialect"
+      ],
+      "personalities": [
+        "Bright"
+      ]
+    },
+    {
+      "shortName": "zh-HK-HiuGaaiNeural",
+      "locale": "zh-HK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zh-HK-HiuMaanNeural",
+      "locale": "zh-HK",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zh-HK-WanLungNeural",
+      "locale": "zh-HK",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zh-TW-HsiaoChenNeural",
+      "locale": "zh-TW",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zh-TW-HsiaoYuNeural",
+      "locale": "zh-TW",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zh-TW-YunJheNeural",
+      "locale": "zh-TW",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zu-ZA-ThandoNeural",
+      "locale": "zu-ZA",
+      "gender": "Female",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    },
+    {
+      "shortName": "zu-ZA-ThembaNeural",
+      "locale": "zu-ZA",
+      "gender": "Male",
+      "categories": [
+        "General"
+      ],
+      "personalities": [
+        "Friendly",
+        "Positive"
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-06T14:26:07.741Z"
+}

@@ -1,111 +1,111 @@
 ---
 name: js-video
 description: >-
-  Video animati scritti in JavaScript e renderizzati in MP4 (Playwright + FFmpeg), gratis e in locale: lezioni,
-  explainer, quiz, short verticali, mappe mentali. La voce (TTS Edge o registrata e trascritta con Whisper) fa da
-  linea del tempo; storyboard da approvare e verifica sui contact sheet prima del render. Trigger: "fai un video su X",
-  "video lezione", "short o reel", "quiz video", "anima questo schema".
+  Animated videos written in JavaScript and rendered to MP4 (Playwright + FFmpeg), free and local: lessons,
+  explainers, quizzes, vertical shorts, mind maps. The voice (Edge TTS, or recorded and transcribed with Whisper)
+  is the timeline; a storyboard to approve and verification on contact sheets before the render. Triggers: "make a video about X",
+  "lesson video", "short or reel", "quiz video", "animate this diagram".
 ---
 
-# js-video — video con Claude + JavaScript
+# js-video — video with Claude + JavaScript
 
-**Idea chiave**: un video è una *funzione del tempo*. `scenes.js` descrive cosa disegnare al tempo `t`;
-Chromium headless (Playwright) disegna ogni frame, FFmpeg li unisce con l'audio. Stesso `t` ⇒ stesso frame,
-quindi ogni fotogramma si può rigenerare e **guardare** (PNG) per verificarlo prima di rendere tutto.
+**Key idea**: a video is a *function of time*. `scenes.js` describes what to draw at time `t`;
+headless Chromium (Playwright) draws every frame, FFmpeg joins them with the audio. Same `t` ⇒ same frame,
+so every frame can be regenerated and **looked at** (PNG) before rendering everything.
 
 ```
-SKILL = cartella di questa skill (la radice della repo js-video-engine)
-engine/      runtime.js (tempo, cue, temi)  components.js (blocchi grafici)  mindmap.js  index.html  examples/
+SKILL = folder of this skill (the root of the js-video-engine repo)
+engine/      runtime.js (time, cues, themes)  components.js (graphic blocks)  mindmap.js  index.html  examples/
 scripts/     check_deps.py new_project.py transcribe.py tts_edge.py render.mjs contact_sheet.py mux.py compose.py sfx.py
-tools/       controlla_copione.py controlla_cue.py copione_a_script.py tavole_storyboard.py monta_clip.py monta_avatar.py ...
-profiles/    <caso-d'uso>.md          references/  prompting.md formats.md styles.md components.md qa-checklist.md
+tools/       check_script.py check_cues.py script_from_table.py storyboard_sheets.py insert_clips.py compose_avatar.py ...
+profiles/    <use-case>.md          references/  prompting.md formats.md styles.md components.md qa-checklist.md
 ```
-Esegui Python con `python -I` e gli script per percorso assoluto; la cartella del video non contiene codice di tool.
+Run Python with `python -I` and the scripts by absolute path; the video folder holds no tool code.
 
-## Fasi (seguile in ordine, non saltare lo storyboard)
+## Phases (follow them in order, never skip the storyboard)
 
-### 0 · Setup (una volta per sessione)
-`python -I "$SKILL/scripts/check_deps.py"` → se segna `[!!]` proponi i comandi stampati e, con l'ok dell'utente, eseguili.
+### 0 · Setup (once per session)
+`python -I "$SKILL/scripts/check_deps.py"` → if it flags `[!!]`, propose the printed commands and, with the user's ok, run them.
 
-### 1 · Raccolta richieste
-Leggi il **profilo** giusto in `profiles/` (`explainer-generico.md`, oppure uno nuovo copiato da `_TEMPLATE.md`).
-Poi chiedi solo ciò che non è già chiaro:
-- formato: lezione 16:9 · short 9:16 · quiz · mappa/schema (vedi `references/formats.md`)
-- fonte audio: **voce registrata** (file) · TTS Edge (testo → voce) · nessuna voce (solo grafica + didascalie)
-- argomento, pubblico, durata indicativa
-- stile/tema (`references/styles.md`) ed eventuali riferimenti (da imitare nella *composizione*, non nel contenuto)
+### 1 · Requirements gathering
+Read the right **profile** in `profiles/` (`explainer-generic.md`, or a new one copied from `_TEMPLATE.md`).
+Then ask only what is not already clear:
+- format: 16:9 lesson · 9:16 short · quiz · map/diagram (see `references/formats.md`)
+- audio source: **recorded voice** (file) · Edge TTS (text → voice) · no voice (graphics + captions only)
+- topic, audience, approximate duration
+- style/theme (`references/styles.md`) and any references (to imitate in the *composition*, not the content)
 
-Crea il progetto: `python -I "$SKILL/scripts/new_project.py" <slug> --root videos --format lezione|short [--audio <file>]`
-e compila `brief.md`.
+Create the project: `python -I "$SKILL/scripts/new_project.py" <slug> --root videos --format lesson|short [--audio <file>]`
+and fill in `brief.md`.
 
-### 2 · Audio = linea temporale
-- Voce registrata: `python -I "$SKILL/scripts/transcribe.py" <audio> <progetto> [--model medium]`
-  → `words.json`, `transcript.txt`, `captions.srt`. Leggi le parole a **bassa confidenza** stampate e correggi
-  in `words.json` i termini sbagliati (numeri, sigle): le didascalie mostrano quel testo.
-- TTS: scrivi il testo parlato in `<progetto>/script.txt`, mostralo all'utente, controllalo con
-  `python -I "$SKILL/tools/controlla_copione.py" <progetto>/script.txt`, poi
-  `python -I "$SKILL/scripts/tts_edge.py" <progetto>/script.txt <progetto> --voice it-IT-IsabellaNeural`.
-  Con un preprocessore di pronuncia (`--preprocessor` o `JSV_TTS_PREPROCESSOR`) la voce legge la forma parlata e le
-  didascalie mostrano il testo originale: **le cue si scrivono nella forma parlata** di `transcript.txt`.
-- Nessuna voce: tempi a mano (`duration: <secondi>`), ritmo ~ 2.5 parole/s di testo a schermo.
+### 2 · Audio = timeline
+- Recorded voice: `python -I "$SKILL/scripts/transcribe.py" <audio> <project> [--model medium]`
+  → `words.json`, `transcript.txt`, `captions.srt`. Read the words at **low confidence** printed by the script and fix
+  the wrong terms in `words.json` (numbers, acronyms): the captions show that text.
+- TTS: write the spoken text in `<project>/script.txt`, show it to the user, check it with
+  `python -I "$SKILL/tools/check_script.py" <project>/script.txt`, then
+  `python -I "$SKILL/scripts/tts_edge.py" <project>/script.txt <project> --voice it-IT-IsabellaNeural`.
+  With a pronunciation preprocessor (`--preprocessor` or `JSV_TTS_PREPROCESSOR`) the voice reads the spoken form and the
+  captions show the original text: **cues are written in the spoken form** from `transcript.txt`.
+- No voice: hand-written times (`duration: <seconds>`), pace ~ 2.5 words/s of on-screen text.
 
-### 3 · Struttura
-Leggi `transcript.txt` e dividi in scene. Scrivi in `brief.md` la tabella scene: id, inizio/fine (o frase-cue),
-contenuto, componenti. Ogni concetto detto ⇒ un elemento che appare **quando viene pronunciato** (`at: '@frase esatta'`).
-Una scena = un'idea; 6–20 s per scena nelle lezioni, 2–6 s negli short.
+### 3 · Structure
+Read `transcript.txt` and split it into scenes. Write the scene table in `brief.md`: id, start/end (or cue phrase),
+content, components. Every concept said ⇒ an element that appears **when it is pronounced** (`at: '@exact phrase'`).
+One scene = one idea; 6–20 s per scene in lessons, 2–6 s in shorts.
 
-### 4 · Storyboard (approvazione obbligatoria prima del render)
-Scrivi `<progetto>/scenes.js` partendo dall'esempio del formato (API in `references/components.md`).
-- `node "$SKILL/scripts/render.mjs" <progetto> --meta` → controlla che i tempi delle scene coprano l'audio
-- `python -I "$SKILL/tools/controlla_cue.py" <progetto>` → cue mancanti o fuori dalla loro scena
-- `node "$SKILL/scripts/render.mjs" <progetto> --still scenes` → un PNG per scena + `storyboard/_board.png`
-Guarda tu stesso `_board.png` e correggi i difetti evidenti; poi mostralo all'utente e chiedi conferma.
-Iterare qui costa secondi; dopo il render costa minuti.
+### 4 · Storyboard (approval required before the render)
+Write `<project>/scenes.js` starting from the format example (API in `references/components.md`).
+- `node "$SKILL/scripts/render.mjs" <project> --meta` → check that the scene times cover the audio
+- `python -I "$SKILL/tools/check_cues.py" <project>` → missing cues or cues outside their scene
+- `node "$SKILL/scripts/render.mjs" <project> --still scenes` → one PNG per scene + `storyboard/_board.png`
+Look at `_board.png` yourself and fix the obvious defects; then show it to the user and ask for confirmation.
+Iterating here costs seconds; after the render it costs minutes.
 
-### 5 · Render + ciclo di verifica
-1. Contact sheet senza codificare: `render.mjs <progetto> --sheet 24` (o `--sheet scenes`) → leggi `out/sheet.png`.
-   Per momenti specifici: `--still 12.5,13,13.5` → `out/stills/`.
-2. Applica `references/qa-checklist.md`; correggi `scenes.js`; ripeti (massimo ~3 giri, poi riassumi i difetti residui).
-3. Anteprima veloce opzionale: `render.mjs <progetto> --scale 0.5 --fps 15 --out out/preview.mp4`.
-4. Render finale: `render.mjs <progetto> --workers 4` → `out/video.mp4`.
-5. Anteprima con audio in tempo reale: `render.mjs <progetto> --serve` → `http://127.0.0.1:5173/?play`.
+### 5 · Render + verification loop
+1. Contact sheet without encoding: `render.mjs <project> --sheet 24` (or `--sheet scenes`) → read `out/sheet.png`.
+   For specific moments: `--still 12.5,13,13.5` → `out/stills/`.
+2. Apply `references/qa-checklist.md`; fix `scenes.js`; repeat (max ~3 rounds, then summarise the remaining defects).
+3. Optional fast preview: `render.mjs <project> --scale 0.5 --fps 15 --out out/preview.mp4`.
+4. Final render: `render.mjs <project> --workers 4` → `out/video.mp4`.
+5. Real-time preview with audio: `render.mjs <project> --serve` → `http://127.0.0.1:5173/?play`.
 
-### 6 · Consegna
-`python -I "$SKILL/scripts/mux.py" <progetto> [--music <file> --music-vol 0.1]` → `out/final.mp4` (voce normalizzata
-−16 LUFS, sottotitoli incorporati). Verifica con `python -I "$SKILL/scripts/contact_sheet.py" <progetto>/out/final.mp4 --n 12`
-e `ffprobe`. Riepiloga: durata, risoluzione, scene, percorsi dei file, punti da verificare.
+### 6 · Delivery
+`python -I "$SKILL/scripts/mux.py" <project> [--music <file> --music-vol 0.1]` → `out/final.mp4` (voice normalized
+to −16 LUFS, subtitles embedded). Verify with `python -I "$SKILL/scripts/contact_sheet.py" <project>/out/final.mp4 --n 12`
+and `ffprobe`. Summarise: duration, resolution, scenes, file paths, points to check.
 
-### Effetti sonori (facoltativo)
-Gli eventi si dichiarano in `scenes.js`, calcolati dalle stesse costanti dell'animazione:
-`defineVideo({ sfx: () => [...] })` con `{ t, type, g?, len?, n? }` (`t` accetta anche `'@frase'`).
-Tipi: `whoosh` `thump` `hit` `pop` `tick` `click` `key` `chime` `success` `riser` `drop`.
-Il tempo giusto è quando l'elemento **si vede**, non quando inizia l'animazione.
-`scripts/sfx.py` li piazza con Real SFX (tool di terzi da installare a parte) e una libreria di suoni CC0
-(`tools/openverse.py` per scaricarne).
+### Sound effects (optional)
+The events are declared in `scenes.js`, computed from the same constants as the animation:
+`defineVideo({ sfx: () => [...] })` with `{ t, type, g?, len?, n? }` (`t` also accepts `'@phrase'`).
+Types: `whoosh` `thump` `hit` `pop` `tick` `click` `key` `chime` `success` `riser` `drop`.
+The right time is when the element **is seen**, not when the animation starts.
+`scripts/sfx.py` places them with Real SFX (third-party tool to install separately) and a CC0 sound library
+(`tools/openverse.py` to download some).
 
-## Regole del motore (importanti)
-- **Determinismo**: niente `Math.random()`, `Date.now()`, `setTimeout`, `requestAnimationFrame` in `scenes.js`.
-  Usa `S.rng()` (seed per scena), `S.lt` (tempo locale), `S.pr(at, durata, easing)`; tratto a mano: `S.boil(8)`.
-- Coordinate logiche fisse (1920×1080 o 1080×1920); `--scale` cambia solo la risoluzione di uscita.
-- Testo ricco nei componenti: `**grassetto accento**`, `==evidenziatore==`, `\n` a capo.
-- Cue: `'@frase'` deve combaciare con parole consecutive di `words.json` (accenti e punteggiatura ignorati).
-  Se una cue non è trovata il render si ferma con un errore chiaro.
-- Un errore in `scenes.js` appare nell'output di `render.mjs` con lo stack: leggilo, non tirare a indovinare.
-- Le immagini si dichiarano in `images: { chiave: 'assets/file.png' }` e si disegnano con `C.image`.
-- **Mappe mentali animate** (zoom e panoramiche): `include: ['mindmap.js']`, vedi `references/components.md`
-  ed `examples/mappa-mentale/`.
-- Componenti nuovi: in fondo a `scenes.js` (o copia `components.js` nel progetto: i file del progetto hanno la precedenza).
+## Engine rules (important)
+- **Determinism**: no `Math.random()`, `Date.now()`, `setTimeout`, `requestAnimationFrame` in `scenes.js`.
+  Use `S.rng()` (seed per scene), `S.lt` (local time), `S.pr(at, duration, easing)`; hand-drawn stroke: `S.boil(8)`.
+- Fixed logical coordinates (1920×1080 or 1080×1920); `--scale` only changes the output resolution.
+- Rich text in components: `**accent bold**`, `==highlighter==`, `\n` line break.
+- Cues: `'@phrase'` must match consecutive words of `words.json` (accents and punctuation ignored).
+  If a cue is not found the render stops with a clear error.
+- An error in `scenes.js` shows up in the `render.mjs` output with the stack: read it, do not guess.
+- Images are declared in `images: { key: 'assets/file.png' }` and drawn with `C.image`.
+- **Animated mind maps** (zoom and panning): `include: ['mindmap.js']`, see `references/components.md`
+  and `examples/mindmap/`.
+- New components: at the bottom of `scenes.js` (or copy `components.js` into the project: project files win).
 
-## Livello sopra clip esterne (video girati o generati con l'AI)
-- `transparent: true` in `defineVideo`: niente fondo né texture.
-- `data.json` accanto a `scenes.js` (facoltativo) → `JSV.data`, caricato prima di `scenes.js`.
-- `render.mjs <progetto> --alpha` → `out/overlay.mov` (PNG con alfa).
-- `python -I "$SKILL/scripts/compose.py" <progetto> --base <base.mp4> [--loudnorm]`: sovrappone il livello alla base.
-- `tools/monta_clip.py` (clip a tutto schermo nelle pause) e `tools/monta_avatar.py` (avatar in un riquadro).
+## Layer on top of external clips (shot or AI-generated video)
+- `transparent: true` in `defineVideo`: no background and no texture.
+- `data.json` next to `scenes.js` (optional) → `JSV.data`, loaded before `scenes.js`.
+- `render.mjs <project> --alpha` → `out/overlay.mov` (PNG with alpha).
+- `python -I "$SKILL/scripts/compose.py" <project> --base <base.mp4> [--loudnorm]`: overlays the layer on the base.
+- `tools/insert_clips.py` (full-screen clips in the pauses) and `tools/compose_avatar.py` (avatar in a box).
 
-## Lezioni del metodo (vedi `references/prompting.md`)
-1. Il limite raramente è lo sforzo: è il prompt. Specifica durata, tipo, formato, audio, stile.
-2. **Storyboard prima del codice**: evita cicli di rigenerazione da ore.
-3. Audio prima, grafica dopo: la voce detta i tempi.
-4. Verifica sempre i propri frame (contact sheet) prima di dichiarare finito.
-5. Riferimenti: si copia la *composizione e lo stile*, mai il contenuto.
+## Method lessons (see `references/prompting.md`)
+1. The limit is rarely the effort: it is the prompt. Specify duration, kind, format, audio, style.
+2. **Storyboard before the code**: avoids re-generation cycles that cost hours.
+3. Audio first, graphics after: the voice sets the times.
+4. Always verify your own frames (contact sheet) before calling it done.
+5. References: copy the *composition and the style*, never the content.

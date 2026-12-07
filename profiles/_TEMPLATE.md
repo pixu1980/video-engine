@@ -1,22 +1,22 @@
-# Profilo: <nome del caso d'uso>
+# Profile: <use-case name>
 
-<!-- Copia questo file in profiles/<nome>.md e compila ogni sezione. SKILL.md lo legge nella fase 1. -->
+<!-- Copy this file to profiles/<name>.md and fill in every section. SKILL.md reads it in phase 1. -->
 
-## Pubblico
-Chi guarda, dove (YouTube, TikTok, piattaforma corsi, presentazione interna), con o senza audio, cosa sa già.
+## Audience
+Who watches, where (YouTube, TikTok, course platform, internal presentation), with or without audio, what they already know.
 
-## Tono
-Registro (formale/amichevole), persona (tu/voi), lunghezza delle frasi, cose da evitare.
+## Tone
+Register (formal/friendly), person (you/we), sentence length, things to avoid.
 
-## Strutture per formato
-Per ogni formato usato (lezione, short, quiz, mappa, demo…): sequenza di scene con durata indicativa e componenti.
+## Structures per format
+For every format used (lesson, short, quiz, map, demo…): scene sequence with approximate duration and components.
 
-## Convenzioni grafiche
-Tema predefinito e alternative, colori semantici, formato dei riferimenti/citazioni, marchio, elementi fissi (barra di
-avanzamento, didascalie, lower third).
+## Visual conventions
+Default theme and alternatives, semantic colors, format of references/quotes, brand, fixed elements (progress
+bar, captions, lower third).
 
-## Regole di contenuto
-Cosa non va mai inventato, fonti ammesse, cosa va verificato con l'utente prima del TTS/render.
+## Content rules
+What must never be invented, allowed sources, what must be checked with the user before the TTS/render.
 
-## Esempi di brief
-1–3 richieste tipiche di questo caso d'uso e come tradurle in scene.
+## Brief examples
+1–3 typical requests for this use case and how to turn them into scenes.

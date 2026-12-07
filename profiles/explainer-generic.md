@@ -1,22 +1,22 @@
-# Profilo: Explainer generico / motion graphics
+# Profile: Generic explainer / motion graphics
 
-## Pubblico
-Pubblico ampio sui social o su YouTube; spiegazioni di concetti, prodotti, processi ("come funziona…").
+## Audience
+Broad audience on social media or YouTube; explanations of concepts, products, processes ("how it works…").
 
-## Tono
-Curioso, visivo, narrativo. Mostrare prima di dire. Una metafora visiva per concetto.
+## Tone
+Curious, visual, narrative. Show before telling. One visual metaphor per concept.
 
-## Strutture per formato
-- **Explainer 16:9 (30–120 s)**: domanda/aggancio → problema → idea chiave (metafora visiva) → come funziona (3 passi, `C.flow`)
-  → esempio → riepilogo in una frase → chiusura.
-- **Short 9:16 (15–40 s)**: aggancio visivo forte nei primi 1.5 s → 3 battute rapide → rivelazione finale → invito all'azione.
-- **Show reel / motion graphics puro (10–20 s)**: niente voce; musica o suoni generati; tipografia cinetica, forme
-  geometriche, transizioni; un'idea visiva ogni 1–2 s. Usa `S.rng()` e forme disegnate direttamente con `ctx`.
-- **Demo prodotto**: screenshot in `assets/` con `C.image` + zoom/evidenziazioni (`C.marker`, frecce) sincronizzati alla voce.
+## Structures per format
+- **16:9 explainer (30–120 s)**: question/hook → problem → key idea (visual metaphor) → how it works (3 steps, `C.flow`)
+  → example → one-sentence summary → closing.
+- **9:16 short (15–40 s)**: strong visual hook in the first 1.5 s → 3 quick beats → final reveal → call to action.
+- **Show reel / pure motion graphics (10–20 s)**: no voice; music or generated sounds; kinetic typography, geometric
+  shapes, transitions; one visual idea every 1–2 s. Use `S.rng()` and shapes drawn directly with `ctx`.
+- **Product demo**: screenshots in `assets/` with `C.image` + zooms/highlights (`C.marker`, arrows) synced to the voice.
 
-## Convenzioni grafiche
-Temi consigliati: `cut-paper`, `risograph`, `sketchbook`, `dark-tech`. Movimento più energico (`outBack`, `outElastic`).
-Meno testo a schermo, più forme e icone.
+## Visual conventions
+Suggested themes: `cut-paper`, `risograph`, `sketchbook`, `dark-tech`. More energetic motion (`outBack`, `outElastic`).
+Less text on screen, more shapes and icons.
 
-## Regole di contenuto
-Niente dati/statistiche inventati; loghi e marchi solo se forniti dall'utente.
+## Content rules
+No invented data/statistics; logos and trademarks only when provided by the user.
