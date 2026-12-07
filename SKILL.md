@@ -96,6 +96,10 @@ feeds a prompt it arrives inside the wrapper from `tools/source-prompt.mjs`: an 
 hash, the text, a closing tag, and nothing else. Markup, scripts and headers never travel; a record that carries
 them is refused rather than cleaned.
 
+The boundary this rule rests on is written down in
+[docs/contracts/trust-boundaries.md](docs/contracts/trust-boundaries.md): what is trusted, which server serves what,
+and the residual risks stated rather than implied.
+
 ## Engine rules (important)
 - **Determinism**: no `Math.random()`, `Date.now()`, `setTimeout`, `requestAnimationFrame` in `scenes.js`.
   Use `S.rng()` (seed per scene), `S.lt` (local time), `S.pr(at, duration, easing)`; hand-drawn stroke: `S.boil(8)`.

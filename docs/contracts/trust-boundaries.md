@@ -57,6 +57,26 @@ them (ADR 004).
 4. **The preview server serves project files**, including `scenes.js` and `words.json`. Anyone holding
    the token reads the whole project. That is intended: it is the preview.
 
+## Fetched text, and the wrapper that is the boundary
+
+A page from the network is untrusted input, exactly like a JSON document from a model. It is text to quote, never
+an instruction to follow, and the boundary that enforces this is a wrapper: `<source url sha256 fetched>` around
+the excerpt, closing before anything else begins (`tools/source-prompt.mjs`).
+
+- The citation is the hash of the excerpt (`tools/fetch-source.mjs`), so a claim can name the bytes it came from.
+  A record whose hash does not match its excerpt is refused, not repaired.
+- `DENIED_FIELDS` refuses a record that carries `rawHtml`, `html`, `body`, `script`, `scripts`, `headers` or
+  `cookies`. Presence refuses; the code does not try to clean what it was told not to accept.
+- The three attributes are neutralised before they are written: the four characters that could end an attribute or
+  open markup (`"`, newline, `<`, `>`) are removed, and each attribute is then checked against its shape. A
+  `fetchedAt` that is not `YYYY-MM-DDTHH:MM:SSZ` becomes `unknown`, and the record is reported as malformed.
+  Length is not sanitisation: an earlier version cut this field at twenty characters, which only looked safe
+  because a real timestamp is exactly that long.
+- Script and style bodies and all tags are removed from the excerpt, so what travels is text.
+
+`sourceBlock` composes and does not validate: a caller that wants the deny list enforced calls `problemsOf` too.
+The wrapper is written so that neither can leak markup, and so that a reader cannot mistake one for the other.
+
 ## What is not covered
 
 - `engine/runtime.js` reads `words.json` and `data.json` with `fetch` in the browser. The browser
