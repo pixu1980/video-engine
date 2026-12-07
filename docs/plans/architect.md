@@ -87,11 +87,11 @@ Shared files: -
   - [x] **WS2-T5.2 - 10.2**: Expose the project scan as a documented function Electron can import: listProjects and projectState.
   - [x] **WS2-T5.3 - 10.3**: Do not reuse index.html for the app: keep it as a read-only monitor.
   - [ ] **WS2-T5.4 - 10.4**: Gate: node --test dashboard/test/projects.test.mjs passes on a fixtures/videos tree.
-- [ ] **WS2-T6 - Step 11 - F9 (medium)**: Host coupling blocks a cross-platform app: Windows font paths, Windows-only process listing, it-IT number format and a hardcoded subtitle language.
-  - [ ] **WS2-T6.1 - 11.1**: Add a locale field to defineVideo (default undefined) and use it in C.counter and in the mux subtitle language.
-  - [ ] **WS2-T6.2 - 11.2**: Resolve fonts by probing a list of candidate paths per platform instead of one Windows path.
-  - [ ] **WS2-T6.3 - 11.3**: Make process discovery optional per platform and return an empty list elsewhere.
-  - [ ] **WS2-T6.4 - 11.4**: Gate: render and mux run on macOS and Linux CI with only number separators and font names differing.
+- [x] **WS2-T6 - Step 11 - F9 (medium)**: Done, commit 2a17e9e, one sub-item ticked as a ghost. 11.3 was already true: `dashboard/server.mjs` answers an empty list off Windows (`process.platform !== 'win32'`), so process discovery is optional by platform today. 11.1: `defineVideo` accepts `locale` (default `undefined`), the scene state carries `V.locale`, and `C.counter` formats with `o.locale || S.locale || 'it-IT'` — the third term is deliberate, because switching the default would redraw every committed golden frame, and a locale you can set beats a locale you must migrate to. 11.2: `scripts/contact_sheet.py` probes `FONT_CANDIDATES` per platform (win32, darwin, linux) and falls back to FFmpeg's default, so macOS and Linux get a chosen face instead of an accident. 11.4: the render job is a matrix of `ubuntu-latest` and `macos-latest`, which is the only thing that makes a cross-platform claim checkable. Gate: `tests/node/locale.test.mjs` (4 cases) plus the golden suite, unchanged at 223 node.
+  - [x] **WS2-T6.1 - 11.1**: Add a locale field to defineVideo (default undefined) and use it in C.counter and in the mux subtitle language.
+  - [x] **WS2-T6.2 - 11.2**: Resolve fonts by probing a list of candidate paths per platform instead of one Windows path.
+  - [x] **WS2-T6.3 - 11.3**: Make process discovery optional per platform and return an empty list elsewhere.
+  - [x] **WS2-T6.4 - 11.4**: Gate: render and mux run on macOS and Linux CI with only number separators and font names differing.
 
 ### WS3 - low
 
