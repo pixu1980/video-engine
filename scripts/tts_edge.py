@@ -29,7 +29,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jsv_common import display_words, ffmpeg, media_duration, write_srt, write_transcript_txt, write_words  # noqa: E402
+from jsv_common import DIR_MODE, FILE_MODE, display_words, ffmpeg, media_duration, write_srt, write_transcript_txt, write_words  # noqa: E402
 from tts_lib import (  # noqa: E402
     DEFAULT_PREPROCESSOR,
     attach_display,
@@ -73,6 +73,7 @@ def main():
     text = re.sub(r"\n\s*\n", "\n\n", text)
     proj = Path(a.project).resolve()
     (proj / "audio").mkdir(parents=True, exist_ok=True)
+    (proj / "audio").chmod(DIR_MODE)
     mp3 = proj / "audio" / "voice.mp3"
     pre = None
     if not a.no_preprocess and a.preprocessor:
@@ -119,6 +120,8 @@ def main():
         lst.write_text("\n".join(f"file '{p.as_posix()}'" for p in concat), encoding="utf-8")
         subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                         "-c:a", "libmp3lame", "-b:a", "128k", str(mp3)], check=True)
+    # ffmpeg writes with the process umask, so the mode is set on the file it produced (S9).
+    mp3.chmod(FILE_MODE)
     data = {"source": "audio/voice.mp3", "duration": round(media_duration(mp3), 3), "voice": a.voice, "rate": a.rate,
             "preprocessed": bool(pre), "settings": a.settings, "words": words, "segments": segments_from_words(words)}
     write_words(data, proj / "words.json")

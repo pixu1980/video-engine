@@ -57,6 +57,13 @@ them (ADR 004).
 4. **The preview server serves project files**, including `scenes.js` and `words.json`. Anyone holding
    the token reads the whole project. That is intended: it is the preview.
 
+## What a local server reads
+
+The dashboard and the app read the projects folder, and the dashboard also reads the Claude Code session folder for
+token accounting. Both roots can be redirected for a test: `VIDEO_ENGINE_VIDEOS` and `JSV_SESSIONS_DIR`. That is not
+a privilege escalation, because the process runs as the same user and the token is what a request needs, but it is
+part of the boundary: a knob that changes what a local server reads belongs in this document, not only in a test.
+
 ## Fetched text, and the wrapper that is the boundary
 
 A page from the network is untrusted input, exactly like a JSON document from a model. It is text to quote, never

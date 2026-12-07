@@ -102,7 +102,7 @@ test('the reply is bounded and says so when there is more history than it shows'
   try {
     const state = await stateOf(sessionsDir, 3491);
 
-    assert.ok(state.sessions === undefined || state.sessions.length <= 12, 'at most twelve sessions');
+    assert.ok(state.tokens.sessions.length <= 12, 'at most twelve sessions, read where the server puts them');
     assert.ok(state.claude === null || state.claude.events.length <= 80, 'at most eighty events');
     assert.equal(state.truncated.files, true, 'two hundred files cannot fit in one reply, and the reader is told');
     assert.ok(state.truncated.filesScanned <= 50, 'the scan stops at fifty files: ' + state.truncated.filesScanned);

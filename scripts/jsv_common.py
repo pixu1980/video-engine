@@ -81,15 +81,48 @@ def display_words(words):
     return out
 
 
+# Artifacts carry speech and transcripts, so they belong to the local user and nobody else (security item S9).
+# A new file is created with its final mode, and an existing one is narrowed before any content is written, so
+# there is no window in which the data sits in a file another local account can read.
+FILE_MODE = 0o600
+DIR_MODE = 0o700
+
+
+def private_write(path, text, encoding="utf-8"):
+    """Write text to a file only the owner can read."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.parent.chmod(DIR_MODE)
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, FILE_MODE)
+    # The mode argument only applies at creation: a file that already existed keeps its bits, so they are narrowed
+    # here, before the first byte of the new content is written.
+    os.fchmod(fd, FILE_MODE)
+    with os.fdopen(fd, "w", encoding=encoding) as handle:
+        handle.write(text)
+    return target
+
+
+def private_bytes(path, body):
+    """Write bytes to a file only the owner can read."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.parent.chmod(DIR_MODE)
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, FILE_MODE)
+    os.fchmod(fd, FILE_MODE)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(body)
+    return target
+
+
 def write_srt(words, path, max_chars=42):
     lines = []
     for i, c in enumerate(words_to_cues(words, max_chars), 1):
         lines += [str(i), f"{srt_time(c['s'])} --> {srt_time(c['e'])}", c["text"], ""]
-    Path(path).write_text("\n".join(lines), encoding="utf-8")
+    private_write(path, "\n".join(lines))
 
 
 def write_words(data: dict, path):
-    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    private_write(path, json.dumps(data, ensure_ascii=False, indent=1))
 
 
 def sentences(words, max_len=22):
@@ -108,4 +141,4 @@ def sentences(words, max_len=22):
 def write_transcript_txt(data: dict, path):
     """Readable transcript, one sentence per line with timestamps: used to plan scenes and pick cues."""
     out = [f"[{s['s']:7.2f} - {s['e']:7.2f}] {s['text'].strip()}" for s in sentences(data.get("words", []))]
-    Path(path).write_text("\n".join(out) + "\n", encoding="utf-8")
+    private_write(path, "\n".join(out) + "\n")
