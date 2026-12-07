@@ -74,6 +74,13 @@ test('--keep-voice leaves the voice and its transcript in place', () => {
   }
 });
 
+test('a path that is not a project under the videos root is a usage error, not an empty success', () => {
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'purge.mjs'), 'examples/mindmap'], { cwd: ROOT, encoding: 'utf8' });
+
+  assert.equal(run.status, 2, 'a folder the tool never looks at is not a success');
+  assert.match(run.stderr, /pass a project under/);
+});
+
 test('the command without --yes prints the dry run and deletes nothing', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-purge-cli-'));
   const project = path.join(root, 'demo');

@@ -88,6 +88,13 @@ if (isMain(import.meta.url)) {
     process.exit(2);
   }
 
+  // Only projects under the projects root are purgeable. A path that cannot be purged is not a success, so it exits
+  // 2 like a usage error: telling a person "nothing to remove" about a folder the tool never looked at is worse.
+  if (slug.includes('/') || slug.includes(path.sep)) {
+    console.error('purge: pass a project under ' + VIDEOS + ', not a path (' + slug + ')');
+    process.exit(2);
+  }
+
   const project = path.join(VIDEOS, slug);
 
   if (!fs.existsSync(path.join(project, 'scenes.js')) && !fs.existsSync(path.join(project, 'brief.md'))) {

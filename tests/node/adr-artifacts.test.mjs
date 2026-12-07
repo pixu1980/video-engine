@@ -25,7 +25,12 @@ function adrs() {
   return fs.readdirSync(ADR_DIR).filter((name) => /^\d{3}-.+\.md$/.test(name)).sort();
 }
 
-/** Paths an accepted ADR claims to add, as `dir/name.ext`. */
+/** Paths an accepted ADR claims to add, backticked or bare, in a sentence that says it adds one.
+ *
+ * The first version required backticks and extracted nothing: ADR 005 writes `Add tools/purge.mjs` in plain prose,
+ * so `missing` was always empty and the test could not fail. A gate that extracts zero claims is a comment, which is
+ * why `MIN_CLAIMS` exists below.
+ */
 function claimedPaths(text) {
   const status = /^- \*\*Status\*\*: (.+)$/m.exec(text)?.[1]?.trim() ?? '';
 
@@ -33,25 +38,38 @@ function claimedPaths(text) {
     return [];
   }
 
-  return [...text.matchAll(/`((?:app|tools|scripts|schemas|dashboard|engine|docs)\/[A-Za-z0-9._/-]+\.(?:mjs|cjs|js|py|json|md))`/g)]
-    .map((match) => match[1])
-    .filter((claimed) => /\b(add|write|create|ship)s?\b/i.test(text.slice(Math.max(0, text.indexOf('`' + claimed + '`') - 200), text.indexOf('`' + claimed + '`'))));
+  // The claim lives in the Decision section: that is the sentence that says what the project will do, and a path
+  // mentioned in Context or Consequences is a reference rather than a promise.
+  const decision = /## Decision\n([\s\S]*?)(\n## |$)/.exec(text)?.[1] ?? '';
+  const pattern = /(?:app|tools|scripts|schemas|dashboard|engine|docs)\/[A-Za-z0-9._/-]+\.(?:mjs|cjs|js|py|json|md)/g;
+
+  return decision.match(pattern) ?? [];
 }
+
+/** Below this, the extraction is broken rather than the tree: three accepted ADRs name a file they add. */
+const MIN_CLAIMS = 3;
 
 test('every artifact an accepted ADR says it adds exists', () => {
   const missing = [];
+  let claims = 0;
 
   for (const name of adrs()) {
     const text = fs.readFileSync(path.join(ADR_DIR, name), 'utf8');
 
     for (const claimed of claimedPaths(text)) {
+      claims += 1;
+
       if (!fs.existsSync(path.join(ROOT, claimed))) {
         missing.push(name + ' -> ' + claimed);
       }
     }
+
   }
 
   assert.deepEqual(missing, [], 'a decision that names a file must ship the file: ' + missing.join(' ; '));
+  // The canary: an extraction that finds nothing passes the assertion above for the wrong reason, which is exactly
+  // how this gate was decorative for one commit.
+  assert.ok(claims >= MIN_CLAIMS, 'the extraction found ' + claims + ' claims, fewer than ' + MIN_CLAIMS + ': the pattern, not the tree, is broken');
 });
 
 test('the gate would have caught the two decisions that drifted', () => {
