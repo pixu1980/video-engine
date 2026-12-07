@@ -1,230 +1,711 @@
-// video-gen monitor · server locale senza dipendenze.
-// Avvio:  node dashboard/server.mjs   →  http://127.0.0.1:5180
-// Legge: videos/<progetto>/ (fasi della pipeline js-video, out/progress.json del render)
-//        ~/.claude/projects/<cartella-sessioni>/*.jsonl (token e attività di Claude Code)
+// video-gen monitor - local server with no dependencies.
+// Start:  node dashboard/server.mjs   ->  http://127.0.0.1:5180
+// Reads: videos/<project>/ (js-video pipeline stages, render out/progress.json)
+//        ~/.claude/projects/<sessions-folder>/*.jsonl (Claude Code tokens and activity)
 import http from 'node:http';
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
+import { resolveStaticFile } from '../app/safe-path.mjs';
+import { allow, createToken } from '../app/local-token.mjs';
+import { setSecurityHeaders } from '../app/security-headers.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const VIDEOS = path.join(ROOT, 'videos');
 const PORT = Number(process.env.PORT || 5180);
-const CFG = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8')); } catch { return {}; } })();
-// cartella delle sessioni di Claude Code per questo progetto (C:\progetti\js-video-engine → C--progetti-js-video-engine); altrimenti "sessionsDir" in config.json
-const SESS_DIR = CFG.sessionsDir || path.join(os.homedir(), '.claude', 'projects', ROOT.replace(/[:\\/]/g, '-'));
+/** Per-run token for this server (S2). Printed once, in the URL below. */
+const TOKEN = createToken();
 
-const stat = (p) => { try { return fs.statSync(p); } catch { return null; } };
-const readJSON = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
+/** Optional dashboard settings: {"sessionsDir": "...", "prices": {"<model>": {...}}}. */
+function readConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8'));
+  } catch (error) {
+    return {};
+  }
+}
 
-// ───────────── progetti video ─────────────
+const CFG = readConfig();
+// Claude Code sessions folder for this project (C:\projects\js-video-engine ->
+// C--projects-js-video-engine); otherwise "sessionsDir" in config.json
+const SESS_DIR = CFG.sessionsDir || path.join(os.homedir(), '.claude', 'projects', ROOT.replaceAll(/[:\\/]/g, '-'));
+
+/** fs.statSync, or null when the path is absent. */
+const stat = (target) => {
+  try {
+    return fs.statSync(target);
+  } catch (error) {
+    return null;
+  }
+};
+
+/** Parsed JSON, or null when the file is absent or unreadable. */
+const readJSON = (target) => {
+  try {
+    return JSON.parse(fs.readFileSync(target, 'utf8'));
+  } catch (error) {
+    return null;
+  }
+};
+
+/** m:ss from seconds. */
+function fmtDur(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(Math.round(seconds % 60)).padStart(2, '0');
+}
+
+// ───────────── video projects ─────────────
+/** One entry of the project list: stages done, current stage, storyboard and progress. */
 function project(slug) {
-  const P = (...a) => path.join(VIDEOS, slug, ...a);
-  const st = {
-    brief: stat(P('brief.md')), script: stat(P('script.txt')), voice: stat(P('audio', 'voice.mp3')), words: stat(P('words.json')),
-    scenes: stat(P('scenes.js')), board: stat(P('storyboard', '_board.png')), video: stat(P('out', 'video.mp4')), final: stat(P('out', 'final.mp4')),
+  const at = (...parts) => path.join(VIDEOS, slug, ...parts);
+  const files = {
+    brief: stat(at('brief.md')),
+    script: stat(at('script.txt')),
+    voice: stat(at('audio', 'voice.mp3')),
+    words: stat(at('words.json')),
+    scenes: stat(at('scenes.js')),
+    board: stat(at('storyboard', '_board.png')),
+    video: stat(at('out', 'video.mp4')),
+    final: stat(at('out', 'final.mp4')),
   };
-  const mt = (s) => (s ? s.mtimeMs : 0);
-  const brief = st.brief ? fs.readFileSync(P('brief.md'), 'utf8') : '';
-  const title = (brief.match(/^## Titolo[^\n]*\n+([^\n]+)/m) || [])[1] || null;
-  const words = st.words ? readJSON(P('words.json')) : null;
+  const mtime = (entry) => (entry ? entry.mtimeMs : 0);
+  const brief = files.brief ? fs.readFileSync(at('brief.md'), 'utf8') : '';
+  const title = (brief.match(/^## Title[^\n]*\n+([^\n]+)/m) || [])[1] || null;
+  const words = files.words ? readJSON(at('words.json')) : null;
   const duration = words ? words.duration || (words.words && words.words.length ? words.words[words.words.length - 1].e : 0) : null;
-  const scriptWords = st.script ? fs.readFileSync(P('script.txt'), 'utf8').split(/\s+/).filter(Boolean).length : null;
-  const index = readJSON(P('storyboard', '_index.json'));
-  const boardFiles = st.board ? fs.readdirSync(P('storyboard')).filter((f) => /^\d\d_.*\.png$/.test(f)).sort() : [];
-  const storyboard = boardFiles.map((f) => {
-    const it = index && index.frames.find((x) => x.file === f);
-    const t = it ? it.t : Number((f.match(/_(\d+)s(\d+)/) || []).slice(1).join('.'));
-    return { file: f, t, scene: it ? it.scene : null };
+  const scriptWords = files.script ? fs.readFileSync(at('script.txt'), 'utf8').split(/\s+/).filter(Boolean).length : null;
+  const index = readJSON(at('storyboard', '_index.json'));
+  const boardFiles = files.board ? fs.readdirSync(at('storyboard')).filter((name) => /^\d\d_.*\.png$/.test(name)).sort() : [];
+  const storyboard = boardFiles.map((file) => {
+    const entry = index && index.frames.find((frame) => frame.file === file);
+    const t = entry ? entry.t : Number((file.match(/_(\d+)s(\d+)/) || []).slice(1).join('.'));
+
+    return { file, t, scene: entry ? entry.scene : null };
   });
-  let progress = readJSON(P('out', 'progress.json'));
-  if (progress && progress.status === 'running' && Date.now() - Date.parse(progress.updatedAt) > 30000) progress.status = 'stalled';
+  const progress = readJSON(at('out', 'progress.json'));
+
+  // A render that stopped writing for 30 s is stalled, not running.
+  if (progress && progress.status === 'running' && Date.now() - Date.parse(progress.updatedAt) > 30000) {
+    progress.status = 'stalled';
+  }
 
   const steps = [
-    { id: 'brief', label: 'brief', done: !!st.brief && /^\|\s*\d+\s*\|/m.test(brief) /* compilato = almeno una riga nella tabella delle scene */, info: title || (st.brief ? 'compilato' : '') },
-    { id: 'script', label: 'copione', done: !!st.script || !!st.words, info: scriptWords ? scriptWords + ' parole · ~' + Math.round(scriptWords / 130) + ' min' : '' },
-    { id: 'audio', label: 'audio', done: !!st.words && !!st.voice, info: duration ? fmtDur(duration) : '' },
-    { id: 'storyboard', label: 'storyboard', done: !!st.board && mt(st.board) >= mt(st.scenes), stale: !!st.board && mt(st.board) < mt(st.scenes), info: boardFiles.length ? boardFiles.length + ' scene' : '' },
-    { id: 'render', label: 'render', done: !!st.video && mt(st.video) >= mt(st.scenes) && (!progress || progress.status === 'done'), running: progress && ['running', 'concat'].includes(progress.status), info: '' },
-    { id: 'deliver', label: 'consegna', done: !!st.final && mt(st.final) >= mt(st.video), info: st.final ? (st.final.size / 1048576).toFixed(0) + ' MB' : '' },
+    {
+      id: 'brief',
+      label: 'brief',
+      // filled = at least one row in the scene table
+      done: Boolean(files.brief) && /^\|\s*\d+\s*\|/m.test(brief),
+      info: title || (files.brief ? 'filled' : ''),
+    },
+    { id: 'script', label: 'script', done: Boolean(files.script) || Boolean(files.words), info: scriptWords ? scriptWords + ' words - ~' + Math.round(scriptWords / 130) + ' min' : '' },
+    { id: 'audio', label: 'audio', done: Boolean(files.words) && Boolean(files.voice), info: duration ? fmtDur(duration) : '' },
+    {
+      id: 'storyboard',
+      label: 'storyboard',
+      done: Boolean(files.board) && mtime(files.board) >= mtime(files.scenes),
+      stale: Boolean(files.board) && mtime(files.board) < mtime(files.scenes),
+      info: boardFiles.length ? boardFiles.length + ' scenes' : '',
+    },
+    {
+      id: 'render',
+      label: 'render',
+      done: Boolean(files.video) && mtime(files.video) >= mtime(files.scenes) && (!progress || progress.status === 'done'),
+      running: Boolean(progress) && ['running', 'concat'].includes(progress.status),
+      info: '',
+    },
+    { id: 'deliver', label: 'delivery', done: Boolean(files.final) && mtime(files.final) >= mtime(files.video), info: files.final ? (files.final.size / 1048576).toFixed(0) + ' MB' : '' },
   ];
-  if (progress) steps[4].info = progress.status + (progress.total ? ' · ' + Math.floor((progress.done / progress.total) * 100) + '%' : '');
-  const current = steps[5].done ? -1 : steps.findIndex((s) => !s.done);
-  const updated = Math.max(...Object.values(st).map(mt));
-  return { slug, title, duration, steps, current, progress, storyboard, updated, hasVoice: !!st.voice };
-}
-const fmtDur = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
-const listProjects = () => (stat(VIDEOS) ? fs.readdirSync(VIDEOS).filter((d) => stat(path.join(VIDEOS, d, 'scenes.js')) || stat(path.join(VIDEOS, d, 'brief.md'))).map(project).sort((a, b) => b.updated - a.updated) : []);
 
-// ───────────── sessioni Claude Code (lettura incrementale dei .jsonl) ─────────────
-const cache = new Map(); // file -> { offset, rest, msgs: Map(id -> usage rec), events: [] , first, last }
+  if (progress) {
+    steps[4].info = progress.status + (progress.total ? ' - ' + Math.floor((progress.done / progress.total) * 100) + '%' : '');
+  }
+
+  const current = steps[5].done ? -1 : steps.findIndex((step) => !step.done);
+  const updated = Math.max(...Object.values(files).map(mtime));
+
+  return { slug, title, duration, steps, current, progress, storyboard, updated, hasVoice: Boolean(files.voice) };
+}
+
+/** Every project under videos/, most recently touched first. */
+function listProjects() {
+  if (!stat(VIDEOS)) {
+    return [];
+  }
+
+  return fs
+    .readdirSync(VIDEOS)
+    .filter((name) => stat(path.join(VIDEOS, name, 'scenes.js')) || stat(path.join(VIDEOS, name, 'brief.md')))
+    .map(project)
+    .sort((left, right) => right.updated - left.updated);
+}
+
+// ───────────── Claude Code sessions (incremental .jsonl reads) ─────────────
+/** file -> { offset, rest, msgs, events, tools, first, last, model, title } */
+const cache = new Map();
+
+/** A fresh session record. */
+function emptySession(id) {
+  return {
+    id,
+    files: 0,
+    subagents: 0,
+    first: null,
+    last: null,
+    model: null,
+    title: null,
+    tot: zero(),
+    turns: 0,
+    ctx: 0,
+    events: [],
+    byModel: {},
+  };
+}
+
+/** A zeroed token counter. */
+function zero() {
+  return { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 };
+}
+
+/** Add one usage record into a counter. */
+function add(target, usage) {
+  target.input += usage.input_tokens || 0;
+  target.output += usage.output_tokens || 0;
+  target.cacheWrite += usage.cache_creation_input_tokens || 0;
+  target.cacheRead += usage.cache_read_input_tokens || 0;
+}
+
+/** Add one counter into another, key by key. */
+function add2(target, usage) {
+  for (const key of Object.keys(target)) {
+    target[key] += usage[key];
+  }
+}
+
+/** The tool call as one readable line, with long paths reduced to their base name. */
+function toolSummary(block) {
+  const input = block.input || {};
+  const detail = input.description || input.file_path || input.pattern || input.query || input.skill || input.url || input.prompt || (input.command ? String(input.command).split('\n')[0] : '') || '';
+
+  return String(detail).replace(/^C:\\Users\\[^\\]+\\/i, '~\\').slice(0, 160);
+}
+
+/** Read a .jsonl session file, continuing where the last read stopped. */
 function scanFile(file) {
-  const s = stat(file); if (!s) return null;
-  let c = cache.get(file);
-  if (!c || s.size < c.offset) c = { offset: 0, rest: '', msgs: new Map(), events: [], tools: new Map(), first: null, last: null, model: null, title: null };
-  if (s.size > c.offset) {
-    const fd = fs.openSync(file, 'r'); const buf = Buffer.alloc(s.size - c.offset); fs.readSync(fd, buf, 0, buf.length, c.offset); fs.closeSync(fd);
-    c.offset = s.size; const lines = (c.rest + buf.toString('utf8')).split('\n'); c.rest = lines.pop();
-    for (const line of lines) {
-      if (!line.trim()) continue; let e; try { e = JSON.parse(line); } catch { continue; }
-      const ts = e.timestamp ? Date.parse(e.timestamp) : null;
-      if (ts) { c.first = c.first || ts; c.last = ts; }
-      if (e.type === 'assistant' && e.message) {
-        const m = e.message;
-        if (m.usage && m.id) { c.msgs.set(m.id, { ts, model: m.model, u: m.usage }); c.model = m.model || c.model; }
-        for (const b of m.content || []) {
-          if (b.type === 'tool_use') { const ev = { ts, kind: 'tool', id: b.id, name: b.name, text: toolSummary(b), side: !!e.isSidechain, end: null, err: false }; c.events.push(ev); c.tools.set(b.id, ev); }
-          else if (b.type === 'text' && b.text.trim()) c.events.push({ ts, kind: 'say', text: b.text.trim().slice(0, 220), side: !!e.isSidechain });
-        }
-        if (m.stop_reason === 'end_turn' && !e.isSidechain) c.events.push({ ts, kind: 'idle', text: 'turno concluso' });
-      } else if (e.type === 'user' && e.message && !e.isSidechain) {
-        const ct = e.message.content;
-        const txt = typeof ct === 'string' ? ct : (Array.isArray(ct) ? ct.filter((b) => b.type === 'text').map((b) => b.text).join(' ') : '');
-        if (txt && !/^<(local-command|command-|system-reminder)/.test(txt.trim())) { c.events.push({ ts, kind: 'user', text: txt.trim().slice(0, 220) }); c.title = c.title || txt.trim().slice(0, 80); }
-        if (Array.isArray(ct)) for (const b of ct) if (b.type === 'tool_result') { const ev = c.tools.get(b.tool_use_id); if (ev) { ev.end = ts; ev.err = !!b.is_error; c.tools.delete(b.tool_use_id); } }
-      }
-      if (c.events.length > 400) c.events.splice(0, c.events.length - 300);
-    }
-  }
-  cache.set(file, c); return c;
-}
-function toolSummary(b) {
-  const i = b.input || {};
-  const s = i.description || i.file_path || i.pattern || i.query || i.skill || i.url || i.prompt || (i.command ? String(i.command).split('\n')[0] : '') || '';
-  return String(s).replace(/^C:\\Users\\[^\\]+\\/i, '~\\').slice(0, 160);
-}
-function walk(dir, out = []) { for (const e of (stat(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : [])) { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p, out); else if (e.name.endsWith('.jsonl')) out.push(p); } return out; }
+  const size = stat(file);
 
-function sessions() {
-  const files = walk(SESS_DIR);
-  const bySession = new Map();
-  for (const f of files) {
-    const c = scanFile(f); if (!c) continue;
-    const rel = path.relative(SESS_DIR, f); const id = rel.split(path.sep)[0].replace(/\.jsonl$/, '');
-    const isSub = rel.includes(path.sep);
-    const s = bySession.get(id) || { id, files: 0, subagents: 0, first: null, last: null, model: null, title: null, tot: zero(), turns: 0, ctx: 0, events: [], byModel: {} };
-    s.files++; if (isSub) s.subagents++;
-    for (const r of c.msgs.values()) {
-      add(s.tot, r.u); s.turns++;
-      const k = r.model || '?'; s.byModel[k] = s.byModel[k] || zero(); add(s.byModel[k], r.u);
-    }
-    if (!isSub) {
-      const lastMsg = [...c.msgs.values()].pop(); if (lastMsg) s.ctx = (lastMsg.u.input_tokens || 0) + (lastMsg.u.cache_read_input_tokens || 0) + (lastMsg.u.cache_creation_input_tokens || 0);
-      s.title = c.title; s.model = c.model; s.events = c.events;
-    }
-    s.first = Math.min(...[s.first, c.first].filter(Boolean)) || null; s.last = Math.max(s.last || 0, c.last || 0) || null;
-    bySession.set(id, s);
+  if (!size) {
+    return null;
   }
-  const list = [...bySession.values()].sort((a, b) => (b.last || 0) - (a.last || 0));
-  for (const s of list) s.cost = cost(s.byModel);
+
+  let state = cache.get(file);
+
+  if (!state || size.size < state.offset) {
+    state = { offset: 0, rest: '', msgs: new Map(), events: [], tools: new Map(), first: null, last: null, model: null, title: null };
+  }
+
+  if (size.size > state.offset) {
+    const fd = fs.openSync(file, 'r');
+    const buffer = Buffer.alloc(size.size - state.offset);
+
+    fs.readSync(fd, buffer, 0, buffer.length, state.offset);
+    fs.closeSync(fd);
+    state.offset = size.size;
+    const lines = (state.rest + buffer.toString('utf8')).split('\n');
+
+    state.rest = lines.pop();
+
+    for (const line of lines) {
+      scanLine(state, line);
+    }
+  }
+
+  cache.set(file, state);
+
+  return state;
+}
+
+/** One line of a session file into the state. */
+function scanLine(state, line) {
+  if (!line.trim()) {
+    return;
+  }
+
+  let entry = null;
+
+  try {
+    entry = JSON.parse(line);
+  } catch (error) {
+    return; // a half-written line is the normal case for the last line
+  }
+
+  const ts = entry.timestamp ? Date.parse(entry.timestamp) : null;
+
+  if (ts) {
+    state.first = state.first || ts;
+    state.last = ts;
+  }
+
+  if (entry.type === 'assistant' && entry.message) {
+    scanAssistant(state, entry, ts);
+  } else if (entry.type === 'user' && entry.message && !entry.isSidechain) {
+    scanUser(state, entry, ts);
+  }
+
+  if (state.events.length > 400) {
+    state.events.splice(0, state.events.length - 300);
+  }
+}
+
+/** An assistant turn: usage per message, tool calls, said text, and the idle marker. */
+function scanAssistant(state, entry, ts) {
+  const message = entry.message;
+
+  if (message.usage && message.id) {
+    state.msgs.set(message.id, { ts, model: message.model, u: message.usage });
+    state.model = message.model || state.model;
+  }
+
+  for (const block of message.content || []) {
+    if (block.type === 'tool_use') {
+      const event = { ts, kind: 'tool', id: block.id, name: block.name, text: toolSummary(block), side: Boolean(entry.isSidechain), end: null, err: false };
+
+      state.events.push(event);
+      state.tools.set(block.id, event);
+    } else if (block.type === 'text' && block.text.trim()) {
+      state.events.push({ ts, kind: 'say', text: block.text.trim().slice(0, 220), side: Boolean(entry.isSidechain) });
+    }
+  }
+
+  if (message.stop_reason === 'end_turn' && !entry.isSidechain) {
+    state.events.push({ ts, kind: 'idle', text: 'turn finished' });
+  }
+}
+
+/** A user turn: the prompt as the session title, and the tool results that close a call. */
+function scanUser(state, entry, ts) {
+  const content = entry.message.content;
+  const text = typeof content === 'string' ? content : (Array.isArray(content) ? content.filter((block) => block.type === 'text').map((block) => block.text).join(' ') : '');
+
+  if (text && !/^<(local-command|command-|system-reminder)/.test(text.trim())) {
+    state.events.push({ ts, kind: 'user', text: text.trim().slice(0, 220) });
+    state.title = state.title || text.trim().slice(0, 80);
+  }
+
+  if (!Array.isArray(content)) {
+    return;
+  }
+
+  for (const block of content) {
+    if (block.type === 'tool_result') {
+      const event = state.tools.get(block.tool_use_id);
+
+      if (event) {
+        event.end = ts;
+        event.err = Boolean(block.is_error);
+        state.tools.delete(block.tool_use_id);
+      }
+    }
+  }
+}
+
+/** Every .jsonl below a folder. */
+function walk(dir, out = []) {
+  if (!stat(dir)) {
+    return out;
+  }
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      walk(full, out);
+    } else if (entry.name.endsWith('.jsonl')) {
+      out.push(full);
+    }
+  }
+
+  return out;
+}
+
+/** A session per Claude Code session id, with its tokens, model and last events. */
+function sessions() {
+  const bySession = new Map();
+
+  for (const file of walk(SESS_DIR)) {
+    const state = scanFile(file);
+
+    if (!state) {
+      continue;
+    }
+
+    const relative = path.relative(SESS_DIR, file);
+    const id = relative.split(path.sep)[0].replace(/\.jsonl$/, '');
+    const isSub = relative.includes(path.sep);
+    const session = bySession.get(id) || emptySession(id);
+
+    session.files++;
+
+    if (isSub) {
+      session.subagents++;
+    }
+
+    for (const record of state.msgs.values()) {
+      add(session.tot, record.u);
+      session.turns++;
+      const model = record.model || '?';
+
+      session.byModel[model] = session.byModel[model] || zero();
+      add(session.byModel[model], record.u);
+    }
+
+    if (!isSub) {
+      const lastUsage = [...state.msgs.values()].pop();
+
+      if (lastUsage) {
+        session.ctx = (lastUsage.u.input_tokens || 0) + (lastUsage.u.cache_read_input_tokens || 0) + (lastUsage.u.cache_creation_input_tokens || 0);
+      }
+
+      session.title = state.title;
+      session.model = state.model;
+      session.events = state.events;
+    }
+
+    session.first = Math.min(...[session.first, state.first].filter(Boolean)) || null;
+    session.last = Math.max(session.last || 0, state.last || 0) || null;
+    bySession.set(id, session);
+  }
+
+  const list = [...bySession.values()].sort((left, right) => (right.last || 0) - (left.last || 0));
+
+  for (const session of list) {
+    session.cost = cost(session.byModel);
+  }
+
   return list;
 }
-const zero = () => ({ input: 0, output: 0, cacheWrite: 0, cacheRead: 0 });
-const add = (t, u) => { t.input += u.input_tokens || 0; t.output += u.output_tokens || 0; t.cacheWrite += u.cache_creation_input_tokens || 0; t.cacheRead += u.cache_read_input_tokens || 0; };
-// prezzi opzionali in dashboard/config.json: { "prices": { "<model>": { "input": $/MTok, "output": ..., "cacheWrite": ..., "cacheRead": ... } } }
+
+// optional prices in dashboard/config.json:
+// { "prices": { "<model>": { "input": $/MTok, "output": ..., "cacheWrite": ..., "cacheRead": ... } } }
+/** Cost in dollars, or null when no price is configured for any model used. */
 function cost(byModel) {
-  const P = CFG.prices || {}; let sum = 0, known = false;
-  for (const [m, t] of Object.entries(byModel)) { const p = P[m]; if (!p) continue; known = true; sum += (t.input * p.input + t.output * p.output + t.cacheWrite * p.cacheWrite + t.cacheRead * p.cacheRead) / 1e6; }
+  const prices = CFG.prices || {};
+  let sum = 0;
+  let known = false;
+
+  for (const [model, tokens] of Object.entries(byModel)) {
+    const price = prices[model];
+
+    if (!price) {
+      continue;
+    }
+
+    known = true;
+    sum += (tokens.input * price.input + tokens.output * price.output + tokens.cacheWrite * price.cacheWrite + tokens.cacheRead * price.cacheRead) / 1e6;
+  }
+
   return known ? sum : null;
 }
 
-// ───────────── stima del render dai render già fatti ─────────────
+// ───────────── render estimate from previous renders ─────────────
+/** Frames per second measured on the last full-size render, or null. */
 function renderRate(projects) {
-  const done = projects.map((p) => p.progress).filter((g) => g && g.status === 'done' && g.elapsed > 5 && g.width >= 1280);
-  if (!done.length) return { rate: null, source: null };
-  const last = done.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
+  const done = projects.map((entry) => entry.progress).filter((progress) => progress && progress.status === 'done' && progress.elapsed > 5 && progress.width >= 1280);
+
+  if (!done.length) {
+    return { rate: null, source: null };
+  }
+
+  const last = done.sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))[0];
+
   return { rate: last.total / last.elapsed, source: last.out };
 }
 
-// ───────────── processi del sistema legati alla pipeline ─────────────
-let procCache = { at: 0, list: [] }, procBusy = false; const cpuPrev = new Map();
-const PS = "Get-CimInstance Win32_Process -Filter \"Name='node.exe' or Name='ffmpeg.exe' or Name='python.exe' or Name='chrome-headless-shell.exe' or Name='chrome.exe'\" | Select-Object ProcessId,ParentProcessId,Name,CommandLine,@{n='Created';e={$_.CreationDate.ToString('o')}},WorkingSetSize,KernelModeTime,UserModeTime | ConvertTo-Json -Compress";
-function refreshProcs() {
-  if (procBusy || process.platform !== 'win32') return; procBusy = true;
-  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS], { maxBuffer: 1 << 24, windowsHide: true }, (err, out) => {
-    procBusy = false; if (err) return;
-    let arr; try { arr = JSON.parse(out || '[]'); } catch { return; } if (!Array.isArray(arr)) arr = [arr];
-    const now = Date.now(); const cores = os.cpus().length; const list = [];
-    for (const p of arr) {
-      const cmd = p.CommandLine || ''; const kind = classify(p.Name, cmd); if (!kind) continue;
-      const cpuMs = ((p.KernelModeTime || 0) + (p.UserModeTime || 0)) / 1e4; const prev = cpuPrev.get(p.ProcessId);
-      const cpu = prev ? Math.max(0, ((cpuMs - prev.cpuMs) / (now - prev.at)) * 100 / cores) : null; cpuPrev.set(p.ProcessId, { cpuMs, at: now });
-      list.push({ pid: p.ProcessId, ppid: p.ParentProcessId, name: p.Name, kind: kind.k, label: kind.l, started: p.Created ? Date.parse(p.Created) : null, mem: p.WorkingSetSize || 0, cpu, cmd: shortCmd(cmd) });
+// ───────────── system processes tied to the pipeline ─────────────
+let procCache = { at: 0, list: [] };
+let procBusy = false;
+const cpuPrev = new Map();
+const PS = 'Get-CimInstance Win32_Process -Filter "Name=\'node.exe\' or Name=\'ffmpeg.exe\' or Name=\'python.exe\' or Name=\'chrome-headless-shell.exe\' or Name=\'chrome.exe\'" | Select-Object ProcessId,ParentProcessId,Name,CommandLine,@{n=\'Created\';e={$_.CreationDate.ToString(\'o\')}},WorkingSetSize,KernelModeTime,UserModeTime | ConvertTo-Json -Compress';
+
+/** Command line without long paths: `"C:\...\node.exe" C:\...\render.mjs . --still` -> `node.exe render.mjs . --still`. */
+function shortCmd(cmd) {
+  return cmd
+    .replaceAll(/"([^"]*)"/g, (match, quoted) => quoted.split(/[\\/]/).pop())
+    .split(/\s+/)
+    .map((token) => (/^[A-Z]:\\/i.test(token) ? token.split(/[\\/]/).pop() : token))
+    .join(' ')
+    .slice(0, 200);
+}
+
+/** What a process is, or null when it is not part of the pipeline. */
+function classify(name, cmd) {
+  const lower = name.toLowerCase();
+
+  if (lower === 'node.exe') {
+    if (/render\.mjs/.test(cmd)) {
+      return { k: 'render', l: /--still|--sheet/.test(cmd) ? 'render - frames' : /--serve/.test(cmd) ? 'preview (serve)' : 'render - video' };
     }
+
+    if (/dashboard[\\/]server\.mjs/.test(cmd)) {
+      return { k: 'self', l: 'monitor (this server)' };
+    }
+
+    if (/claude/i.test(cmd)) {
+      return { k: 'claude', l: 'Claude Code' };
+    }
+
+    return null;
+  }
+
+  if (lower === 'python.exe') {
+    if (/tts_edge/.test(cmd)) {
+      return { k: 'tts', l: 'TTS - edge' };
+    }
+
+    if (/transcribe/.test(cmd)) {
+      return { k: 'whisper', l: 'transcription - whisper' };
+    }
+
+    if (/mux\.py/.test(cmd)) {
+      return { k: 'mux', l: 'mux - audio+video' };
+    }
+
+    if (/contact_sheet|check_deps|new_project/.test(cmd)) {
+      return { k: 'py', l: 'js-video script' };
+    }
+
+    return null;
+  }
+
+  if (lower === 'ffmpeg.exe') {
+    return { k: 'ffmpeg', l: 'ffmpeg - encoder' };
+  }
+
+  if (/ms-playwright|headless/i.test(cmd)) {
+    return /--type=/.test(cmd) ? null : { k: 'chromium', l: 'chromium headless' };
+  }
+
+  return null;
+}
+
+/** Refresh the process table; Windows only, and never two reads at once. */
+function refreshProcs() {
+  if (procBusy || process.platform !== 'win32') {
+    return;
+  }
+
+  procBusy = true;
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS], { maxBuffer: 1 << 24, windowsHide: true }, (error, out) => {
+    procBusy = false;
+
+    if (error) {
+      return;
+    }
+
+    let rows = null;
+
+    try {
+      rows = JSON.parse(out || '[]');
+    } catch (parseError) {
+      return;
+    }
+
+    if (!Array.isArray(rows)) {
+      rows = [rows];
+    }
+
+    const now = Date.now();
+    const cores = os.cpus().length;
+    const list = [];
+
+    for (const row of rows) {
+      const cmd = row.CommandLine || '';
+      const kind = classify(row.Name, cmd);
+
+      if (!kind) {
+        continue;
+      }
+
+      const cpuMs = ((row.KernelModeTime || 0) + (row.UserModeTime || 0)) / 1e4;
+      const prev = cpuPrev.get(row.ProcessId);
+      const cpu = prev ? Math.max(0, ((cpuMs - prev.cpuMs) / (now - prev.at)) * 100 / cores) : null;
+
+      cpuPrev.set(row.ProcessId, { cpuMs, at: now });
+      list.push({ pid: row.ProcessId, ppid: row.ParentProcessId, name: row.Name, kind: kind.k, label: kind.l, started: row.Created ? Date.parse(row.Created) : null, mem: row.WorkingSetSize || 0, cpu, cmd: shortCmd(cmd) });
+    }
+
     procCache = { at: now, list };
   });
 }
-// riga di comando senza percorsi lunghi: "C:\...\node.exe" C:\...\render.mjs . --still → node.exe render.mjs . --still
-const shortCmd = (cmd) => cmd.replace(/"([^"]*)"/g, (m, q) => q.split(/[\\/]/).pop()).split(/\s+/).map((t) => (/^[A-Z]:\\/i.test(t) ? t.split(/[\\/]/).pop() : t)).join(' ').slice(0, 200);
-function classify(name, cmd) {
-  const n = name.toLowerCase();
-  if (n === 'node.exe') {
-    if (/render\.mjs/.test(cmd)) return { k: 'render', l: /--still|--sheet/.test(cmd) ? 'render · fotogrammi' : /--serve/.test(cmd) ? 'anteprima (serve)' : 'render · video' };
-    if (/dashboard[\\/]server\.mjs/.test(cmd)) return { k: 'self', l: 'monitor (questo server)' };
-    if (/claude/i.test(cmd)) return { k: 'claude', l: 'Claude Code' };
-    return null;
-  }
-  if (n === 'python.exe') {
-    if (/tts_edge/.test(cmd)) return { k: 'tts', l: 'TTS · edge' };
-    if (/transcribe/.test(cmd)) return { k: 'whisper', l: 'trascrizione · whisper' };
-    if (/mux\.py/.test(cmd)) return { k: 'mux', l: 'mux · audio+video' };
-    if (/contact_sheet|check_deps|new_project/.test(cmd)) return { k: 'py', l: 'script js-video' };
-    return null;
-  }
-  if (n === 'ffmpeg.exe') return { k: 'ffmpeg', l: 'ffmpeg · encoder' };
-  if (/ms-playwright|headless/i.test(cmd)) return /--type=/.test(cmd) ? null : { k: 'chromium', l: 'chromium headless' };
-  return null;
-}
-setInterval(refreshProcs, 3000); refreshProcs();
 
+setInterval(refreshProcs, 3000);
+refreshProcs();
+
+/** Everything the page shows, in one object. */
 function state() {
-  const ss = sessions(); const cur = ss[0];
-  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  const today = zero(); let todayCost = null;
-  for (const s of ss) if ((s.last || 0) >= dayStart.getTime()) { add2(today, s.tot); if (s.cost != null) todayCost = (todayCost || 0) + s.cost; }
-  const lastEv = cur && cur.events[cur.events.length - 1];
-  const busy = !!(cur && lastEv && lastEv.kind !== 'idle' && Date.now() - (cur.last || 0) < 600000);
-  const lastUser = cur && [...cur.events].reverse().find((e) => e.kind === 'user');
-  const running = cur ? cur.events.filter((e) => e.kind === 'tool' && !e.end && Date.now() - e.ts < 3600000) : [];
-  const projects = listProjects(); const rr = renderRate(projects);
-  for (const p of projects) if (p.duration) { const frames = Math.round((p.duration + 1.2) * 30); p.estRender = rr.rate ? frames / rr.rate : null; p.frames = frames; }
+  const all = sessions();
+  const current = all[0];
+  const dayStart = new Date();
+
+  dayStart.setHours(0, 0, 0, 0);
+  const today = zero();
+  let todayCost = null;
+
+  for (const session of all) {
+    if ((session.last || 0) >= dayStart.getTime()) {
+      add2(today, session.tot);
+
+      if (session.cost != null) {
+        todayCost = (todayCost || 0) + session.cost;
+      }
+    }
+  }
+
+  const lastEvent = current && current.events[current.events.length - 1];
+  const busy = Boolean(current && lastEvent && lastEvent.kind !== 'idle' && Date.now() - (current.last || 0) < 600000);
+  const lastUser = current && [...current.events].reverse().find((event) => event.kind === 'user');
+  const running = current ? current.events.filter((event) => event.kind === 'tool' && !event.end && Date.now() - event.ts < 3600000) : [];
+  const projects = listProjects();
+  const rate = renderRate(projects);
+
+  for (const entry of projects) {
+    if (entry.duration) {
+      const frames = Math.round((entry.duration + 1.2) * 30);
+
+      entry.estRender = rate.rate ? frames / rate.rate : null;
+      entry.frames = frames;
+    }
+  }
+
   return {
-    now: Date.now(), root: ROOT, sessionsDir: SESS_DIR, pricesConfigured: !!CFG.prices,
-    projects, renderRate: rr, procs: procCache.list, procsAt: procCache.at,
-    claude: cur ? { id: cur.id, title: cur.title, model: cur.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: cur.last, ctx: cur.ctx, running, events: cur.events.slice(-80) } : null,
-    tokens: { today, todayCost, sessions: ss.slice(0, 12).map(({ events, byModel, ...s }) => s) },
+    now: Date.now(),
+    root: ROOT,
+    sessionsDir: SESS_DIR,
+    pricesConfigured: Boolean(CFG.prices),
+    projects,
+    renderRate: rate,
+    procs: procCache.list,
+    procsAt: procCache.at,
+    claude: current
+      ? { id: current.id, title: current.title, model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running, events: current.events.slice(-80) }
+      : null,
+    tokens: {
+      today,
+      todayCost,
+      sessions: all.slice(0, 12).map(({ events, byModel, ...rest }) => rest),
+    },
   };
 }
-const add2 = (t, u) => { for (const k of Object.keys(t)) t[k] += u[k]; };
 
 // ───────────── HTTP ─────────────
-const MIME = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.srt': 'text/plain; charset=utf-8' };
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8',
+  '.srt': 'text/plain; charset=utf-8',
+};
+
+/** Send one file, with a byte range when the client asks for one (audio and video scrubbing). */
 function sendFile(req, res, file) {
-  const s = stat(file); if (!s || !s.isFile()) { res.writeHead(404); return res.end('404'); }
+  const info = stat(file);
+
+  if (!info || !info.isFile()) {
+    res.writeHead(404);
+
+    return res.end('404');
+  }
+
   const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
   const range = req.headers.range && /bytes=(\d*)-(\d*)/.exec(req.headers.range);
-  if (range) { // necessario per lo scorrimento di audio/video
-    const a = range[1] ? Number(range[1]) : 0, b = range[2] ? Number(range[2]) : s.size - 1;
-    res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${s.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1 });
-    return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+
+  if (!range) {
+    res.writeHead(200, { 'Content-Type': type, 'Content-Length': info.size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' });
+
+    return fs.createReadStream(file).pipe(res);
   }
-  res.writeHead(200, { 'Content-Type': type, 'Content-Length': s.size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' });
-  fs.createReadStream(file).pipe(res);
+
+  const start = range[1] ? Number(range[1]) : 0;
+  const end = range[2] ? Number(range[2]) : info.size - 1;
+
+  res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${info.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
+
+  return fs.createReadStream(file, { start, end }).pipe(res);
 }
-http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x');
+
+/** One request: the page, the state, or a file inside a project. */
+/** What /file/ may serve: the artifacts a person looks at, never a source file (ADR 004). */
+const ARTIFACT = /^(?:.*\.(?:png|jpe?g|webp|gif|svg|mp4|mov|webm|mp3|wav|m4a|ogg|srt|vtt))$/i;
+
+function route(req, res) {
+  const url = new URL(req.url, 'http://x');
+
+  setSecurityHeaders(res);
+
+  // S2: a per-run token. Anything that can resolve 127.0.0.1 can reach this port, so the port alone is
+  // not a boundary. The token is printed once, in the URL below.
+  if (!allow(req, res, url, TOKEN)) {
+    return undefined;
+  }
+
   try {
-    if (u.pathname === '/') return sendFile(req, res, path.join(HERE, 'index.html'));
-    if (u.pathname === '/api/state') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(state())); }
-    const m = u.pathname.match(/^\/file\/([^/]+)\/(.+)$/);
-    if (m) { // solo file dentro videos/<progetto>/
-      const base = path.join(VIDEOS, decodeURIComponent(m[1])); const f = path.resolve(base, decodeURIComponent(m[2]));
-      if (!f.startsWith(base + path.sep)) { res.writeHead(403); return res.end('403'); }
-      return sendFile(req, res, f);
+    if (url.pathname === '/') {
+      return sendFile(req, res, path.join(HERE, 'index.html'));
     }
-    res.writeHead(404); res.end('404');
-  } catch (e) { res.writeHead(500); res.end(String(e.stack || e)); }
-}).listen(PORT, '127.0.0.1', () => console.log('video-gen monitor → http://127.0.0.1:' + PORT + '\nsessioni: ' + SESS_DIR));
+
+    if (url.pathname === '/api/state') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+
+      return res.end(JSON.stringify(state()));
+    }
+
+    const match = url.pathname.match(/^\/file\/([^/]+)\/(.+)$/);
+
+    if (match) {
+      // only files inside videos/<project>/, resolved for real (S3: symlinks refused)
+      const base = path.join(VIDEOS, decodeURIComponent(match[1]));
+      const relative = decodeURIComponent(match[2]);
+
+      // ADR 004: artifacts only. `scenes.js`, `brief.md` and `words.json` are not page content.
+      if (!ARTIFACT.test(relative)) {
+        res.writeHead(404);
+
+        return res.end('404');
+      }
+
+      const file = resolveStaticFile(base, relative);
+
+      if (!file) {
+        res.writeHead(404);
+
+        return res.end('404');
+      }
+
+      return sendFile(req, res, file);
+    }
+
+    res.writeHead(404);
+
+    return res.end('404');
+  } catch (error) {
+    // An id, not a stack: the caller learns that something failed and how to find it, the operator
+    // learns the rest from the console. Echoing `req.url` would undo the care the refusal path took
+    // one line earlier, because the token travels in the query string (S5).
+    const id = randomBytes(4).toString('hex');
+
+    console.error('[error] ' + id + ' ' + String(error.stack || error));
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+
+    return res.end('500: internal error, id ' + id);
+  }
+}
+
+http
+  .createServer(route)
+  .listen(PORT, '127.0.0.1', () => console.log('video-gen monitor -> http://127.0.0.1:' + PORT + '/?token=' + TOKEN + '\nsessions: ' + SESS_DIR));

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,13 +93,13 @@
   <div class="kv" id="conn"></div>
 </div>
 <div class="grid">
-  <div class="col"><section><h2>progetti</h2><div id="projects"></div></section></div>
+  <div class="col"><section><h2>projects</h2><div id="projects"></div></section></div>
   <div class="col" id="main"></div>
   <div class="col side">
-    <section><h2>adesso</h2><div class="now" id="now"></div><div id="running"></div></section>
-    <section><h2>processi di sistema</h2><div id="procs"></div></section>
-    <section><h2>attività di claude</h2><div class="log" id="log"></div></section>
-    <section><h2>token</h2><div id="tokens"></div></section>
+    <section><h2>now</h2><div class="now" id="now"></div><div id="running"></div></section>
+    <section><h2>system processes</h2><div id="procs"></div></section>
+    <section><h2>claude activity</h2><div class="log" id="log"></div></section>
+    <section><h2>tokens</h2><div id="tokens"></div></section>
   </div>
 </div>
 <div class="lb" id="lb" hidden></div>
@@ -108,15 +108,15 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n = (x) => (x == null ? '—' : x >= 1e6 ? (x / 1e6).toFixed(2) + 'M' : x >= 1e3 ? (x / 1e3).toFixed(1) + 'k' : String(x));
 const hms = (s) => { if (s == null || !isFinite(s)) return '—'; s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
-const hm = (ts) => new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const hm = (ts) => new Date(ts).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const mb = (b) => (b / 1048576).toFixed(0) + ' MB';
-let S = null, sel = null, offset = 0; // offset = orologio server - orologio locale
+let S = null, sel = null, offset = 0; // offset = server clock - local clock
 try { sel = localStorage.getItem('vg.sel'); } catch {}
 const now = () => Date.now() + offset;
 
-// i timer "in diretta" sono elementi con data-since / data-until, aggiornati ogni secondo senza attendere il server
+// "live" timers are elements with data-since / data-until, updated every second without waiting for the server
 function liveTick() {
-  $('clk').innerHTML = '<b>' + new Date().toLocaleTimeString('it-IT') + '</b>';
+  $('clk').innerHTML = '<b>' + new Date().toLocaleTimeString(undefined) + '</b>';
   document.querySelectorAll('[data-since]').forEach((el) => { el.textContent = hms((now() - Number(el.dataset.since)) / 1000); });
   document.querySelectorAll('[data-until]').forEach((el) => { el.textContent = hms((Number(el.dataset.until) - now()) / 1000); });
   document.querySelectorAll('[data-at]').forEach((el) => { el.textContent = hm(Number(el.dataset.at)); });
@@ -128,7 +128,7 @@ async function poll() {
     const r = await fetch('/api/state', { cache: 'no-store' }); S = await r.json(); offset = S.now - Date.now();
     $('conn').innerHTML = '<span class="dot on"></span>live';
     render();
-  } catch (e) { $('conn').innerHTML = '<span class="dot err"></span><span class="err">server non raggiungibile</span>'; }
+  } catch (e) { $('conn').innerHTML = '<span class="dot err"></span><span class="err">server unreachable</span>'; }
   setTimeout(poll, 2000);
 }
 
@@ -137,18 +137,18 @@ function stepState(p, s, i) { return s.running ? 'cur' : s.done ? 'done' : s.sta
 
 function render() {
   const P = S.projects; if (!sel || !P.find((p) => p.slug === sel)) sel = P[0] && P[0].slug;
-  // barra
+  // top bar
   const c = S.claude;
-  $('cstat').innerHTML = c ? (c.busy ? '<span class="dot run"></span>claude lavora da <b data-since="' + c.busySince + '"></b>' : '<span class="dot"></span>claude in attesa') : '';
-  $('ctx').innerHTML = c ? 'contesto <b>' + n(c.ctx) + '</b>' : '';
-  const t = S.tokens.today; $('tok').innerHTML = 'oggi <b>' + n(t.input + t.cacheWrite + t.cacheRead) + '</b> in · <b>' + n(t.output) + '</b> out' + (S.tokens.todayCost != null ? ' · <b>$' + S.tokens.todayCost.toFixed(2) + '</b>' : '');
+  $('cstat').innerHTML = c ? (c.busy ? '<span class="dot run"></span>claude working for <b data-since="' + c.busySince + '"></b>' : '<span class="dot"></span>claude idle') : '';
+  $('ctx').innerHTML = c ? 'context <b>' + n(c.ctx) + '</b>' : '';
+  const t = S.tokens.today; $('tok').innerHTML = 'today <b>' + n(t.input + t.cacheWrite + t.cacheRead) + '</b> in · <b>' + n(t.output) + '</b> out' + (S.tokens.todayCost != null ? ' · <b>$' + S.tokens.todayCost.toFixed(2) + '</b>' : '');
 
-  // progetti
+  // projects
   $('projects').innerHTML = P.map((p) => {
     const pips = p.steps.map((s, i) => { const st = stepState(p, s, i); return '<span class="' + MARK[st][1] + '">' + (st === 'done' ? '■' : st === 'cur' ? '▶' : st === 'stale' ? '◪' : '□') + '</span>'; }).join('');
-    const where = p.current < 0 ? 'consegnato' : p.steps[p.current].label;
+    const where = p.current < 0 ? 'delivered' : p.steps[p.current].label;
     return '<div class="proj' + (p.slug === sel ? ' sel' : '') + '" data-slug="' + esc(p.slug) + '"><div class="n">' + esc(p.slug) + '</div><div class="s"><span class="pips">' + pips + '</span> ' + esc(where) + (p.duration ? ' · ' + hms(p.duration) : '') + '</div></div>';
-  }).join('') || '<div class="empty">nessun progetto in videos/</div>';
+  }).join('') || '<div class="empty">no projects in videos/</div>';
   document.querySelectorAll('.proj').forEach((el) => el.onclick = () => { sel = el.dataset.slug; try { localStorage.setItem('vg.sel', sel); } catch {} render(); });
 
   const p = P.find((x) => x.slug === sel); $('main').innerHTML = p ? projectView(p) : '';
@@ -163,12 +163,12 @@ function projectView(p) {
   h += '<section><h2>pipeline</h2><div class="steps">' + p.steps.map((s, i) => {
     const st = stepState(p, s, i); const [m, cls] = MARK[st];
     let info = esc(s.info || '');
-    if (s.id === 'storyboard' && s.stale) info += ' <span class="warn">· scenes.js modificato dopo lo storyboard</span>';
+    if (s.id === 'storyboard' && s.stale) info += ' <span class="warn">· scenes.js changed after the storyboard</span>';
     if (s.id === 'render') info = renderInfo(p);
     return '<div class="step' + (st === 'cur' ? ' cur' : '') + '"><div class="m ' + cls + '">' + m + '</div><div>' + s.label + '</div><div class="info">' + info + '</div></div>';
   }).join('') + '</div></section>';
   if (p.hasVoice) h += '<section><h2>audio</h2><audio controls preload="none" src="' + f('audio/voice.mp3') + '"></audio></section>';
-  if (p.storyboard.length) h += '<section><h2>storyboard · ' + p.storyboard.length + ' scene</h2><div class="thumbs">' + p.storyboard.map((s) => {
+  if (p.storyboard.length) h += '<section><h2>storyboard · ' + p.storyboard.length + ' scenes</h2><div class="thumbs">' + p.storyboard.map((s) => {
     const cap = hms(s.t) + (s.scene ? '  ' + s.scene : ''); const src = f('storyboard/' + s.file);
     return '<div class="thumb" data-src="' + src + '" data-cap="' + esc(cap) + '"><img loading="lazy" src="' + src + '"><div>' + esc(cap) + '</div></div>';
   }).join('') + '</div></section>';
@@ -179,65 +179,65 @@ function renderInfo(p) {
   const g = p.progress; let h = '';
   if (g && ['running', 'concat', 'stalled', 'error'].includes(g.status)) {
     const pct = g.total ? g.done / g.total : 0; const rate = g.rate || 0;
-    // stima locale: il server scrive al massimo 1 volta/s, il client interpola
+    // local estimate: the server writes at most once per second, the client interpolates
     const finishAt = Date.parse(g.updatedAt) + (g.eta || 0) * 1000;
-    const label = { running: '<span class="run">in corso</span>', concat: '<span class="run">unione dei pezzi</span>', stalled: '<span class="warn">fermo da oltre 30 s</span>', error: '<span class="err">errore</span>' }[g.status];
+    const label = { running: '<span class="run">running</span>', concat: '<span class="run">joining parts</span>', stalled: '<span class="warn">stalled for over 30 s</span>', error: '<span class="err">error</span>' }[g.status];
     h += label + ' · ' + g.width + '×' + g.height + ' · ' + g.workers + ' worker';
     h += '<div class="meter"><div class="track"><div class="fill" style="width:' + (pct * 100).toFixed(1) + '%"></div></div></div>';
     h += '<div class="nums"><span class="big">' + (pct * 100).toFixed(1) + '%</span>';
-    h += '<span>frame <b>' + g.done.toLocaleString('it-IT') + '</b> / ' + g.total.toLocaleString('it-IT') + '</span>';
-    h += '<span>velocità <b>' + rate.toFixed(1) + '</b> frame/s</span>';
-    h += '<span>trascorso <b data-since="' + Date.parse(g.startedAt) + '"></b></span>';
-    if (g.status === 'running' && g.eta != null) h += '<span>restante <b data-until="' + finishAt + '"></b></span><span>fine prevista <b data-at="' + finishAt + '"></b></span>';
+    h += '<span>frames <b>' + g.done.toLocaleString(undefined) + '</b> / ' + g.total.toLocaleString(undefined) + '</span>';
+    h += '<span>rate <b>' + rate.toFixed(1) + '</b> frames/s</span>';
+    h += '<span>elapsed <b data-since="' + Date.parse(g.startedAt) + '"></b></span>';
+    if (g.status === 'running' && g.eta != null) h += '<span>remaining <b data-until="' + finishAt + '"></b></span><span>expected end <b data-at="' + finishAt + '"></b></span>';
     h += '</div>';
     if (g.error) h += '<div class="err" style="margin-top:6px">' + esc(g.error) + '</div>';
   } else if (g && g.status === 'done') {
     const outName = String(g.out || '').split(/[\\/]/).pop();
-    h += (outName === 'video.mp4' ? '<span class="ok">completato</span>' : '<span class="dim">ultimo render di prova (' + esc(outName) + ')</span>') + ' in <b>' + hms(g.elapsed) + '</b> · ' + g.total.toLocaleString('it-IT') + ' frame · ' + (g.rate || 0).toFixed(1) + ' frame/s · finito alle ' + hm(Date.parse(g.updatedAt));
+    h += (outName === 'video.mp4' ? '<span class="ok">completed</span>' : '<span class="dim">last test render (' + esc(outName) + ')</span>') + ' in <b>' + hms(g.elapsed) + '</b> · ' + g.total.toLocaleString(undefined) + ' frames · ' + (g.rate || 0).toFixed(1) + ' frames/s · finished at ' + hm(Date.parse(g.updatedAt));
   }
   if ((!g || g.status !== 'running') && p.frames) {
     const est = p.estRender;
-    h += '<div class="est">stima render completo: ' + (est ? '<b>~' + hms(est) + '</b> (' + p.frames.toLocaleString('it-IT') + ' frame a ' + S.renderRate.rate.toFixed(1) + ' frame/s, misurati sull\'ultimo render)' : '<b>non ancora misurabile</b>: serve un primo render (anche breve) per conoscere la velocità di questo PC') + '</div>';
+    h += '<div class="est">full render estimate: ' + (est ? '<b>~' + hms(est) + '</b> (' + p.frames.toLocaleString(undefined) + ' frames at ' + S.renderRate.rate.toFixed(1) + ' frames/s, measured on the last render)' : '<b>not measurable yet</b>: it takes a first render (even a short one) to know the speed of this machine') + '</div>';
   }
-  return h || '<span class="faint">non avviato</span>';
+  return h || '<span class="faint">not started</span>';
 }
 
 function sideView() {
   const c = S.claude;
-  // adesso
+  // now
   const run = c && c.running && c.running.filter((e) => !e.side).slice(-1)[0];
   const pr = S.projects.find((p) => p.progress && p.progress.status === 'running');
   $('now').innerHTML =
-    '<div><div class="l">turno di claude</div><div class="v">' + (c && c.busy ? '<span data-since="' + c.busySince + '"></span>' : '<span class="faint">—</span>') + '</div></div>' +
-    '<div><div class="l">comando attuale</div><div class="v">' + (run ? '<span data-since="' + run.ts + '"></span>' : '<span class="faint">—</span>') + '</div></div>' +
+    '<div><div class="l">claude turn</div><div class="v">' + (c && c.busy ? '<span data-since="' + c.busySince + '"></span>' : '<span class="faint">—</span>') + '</div></div>' +
+    '<div><div class="l">current command</div><div class="v">' + (run ? '<span data-since="' + run.ts + '"></span>' : '<span class="faint">—</span>') + '</div></div>' +
     '<div><div class="l">render</div><div class="v">' + (pr ? (pr.progress.done / pr.progress.total * 100).toFixed(1) + '%' : '<span class="faint">—</span>') + '</div></div>' +
-    '<div><div class="l">fine render</div><div class="v">' + (pr && pr.progress.eta != null ? '<span data-until="' + (Date.parse(pr.progress.updatedAt) + pr.progress.eta * 1000) + '"></span>' : '<span class="faint">—</span>') + '</div></div>';
+    '<div><div class="l">render end</div><div class="v">' + (pr && pr.progress.eta != null ? '<span data-until="' + (Date.parse(pr.progress.updatedAt) + pr.progress.eta * 1000) + '"></span>' : '<span class="faint">—</span>') + '</div></div>';
   $('running').innerHTML = run ? '<div class="dim">▶ <b style="color:var(--fg)">' + esc(run.name) + '</b> ' + esc(run.text) + '</div>' : '';
 
-  // processi
+  // processes
   const ps = S.procs || [];
   $('procs').innerHTML = ps.length ? '<table><tr><th>processo</th><th class="r">pid</th><th class="r">da</th><th class="r">cpu</th><th class="r">mem</th></tr>' + ps.map((q) =>
     '<tr title="' + esc(q.cmd) + '"><td><span class="dot ' + (q.cpu > 5 ? 'run' : '') + '"></span>' + esc(q.label) + '</td><td class="r dim">' + q.pid + '</td><td class="r">' + (q.started ? '<span data-since="' + q.started + '"></span>' : '—') + '</td><td class="r">' + (q.cpu == null ? '…' : q.cpu.toFixed(0) + '%') + '</td><td class="r dim">' + mb(q.mem) + '</td></tr>').join('') + '</table>'
-    : '<div class="empty">nessun processo della pipeline attivo</div>';
+    : '<div class="empty">no pipeline process running</div>';
 
-  // log attività
+  // activity log
   const log = $('log'); const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
   const ICON = { tool: '›', say: '◆', user: '▸', idle: '·' };
   log.innerHTML = c ? c.events.map((e) => {
     const live = e.kind === 'tool' && !e.end;
     const d = e.kind === 'tool' ? (live ? '<span data-since="' + e.ts + '"></span>' : hms((e.end - e.ts) / 1000)) : '';
     const icon = e.kind === 'tool' ? (live ? '<span class="run">●</span>' : e.err ? '<span class="err">✗</span>' : '<span class="ok">✓</span>') : ICON[e.kind];
-    const x = e.kind === 'tool' ? '<b>' + esc(e.name) + '</b> ' + esc(e.text) : e.kind === 'user' ? 'tu: ' + esc(e.text) : esc(e.text);
+    const x = e.kind === 'tool' ? '<b>' + esc(e.name) + '</b> ' + esc(e.text) : e.kind === 'user' ? 'you: ' + esc(e.text) : esc(e.text);
     return '<div class="ev ' + e.kind + (live ? ' live' : '') + (e.side ? ' side' : '') + '"><span class="t">' + hm(e.ts) + '</span><span>' + icon + '</span><span class="x">' + x + '</span><span class="d">' + d + '</span></div>';
-  }).join('') + (c.busy ? '<div class="ev"><span></span><span></span><span class="x cursor"></span><span></span></div>' : '') : '<div class="empty" style="padding:6px 10px">nessuna sessione trovata in ' + esc(S.sessionsDir) + '</div>';
+  }).join('') + (c.busy ? '<div class="ev"><span></span><span></span><span class="x cursor"></span><span></span></div>' : '') : '<div class="empty" style="padding:6px 10px">no session found in ' + esc(S.sessionsDir) + '</div>';
   if (atBottom) log.scrollTop = log.scrollHeight;
 
   // token
   const ss = S.tokens.sessions;
-  $('tokens').innerHTML = '<table><tr><th>sessione</th><th class="r">input</th><th class="r">cache</th><th class="r">output</th><th class="r">' + (S.pricesConfigured ? 'costo' : 'turni') + '</th></tr>' + ss.map((s) =>
-    '<tr><td title="' + esc(s.id) + '">' + esc((s.title || s.id).slice(0, 34)) + '<div class="faint">' + (s.last ? new Date(s.last).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + (s.subagents ? ' · ' + s.subagents + ' subagent' : '') + '</div></td>' +
+  $('tokens').innerHTML = '<table><tr><th>session</th><th class="r">input</th><th class="r">cache</th><th class="r">output</th><th class="r">' + (S.pricesConfigured ? 'cost' : 'turns') + '</th></tr>' + ss.map((s) =>
+    '<tr><td title="' + esc(s.id) + '">' + esc((s.title || s.id).slice(0, 34)) + '<div class="faint">' + (s.last ? new Date(s.last).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + (s.subagents ? ' · ' + s.subagents + ' subagents' : '') + '</div></td>' +
     '<td class="r">' + n(s.tot.input + s.tot.cacheWrite) + '</td><td class="r dim">' + n(s.tot.cacheRead) + '</td><td class="r">' + n(s.tot.output) + '</td><td class="r">' + (S.pricesConfigured ? (s.cost != null ? '$' + s.cost.toFixed(2) : '—') : s.turns) + '</td></tr>').join('') + '</table>' +
-    '<div class="faint" style="margin-top:8px">input = token nuovi + scritti in cache · cache = letti dalla cache · ' + (S.pricesConfigured ? 'costi da dashboard/config.json' : 'per i costi aggiungi i prezzi in dashboard/config.json') + '</div>';
+    '<div class="faint" style="margin-top:8px">input = new tokens + cache writes · cache = cache reads · ' + (S.pricesConfigured ? 'costs from dashboard/config.json' : 'to see costs add prices to dashboard/config.json') + '</div>';
 }
 
 $('lb').onclick = () => { $('lb').hidden = true; };
