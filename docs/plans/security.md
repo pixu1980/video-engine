@@ -83,7 +83,7 @@ Shared files: -
   - [x] **WS3-T2.1 - 10.1**: Cap scanned files (50), sessions (12) and events per response (80, already applied to the claude panel).
   - [x] **WS3-T2.2 - 10.2**: Skip files larger than 32 MB and log the skip.
   - [x] **WS3-T2.3 - 10.3**: Gate: a fixture with 200 session files returns a bounded payload and a truncated flag.
-- [ ] **WS3-T3 - Step 11 - S9 (low)**: Artifacts land with default permissions. Voice audio, transcripts and briefs are created with umask defaults, readable by other local users.
-  - [ ] **WS3-T3.1 - 11.1**: Write sensitive files with mode 0o600 and directories with 0o700.
-  - [ ] **WS3-T3.2 - 11.2**: Add a note in PRIVACY.md that permissions are local-user only.
-  - [ ] **WS3-T3.3 - 11.3**: Gate: stat of words.json shows 600 on macOS and Linux.
+- [x] **WS3-T3 - Step 11 - S9 (low)**: Done, commit 0787a53. 11.1 is `scripts/jsv_common.py`: `FILE_MODE = 0o600`, `DIR_MODE = 0o700`, and the three writers (`words.json`, transcript, captions) go through `private_write`, which opens with the mode and calls `fchmod` before the first byte, so a pre-existing file is narrowed before new content lands in it. `scripts/tts_edge.py` chmods the mp3 ffmpeg produced and the audio folder, because ffmpeg writes with the process umask. 11.2 is `PRIVACY.md`: it states the modes, says that renders are written by FFmpeg and Chromium with the umask and that this file claims no mode for them, and lists what leaves the machine. 11.3 is `tests/python/test_permissions.py` (5 cases reading the mode back from the filesystem, including a pre-existing 0o666 file narrowed before the write) plus `tests/node/permissions-gate.test.mjs` (4 cases: the constants, the absence of `Path(path).write_text`, the chmod after ffmpeg, and the privacy note's limit). Two corrections from the S8 review are in the same commit: the dead `state.sessions` assertion now reads `state.tokens.sessions`, and `trust-boundaries.md` names `JSV_SESSIONS_DIR` beside `VIDEO_ENGINE_VIDEOS`.
+  - [x] **WS3-T3.1 - 11.1**: Write sensitive files with mode 0o600 and directories with 0o700.
+  - [x] **WS3-T3.2 - 11.2**: Add a note in PRIVACY.md that permissions are local-user only.
+  - [x] **WS3-T3.3 - 11.3**: Gate: stat of words.json shows 600 on macOS and Linux.
