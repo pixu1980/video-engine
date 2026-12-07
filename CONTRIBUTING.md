@@ -73,4 +73,6 @@ perfect one they have to page through.
 ## Conduct
 
 Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report a problem to the address named
-in its Enforcement section.
+in its Enforcement section. Prefer a private channel: the email in that section reaches the maintainer, and
+GitHub's private report form on the repository Security tab does too. Do not open a public issue for a
+conduct report.
