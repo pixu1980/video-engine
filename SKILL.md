@@ -1,5 +1,5 @@
 ---
-name: js-video
+name: video-engine
 description: >-
   Animated videos written in JavaScript and rendered to MP4 (Playwright + FFmpeg), free and local: lessons,
   explainers, quizzes, vertical shorts, mind maps. The voice (Edge TTS, or recorded and transcribed with Whisper)
