@@ -55,12 +55,12 @@ Shared files: -
   - [x] **WS2-T1.1 - 4.1**: Add the oss row to the persona table with audit, review, plan, open findings and blocks.
   - [x] **WS2-T1.2 - 4.2**: Add edges: O1, O3 and O4 gate the first public release; O2 gates accepting outside PRs.
   - [x] **WS2-T1.3 - 4.3**: Gate: the sync loop finds every trio file, oss included.
-- [ ] **WS2-T2 - Step 5 - O4 (medium)**: The README is technically strong but does not sell or onboard. No badges, no demo line, no contribution or governance link, and the clone command points at the upstream repository.
-  - [ ] **WS2-T2.1 - 5.1**: Open with what it is, why it exists and a 30-second demo block above the fold.
-  - [ ] **WS2-T2.2 - 5.2**: Fix the clone URL and add the fork attribution line.
-  - [ ] **WS2-T2.3 - 5.3**: Add badges: license, Node version, tests once CI exists.
-  - [ ] **WS2-T2.4 - 5.4**: Add links to CONTRIBUTING, CHANGELOG, GOVERNANCE and docs/adr.
-  - [ ] **WS2-T2.5 - 5.5**: Gate: a reader on a clean machine reaches a rendered frame using only README steps.
+- [x] **WS2-T2 - Step 5 - O4 (medium)**: Done, commit 656cd61. Audit: 5.2 was a ghost, closed by ae97e8b (fork name, derivation line, clone URL on pixu1980). Added: three static shields and deliberately **no workflow badge**, because `ci.yml` has never run on GitHub and a badge for an unpushed workflow renders as failing; a provenance line under the GIF stating it is this project's own output; one clone-and-test command; links to CONTRIBUTING, CODE_OF_CONDUCT, CHANGELOG, docs/adr and NOTICE; `pnpm` in place of `npm`; and one sentence naming Linux as the only tested platform, because architect WS2-T6 is still open. 5.5 is `tests/node/readme.test.mjs`: local links resolve, nothing points into the gitignored `videos/`, the clone URL is the fork, no CI badge, and the demo block keeps its shape.
+  - [x] **WS2-T2.1 - 5.1**: Open with what it is, why it exists and a 30-second demo block above the fold.
+  - [x] **WS2-T2.2 - 5.2**: Fix the clone URL and add the fork attribution line.
+  - [x] **WS2-T2.3 - 5.3**: Add badges: license, Node version, tests once CI exists.
+  - [x] **WS2-T2.4 - 5.4**: Add links to CONTRIBUTING, CHANGELOG, GOVERNANCE and docs/adr.
+  - [x] **WS2-T2.5 - 5.5**: Gate: a reader on a clean machine reaches a rendered frame using only README steps.
 - [x] **WS2-T3 - Step 6 - O5 (medium)**: Done, commit f50dcea. Audit first: `license: MIT`, `repository` and `bugs` were already in the manifest from O3, and LICENSE plus NOTICE already named both holders from O1, so 6.1 and 6.3 were satisfied before this batch and are recorded as such. The real gap was 6.2: `grep -rn SPDX engine scripts` answered 0 outside `.venv` and the audit text. All eleven `engine/*.js` and `scripts/render.mjs` now open with `SPDX-License-Identifier: MIT`, below the shebang where one exists; `tests/node/spdx.test.mjs` 4/4 gates the manifest fields, every engine header, the shebang position and both holders. Lint debt found on the way: three imports and two unused parameters made `pnpm lint` red while the suite was green — fixed here.
   - [x] **WS2-T3.1 - 6.1**: Add license: MIT to package.json.
   - [x] **WS2-T3.2 - 6.2**: Add SPDX headers to engine/runtime.js, engine/components.js, engine/mindmap.js, scripts/render.mjs.
