@@ -57,7 +57,14 @@ def main():
                     help="Python module with preprocess_italian(text) and _ACCENTI (default: JSV_TTS_PREPROCESSOR variable)")
     ap.add_argument("--settings", default=None, help="JSON file with per-block voice, rate and pitch (index counts speech chunks)")
     ap.add_argument("--list", action="store_true", help="list the Italian voices")
+    ap.add_argument("--offline", action="store_true",
+                    help="refuse every network call: use transcribe.py on a recorded voice instead")
     a = ap.parse_args()
+    if a.offline:
+        # The point of the flag is that it fails loudly rather than quietly doing something else (privacy item F3).
+        print("offline: this tool synthesizes speech over the network. "
+              "For a recorded voice use scripts/transcribe.py; for an existing voice run render.mjs.", file=sys.stderr)
+        return 2
     if a.list:
         import edge_tts
         vs = asyncio.run(edge_tts.list_voices())
@@ -71,6 +78,9 @@ def main():
     cli = {"voice": a.voice, "rate": a.rate, "pitch": a.pitch, "enVoice": a.en_voice, "esVoice": a.es_voice, "esRate": a.es_rate}
     text = Path(a.script).read_text(encoding="utf-8").strip()
     text = re.sub(r"\n\s*\n", "\n\n", text)
+    # One line before the first call that leaves the machine (privacy item F3).
+    print(f"preflight: {len(text)} characters of script text go to the Microsoft Edge TTS service; "
+          "the audio and the transcript stay here", file=sys.stderr)
     proj = Path(a.project).resolve()
     (proj / "audio").mkdir(parents=True, exist_ok=True)
     (proj / "audio").chmod(DIR_MODE)

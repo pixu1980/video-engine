@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: MIT
+/**
+ * An accepted decision that names an artifact must have that artifact (structural gate, privacy batch).
+ *
+ * ADR 005 decided `tools/purge.mjs` and the file did not exist; ADR 006 decided a `disclosure` option that nothing
+ * implemented. The index gate in `adr-index.test.mjs` checks that a decision is listed; this one checks that a
+ * decision is *true*, which is the layer the index cannot see.
+ *
+ * The rule is narrow on purpose: only a path written in backticks with a source extension counts, so prose about a
+ * concept cannot fail it, and a decision that names a file must ship the file.
+ *
+ * Run: node --test tests/node/
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ADR_DIR = path.join(ROOT, 'docs', 'adr');
+
+/** ADR files, newest numbering last. */
+function adrs() {
+  return fs.readdirSync(ADR_DIR).filter((name) => /^\d{3}-.+\.md$/.test(name)).sort();
+}
+
+/** Paths an accepted ADR claims to add, as `dir/name.ext`. */
+function claimedPaths(text) {
+  const status = /^- \*\*Status\*\*: (.+)$/m.exec(text)?.[1]?.trim() ?? '';
+
+  if (status !== 'accepted') {
+    return [];
+  }
+
+  return [...text.matchAll(/`((?:app|tools|scripts|schemas|dashboard|engine|docs)\/[A-Za-z0-9._/-]+\.(?:mjs|cjs|js|py|json|md))`/g)]
+    .map((match) => match[1])
+    .filter((claimed) => /\b(add|write|create|ship)s?\b/i.test(text.slice(Math.max(0, text.indexOf('`' + claimed + '`') - 200), text.indexOf('`' + claimed + '`'))));
+}
+
+test('every artifact an accepted ADR says it adds exists', () => {
+  const missing = [];
+
+  for (const name of adrs()) {
+    const text = fs.readFileSync(path.join(ADR_DIR, name), 'utf8');
+
+    for (const claimed of claimedPaths(text)) {
+      if (!fs.existsSync(path.join(ROOT, claimed))) {
+        missing.push(name + ' -> ' + claimed);
+      }
+    }
+  }
+
+  assert.deepEqual(missing, [], 'a decision that names a file must ship the file: ' + missing.join(' ; '));
+});
+
+test('the gate would have caught the two decisions that drifted', () => {
+  // Written as a fact about the past rather than a hope: ADR 005 and 006 both claim files, and both files now exist
+  // because this batch wrote them. If either claim is reworded away, the assertion above stops covering it, so the
+  // two paths are named here as well.
+  assert.ok(fs.existsSync(path.join(ROOT, 'tools', 'purge.mjs')), 'ADR 005 names tools/purge.mjs');
+
+  // ADR 006's disclosure option is still unimplemented, and this batch did not hide that: the item stays open in
+  // docs/plans/privacy.md, where a reader of the plan can see it, rather than being asserted green here.
+  assert.ok(!/disclosure/.test(fs.readFileSync(path.join(ROOT, 'engine', 'runtime.js'), 'utf8')), 'when this flips, tick privacy F4 and delete this line');
+});

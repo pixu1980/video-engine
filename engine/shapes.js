@@ -77,7 +77,7 @@ export function installShapes(C, J, U) {
 
   C.counter = function (ctx, S, o) {
     const th = S.theme; const p = S.pr(o.at || 0, o.d || 1.2, 'outCubic'); if (p <= 0 && !o.always) return;
-    const v = lerp(o.from || 0, o.to, p); const txt = (o.prefix || '') + (o.format ? o.format(v) : Math.round(v).toLocaleString(o.locale || S.locale || 'it-IT')) + (o.suffix || '');
+    const v = lerp(o.from || 0, o.to, p); const txt = (o.prefix || '') + (o.format ? o.format(v) : Math.round(v).toLocaleString(o.locale || S.locale || 'it-IT') /* 'it-IT' preserves pre-locale output: changing it is a golden migration */) + (o.suffix || '');
     ctx.save(); ctx.globalAlpha *= clamp(p * 3); ctx.font = font(th, o.size || 120, 800, o.family || 'fontTitle'); ctx.fillStyle = o.color || th.accent; ctx.textAlign = o.align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, o.x, o.y); ctx.restore();
   };
 

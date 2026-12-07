@@ -33,6 +33,8 @@ function readConfig() {
 }
 
 const CFG = readConfig();
+/** Session reading has an off switch, and an explicit one: `--no-sessions` or `"sessions": false` in the config. */
+const SESSIONS_OFF = process.argv.includes('--no-sessions') || CFG.sessions === false;
 // Claude Code sessions folder for this project (C:\projects\js-video-engine ->
 // C--projects-js-video-engine); otherwise "sessionsDir" in config.json
 // A test points this at a fixture directory, the same way VIDEO_ENGINE_VIDEOS points at project fixtures.
@@ -633,7 +635,11 @@ function state() {
     renderRate: rate,
     procs: procCache.list,
     procsAt: procCache.at,
-    claude: current
+    // With the switch off the block is absent, not empty: an empty panel reads as "no sessions", a missing key
+    // reads as "this build does not read sessions" (privacy item F10).
+    claude: SESSIONS_OFF
+      ? null
+      : current
       ? { id: current.id, title: current.title, model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running, events: current.events.slice(-MAX_EVENTS), eventsTruncated: current.events.length > MAX_EVENTS }
       : null,
     tokens: {
