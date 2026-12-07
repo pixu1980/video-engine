@@ -1,19 +1,20 @@
 # Brief — rulemcp-promo-en
-Data: 2026-11-24
-Profilo: explainer-generico · Formato: promo 16:9 · Lingua: inglese, voce en-US-AndrewNeural -4%, pause [pausa 0.6] tra i paragrafi
+Date: 2026-11-24
+Profile: explainer-generic · Format: 16:9 promo · Language: English, en-US-AndrewNeural voice -4%, [pause 0.6] between paragraphs
 
-## Obiettivo
-Explainer promo NON ufficiale di RuleMCP (github.com/pixu1980/rule-mcp): come funziona, installazione, skill personali,
-invito a lasciare una stella e a contribuire. Credito in chiusura: "progetto di Emiliano Pisu (pixu1980) · licenza MIT".
+## Goal
+UNOFFICIAL explainer promo of RuleMCP (github.com/pixu1980/rule-mcp): how it works, installation, personal skills,
+invitation to leave a star and contribute. Closing credit: "a project by Emiliano Pisu (pixu1980) · MIT license".
 
-## Fonti (repo letto il 24/11/2026)
-README (82 skill, route/serve/validate, nessun LLM), docs/01-getting-started.md (git clone, cd rule-mcp, pnpm setup, wizard),
-docs/07-custom-skills.md (esempio my-rules / myco-no-todo, ridotto), docs/22-install-targets.md (claude, codex, cursor, copilot, gemini),
-CONTRIBUTING.md (piccole correzioni = PR diretta, label good first issue), LICENSE (MIT, formato REUSE), TRADEMARK.md
-(il nome si cita; serve permesso per ciò che implica approvazione -> "non ufficiale").
-Esempi inventati: i tre snippet della scena 2 e "a41f9c".
+## Sources (repo read on 2026-11-24)
+README (82 skills, route/serve/validate, no LLM), docs/01-getting-started.md (git clone, cd rule-mcp, pnpm setup, wizard),
+docs/07-custom-skills.md (my-rules / myco-no-todo example, trimmed), docs/22-install-targets.md (claude, codex, cursor, copilot, gemini),
+CONTRIBUTING.md (small fixes = direct PR, good first issue label), LICENSE (MIT, REUSE format), TRADEMARK.md
+(the name can be mentioned; permission is needed for anything implying approval -> "unofficial").
+Invented examples: the three snippets in scene 2 and "a41f9c".
 
-## File
-scenes.js condiviso fra IT ed EN (lingua da data.json). Musica: tools/musica_rulemcp.py (sezioni = inizi delle scene).
-Consegna: out/final_sfx.mp4 (voce + musica + SFX + sottotitoli). Critica SFX: PASS 8,5.
-- 24/11 sera: copertina di 7 s in stile intro cinematografica (corsa sulla griglia, porte = guardrail, titolo RuleMCP + slogan del README); voce spostata di 7 s con tools/sposta_voce.py (audio/voice_cover.mp3, words.json ha 'shift': 7 — non rispostare); musica con la cassa sulla copertina (args 1.8 7.1, mux --music-vol 0.375).
+## Files
+scenes.js shared between IT and EN (language from data.json). Music: tools/music.py (sections = scene starts).
+Delivery: out/final_sfx.mp4 (voice + music + SFX + subtitles). SFX critique: PASS 8.5.
+- 24/11 evening: 7 s cover in cinematic intro style (run over the grid, gates = guardrails, RuleMCP title + README slogan); voice shifted by 7 s with tools/shift_voice.py (audio/voice_cover.mp3, words.json has 'shift': 7 — do not shift again); music with the kick on the cover (args 1.8 7.1, mux --music-vol 0.375).
+- SFX critique: EN PASS 8.9; IT FIX 7.0 only on 'balance' (small effects 13 dB under the rest, 'ok to show'), after 6 rounds.

@@ -1,9 +1,9 @@
-/* RuleMCP — explainer promo NON ufficiale, 16:9, stile terminale. Stesso file per le due lingue:
- * la lingua viene da data.json ({ "lang": "it" } o { "lang": "en" }), testi a schermo e cue stanno in L.
- * Copia identica in videos/rulemcp-promo/ e videos/rulemcp-promo-en/ (cambia solo data.json).
- * Fatti dal repo pixu1980/rule-mcp letto il 24/11/2026: README (82 skill, route/serve/validate, nessun LLM),
- * docs/01-getting-started.md (git clone, cd rule-mcp, pnpm setup, wizard), docs/07-custom-skills.md (esempio my-rules),
- * CONTRIBUTING.md (piccole correzioni = PR diretta, label "good first issue"), LICENSE (MIT), TRADEMARK.md (-> "non ufficiale").
+/* RuleMCP — UNOFFICIAL explainer promo, 16:9, terminal style. Same file for both languages:
+ * the language comes from data.json ({ "lang": "it" } or { "lang": "en" }), on-screen texts and cues live in L.
+ * Identical copy in videos/rulemcp-promo/ and videos/rulemcp-promo-en/ (only data.json changes).
+ * Facts from the pixu1980/rule-mcp repo read on 2026-11-24: README (82 skills, route/serve/validate, no LLM),
+ * docs/01-getting-started.md (git clone, cd rule-mcp, pnpm setup, wizard), docs/07-custom-skills.md (my-rules example),
+ * CONTRIBUTING.md (small fixes = direct PR, "good first issue" label), LICENSE (MIT), TRADEMARK.md (-> "unofficial").
  */
 const { C } = JSV;
 const LANG = (JSV.data && JSV.data.lang) || 'it';
@@ -69,7 +69,7 @@ const SANS = (s, w = 600) => w + ' ' + s + 'px "Segoe UI Semibold", "Segoe UI", 
 const H = (s) => JSV.hash(String(s));
 const STAR = '#FFD166';
 
-// ---------- helper grafici ----------
+// ---------- drawing helpers ----------
 function txt(ctx, s, x, y, font, color, align = 'left', a = 1) {
   if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align;
   ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); ctx.restore();
@@ -83,7 +83,7 @@ function win(ctx, S, x, y, w, h, title, a = 1) {
     if (title) txt(ctx, title, x + w / 2, y + 31, MONO(22), th.muted, 'center');
   });
 }
-/** riga battuta a macchina dal tempo `at` (locale o cue); restituisce il tempo locale di fine */
+/** typewriter line from time `at` (local or cue); returns the local end time */
 function typed(ctx, S, s, x, y, at, o = {}) {
   const t0 = S.T(at), cps = o.cps || 38, lt = S.lt - t0; if (lt < 0) return t0 + s.length / cps;
   const n = Math.min(s.length, Math.floor(lt * cps) + 1), shown = s.slice(0, n);
@@ -126,7 +126,7 @@ function starPath(ctx, cx, cy, R, r) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
   ctx.closePath();
 }
-/** pioggia di caratteri, deterministica: funzione del solo tempo */
+/** character rain, deterministic: a function of time only */
 function rain(ctx, S, alpha = 0.13) {
   const G = '01{}[]<>/=;:$_rulemcp', cw = 34, cols = Math.ceil(S.W / cw);
   ctx.save(); ctx.font = MONO(26); ctx.textAlign = 'center';
@@ -142,7 +142,7 @@ function rain(ctx, S, alpha = 0.13) {
   }
   ctx.restore();
 }
-/** striscia dei tre passi in alto: 0 route, 1 serve, 2 validate */
+/** three-step strip at the top: 0 route, 1 serve, 2 validate */
 function steps(ctx, S, cur) {
   const th = S.theme, labels = ['1 · route', '2 · serve', '3 · validate'], w = 300, gap = 40, x0 = (S.W - (3 * w + 2 * gap)) / 2;
   labels.forEach((l, i) => {
@@ -152,14 +152,14 @@ function steps(ctx, S, cur) {
   });
 }
 
-// codice che l'agente "scrive" nell'apertura (veloce, solo atmosfera)
+// code the agent "writes" in the opening (fast, just for atmosphere)
 const HOOK_CODE = ['export function Button({ label }) {', '  return (', '    <button type="button"', '      className="btn btn-primary">', '      {label}', '    </button>', '  );', '}'];
 
-/* ---------- copertina (7 s prima della voce) ----------
- * Linguaggio da intro cinematografica: corsa bassa su una griglia scura, una linea
- * luminosa come traiettoria, porte che sfrecciano, testi grandi che entrano sfocati in basso a sinistra.
- * Qui la linea è il codice che scorre e le porte sono i guardrail: diventano verdi (✓) quando ci si passa dentro.
- * Proiezione prospettica a mano (x, y, z) -> schermo; tutto dipende solo da S.lt. */
+/* ---------- cover (7 s before the voice) ----------
+ * Cinematic intro language: low run over a dark grid, a glowing line
+ * as a trajectory, gates flying by, big texts entering blurred at the bottom left.
+ * Here the line is the code flowing and the gates are the guardrails: they turn green (✓) as you pass through them.
+ * Hand-rolled perspective projection (x, y, z) -> screen; everything depends on S.lt only. */
 const COVER = { title: 1.8, l1: 2.7, l2: 3.5, warp: 5.3 };
 function drawCover(ctx, S) {
   const th = S.theme, t = S.lt, W = S.W, HH = S.H, HZ = 500, CX = 1230, F = 900, CAM = 1;   // pista a destra: i testi stanno a sinistra
@@ -174,19 +174,19 @@ function drawCover(ctx, S) {
   g = ctx.createRadialGradient(CX, HZ, 0, CX, HZ, 760); g.addColorStop(0, 'rgba(92,225,160,0.20)'); g.addColorStop(1, 'rgba(92,225,160,0)'); ctx.fillStyle = g; ctx.fillRect(0, HZ - 360, W, 720);
   for (let i = 0; i < 80; i++) { const hs = H('st' + i); ctx.globalAlpha = fade * (0.12 + ((hs >> 5) % 50) / 220); ctx.fillStyle = '#CFEFDF'; ctx.fillRect(hs % W, (hs >> 11) % (HZ - 30), 2, 2); }
   ctx.globalAlpha = fade;
-  // pavimento: linee lungo la pista e trasversali che scorrono
+  // floor: lines along the track and crossing lines scrolling by
   ctx.lineWidth = 1.5;
   for (let x = -13.5; x <= 13.5; x += 1.5) { const [x1, y1] = P(x - X0 * 0.3, 0, 1.25), [x2, y2] = P(x - X0 * 0.3, 0, 90); ctx.strokeStyle = 'rgba(92,225,160,0.17)'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
   for (let k = 0; k < 36; k++) {
     const z = 1.25 + (((k * 2.5 - travel) % 90) + 90) % 90; const [xa, ya] = P(-16, 0, z), [xb] = P(16, 0, z);
     ctx.strokeStyle = 'rgba(92,225,160,' + (0.07 + 0.32 * Math.min(1, 5 / z)).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, ya); ctx.stroke();
   }
-  // luci a bordo pista: sinistra verde, destra ciano
+  // track edge lights: green on the left, cyan on the right
   for (let k = 0; k < 30; k++) {
     const z = 1.4 + (((k * 3 - travel) % 90) + 90) % 90; const a = Math.min(1, 10 / z), r = Math.max(1.5, 9 / z * 2.2);
     [[-6, th.accent], [6, th.accent2]].forEach(([sx, col]) => { const [px, py] = P(sx + XS(z) * 0.5, 0.05, z); ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.283); ctx.fill(); ctx.restore(); });
   }
-  // traiettoria (il codice che scorre): linea piena verde e una seconda tenue, sfasata
+  // trajectory (the code flowing): a solid green line and a second faint, offset one
   const line = (dz, dx, col, lw, a) => {
     ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = 22; ctx.beginPath();
     let first = true; for (let z = 1.4; z < 80; z *= 1.025) { const [px, py] = P(XS(z + dz) + dx, 0.02, z); if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py); }
@@ -194,7 +194,7 @@ function drawCover(ctx, S) {
   };
   line(9, 0.9, th.accent2, 3, 0.35);
   line(0, 0, th.accent, 6, 1);
-  // porte = guardrail: ciano lontane, verdi con ✓ quando ci si passa dentro
+  // gates = guardrails: cyan far away, green with ✓ once you pass through
   for (let i = 0; i < 8; i++) {
     const z = 1.5 + (((i * 11 + 6 - travel) % 88) + 88) % 88; if (z > 70) continue;
     const gx = XS(z), w = 2.6, h = 1.8, passed = z < 9, a = Math.min(1, 16 / z) * S.clamp((z - 3.2) / 2.2);   // sfuma prima di arrivare addosso
@@ -204,14 +204,14 @@ function drawCover(ctx, S) {
     if (passed) { ctx.fillStyle = col; ctx.font = MONO(Math.min(90, 260 / z), 700); ctx.textAlign = 'center'; ctx.fillText('✓', (x1 + x2) / 2, y1 - 10); }
     ctx.restore();
   }
-  // testina "adesso"
+  // "now" head
   { const [hx, hy] = P(XS(3.2), 0.02, 3.2); ctx.save(); ctx.fillStyle = '#E9FFF4'; ctx.shadowColor = th.accent; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.283); ctx.fill(); ctx.restore(); }
-  // vignettatura e velo in basso per i testi
+  // vignette and veil at the bottom for the texts
   g = ctx.createRadialGradient(CX, 540, 300, CX, 540, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.75)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, HH);
   g = ctx.createLinearGradient(0, 560, 0, HH); g.addColorStop(0, 'rgba(4,6,5,0)'); g.addColorStop(1, 'rgba(4,6,5,0.85)'); ctx.fillStyle = g; ctx.fillRect(0, 560, W, HH - 560);
   ctx.restore();
 
-  // testi: intestazione e blocco in basso a sinistra che entra sfocato ed esce prima del colpo di velocità
+  // texts: header and a block at the bottom left that enters blurred and leaves before the speed burst
   const out = 1 - S.pr(COVER.warp + 0.5, 0.6, 'inOutCubic');
   const su = (at, d, fn, dy = 30) => { const k = S.pr(at, d); if (k <= 0 || out <= 0) return; ctx.save(); ctx.globalAlpha *= k * out; ctx.translate(0, (1 - k) * dy); if (k < 1) ctx.filter = 'blur(' + ((1 - k) * 8).toFixed(1) + 'px)'; fn(); ctx.restore(); };
   su(0.3, 0.6, () => {
@@ -234,29 +234,29 @@ JSV.defineVideo({
   theme: 'terminale',
   audio: 'audio/voice_cover.mp3',
   transition: 0.35,
-  /* Effetti sonori (scripts/sfx.py): tempo = quando l'elemento si VEDE.
-   * dissolvenza outCubic -> + 0,05 · riquadri e badge outBack (opacità subito piena) -> + 0,06..0,08 · ✓/✗ -> + 0,1
-   * testo battuto: raffica 'key' lunga caratteri / cps. Guadagni già tarati sul video per Pisu (critica PASS). */
+  /* Sound effects (scripts/sfx.py): time = when the element is SEEN.
+   * outCubic fade -> + 0.05 · boxes and badges outBack (opacity full at once) -> + 0.06..0.08 · ✓/✗ -> + 0.1
+   * typed text: 'key' burst as long as chars / cps. Gains already tuned on Pisu's video (critique PASS). */
   sfx: () => {
     const c = (p) => JSV.cue(p.replace(/^@/, ''));
     const E = [];
-    // critica 'balance': effetti troppo bassi nel complesso; l'inglese ha pause più corte, più suoni cadono sulle parole
+    // 'balance' critique: effects too low overall; English has shorter pauses, more sounds fall on the words
     const GAIN = LANG === 'en' ? 1.2 : 2.0, V = LANG === 'en' ? 0.5 : 1;
-    const bk = LANG === 'en' ? 0.55 : 0.35, BIG = { whoosh: bk, riser: bk, success: bk };   // critica 'balance': i suoni grandi stavano 6-9 dB sopra il resto
+    const bk = LANG === 'en' ? 0.55 : 0.35, BIG = { whoosh: bk, riser: bk, success: bk };   // 'balance' critique: the big sounds were 6-9 dB above the rest
     const ev = (t, type, g, extra) => E.push(Object.assign({ t, type, g: +(g * GAIN * (BIG[type] || 1)).toFixed(2) }, extra || {}));
     const keys = (t, chars, cps, g = 1.0) => ev(t, 'key', g, { len: +(chars / cps).toFixed(2), n: Math.max(4, Math.round(chars / 3)) });
-    // copertina (tempi da COVER, gli stessi della scena)
+    // cover (times from COVER, the same as the scene)
     ev(0.05, 'whoosh', 0.5);
     ev(COVER.title - 1.6, 'riser', 0.45, { len: 1.55 });
-    // sul titolo il colpo lo dà la cassa della musica (entra a COVER.title): un 'hit' qui si somma ai bassi
+    // on the title the music kick does the hit (it enters at COVER.title): a 'hit' here would add to the lows
     ev(COVER.l2 + 0.05, 'chime', 0.5);
     ev(COVER.warp + 0.3, 'whoosh', 0.6);
-    // apertura
+    // opening
     const h0 = c(L.hook.start);
     ev(h0 + 0.15, 'whoosh', 0.6);
     keys(h0 + 0.3, 60, 60, 0.8);
     ev(c(L.hook.cQ) + 0.05, 'whoosh', 0.5);
-    // problema
+    // problem
     const ps = c(L.prob.start);
     keys(ps + 0.3, L.prob.prompt.length, 38);
     [0, 1, 2].forEach((i) => ev(c(L.prob.cPanels) + i * 0.35 + 0.05, 'pop', 0.9));
@@ -277,17 +277,17 @@ JSV.defineVideo({
     // serve
     L.serve.outs.forEach(([, p]) => ev(c(p) + 0.33, 'pop', 1.0));
     ev(c(L.serve.outs[2][1]) + 0.68, 'pop', 0.6 * V);
-    // validate (stessi calcoli della scena)
+    // validate (same math as the scene)
     const v1 = c(L.val.cCheck); keys(v1, 17, 38);
     const t1 = v1 + 17 / 38; ev(t1 + 0.35, 'click', 0.3);
     const v2 = c(L.val.cFix); keys(v2, L.val.fixLine.length, 45, 0.85);
     const t2 = v2 + L.val.fixLine.length / 45, v3 = Math.max(t2 + 0.2, c(L.val.cUntil)); keys(v3, 17, 38);
     const ta = Math.max(v3 + 17 / 38 + 0.2, c(L.val.cPass)); ev(ta + 0.05, 'success', 1.0);
-    // determinismo
+    // determinism
     ev(c(L.det.cNo) + 0.05, 'whoosh', 0.6);
     [c(L.det.cSame), c(L.det.cAny)].forEach((at) => ev(at + 1.08, 'click', 1.1));
     ev(c(L.det.cTok) + 0.06, 'chime', 0.8);
-    // installazione
+    // installation
     const ic = [[L.inst.c1, 52], [L.inst.c2, 11], [L.inst.c3, 13]];
     ic.forEach(([cue, n]) => keys(c(cue), n, 40));
     ev(c(L.inst.cWiz) + 0.05, 'success', 0.7);
@@ -296,10 +296,10 @@ JSV.defineVideo({
     ev(c(L.skill.cWrite) + 0.05, 'pop', 0.3);
     ev(c(L.skill.cMd) + 0.05, 'click', 0.7);
     ev(c(L.skill.cGr) + 0.05, 'click', 0.7);
-    // sintesi
+    // summary
     ev(c(L.sum.start) + 0.15, 'whoosh', 0.6);
     ev(c(L.sum.cD) + 0.05, 'chime', 0.3 * V);
-    // invito
+    // call to action
     ev(c(L.cta.start) + 0.15, 'whoosh', 0.6);
     ev(c(L.cta.cMit) + 0.06, 'pop', 0.9);
     ev(c(L.cta.cStar) + 0.1, 'chime', 1.0);
@@ -307,9 +307,9 @@ JSV.defineVideo({
     return E;
   },
   scenes: [
-    { id: 'cover', start: 0, transition: 0.6, note: 'copertina: corsa sulla griglia, porte-guardrail, titolo', draw(ctx, S) { drawCover(ctx, S); } },
+    { id: 'cover', start: 0, transition: 0.6, note: 'cover: run over the grid, guardrail gates, title', draw(ctx, S) { drawCover(ctx, S); } },
 
-    { id: 'hook', start: L.hook.start, note: 'l\'agente scrive, chi controlla?', draw(ctx, S) {
+    { id: 'hook', start: L.hook.start, note: 'the agent writes, who checks?', draw(ctx, S) {
       const th = S.theme; rain(ctx, S, 0.1);
       kicker(ctx, S, L.hook.kicker, 0.1);
       const q = S.pr(L.hook.cQ, 0.6);
@@ -323,7 +323,7 @@ JSV.defineVideo({
       });
     } },
 
-    { id: 'problema', start: L.prob.start, note: 'tre modelli, tre risposte', draw(ctx, S) {
+    { id: 'problem', start: L.prob.start, note: 'three models, three answers', draw(ctx, S) {
       const th = S.theme; kicker(ctx, S, L.prob.kicker);
       win(ctx, S, 120, 160, 1680, 110, 'prompt', S.pr(0.1, 0.4));
       typed(ctx, S, L.prob.prompt, 170, 245, 0.3, { size: 30, cursor: false });
@@ -342,7 +342,7 @@ JSV.defineVideo({
       });
     } },
 
-    { id: 'server', start: L.srv.start, note: 'il server e le tre cose', draw(ctx, S) {
+    { id: 'server', start: L.srv.start, note: 'the server and the three things', draw(ctx, S) {
       const th = S.theme; kicker(ctx, S, L.srv.kicker);
       box(ctx, S, 160, 420, 360, 180, L.srv.agent, 0.2, { sub: 'Claude, Cursor, ...', color: th.accent2 });
       arrow(ctx, S, 530, 510, 700, 510, 0.7);
@@ -356,7 +356,7 @@ JSV.defineVideo({
       ['route', 'serve', 'validate'].forEach((l, i) => box(ctx, S, 780 + i * 330, 520, 300, 120, (i + 1) + ' · ' + l, S.T(L.srv.cThree) + i * 0.3, { font: MONO(32, 700) }));
     } },
 
-    { id: 'route', start: L.route.start, note: '82 skill, una si accende', draw(ctx, S) {
+    { id: 'route', start: L.route.start, note: '82 skills, one lights up', draw(ctx, S) {
       const th = S.theme; steps(ctx, S, 0);
       win(ctx, S, 100, 330, 520, 170, L.route.reqT, S.pr(0.1, 0.4));
       C.alpha(ctx, S.pr(0.2, 0.4), () => { txt(ctx, L.route.req1, 140, 420, MONO(32), th.ink); txt(ctx, L.route.req2, 140, 466, MONO(32), th.ink); });
@@ -381,7 +381,7 @@ JSV.defineVideo({
       C.badge(ctx, S, { text: 'rule_tool_frontend_react', x: gx + 406, y: 650, align: 'center', at: tLit + 0.1, fill: th.accent, size: 30 });
     } },
 
-    { id: 'serve', start: L.serve.start, note: 'tool, risorse, prompt', draw(ctx, S) {
+    { id: 'serve', start: L.serve.start, note: 'tools, resources, prompts', draw(ctx, S) {
       const th = S.theme; steps(ctx, S, 1);
       win(ctx, S, 120, 300, 520, 400, 'skill · frontend_react', S.pr(0.1, 0.4));
       C.alpha(ctx, S.pr(0.3, 0.5), () => {
@@ -411,7 +411,7 @@ JSV.defineVideo({
       mark(ctx, S, 1500, 640, true, ta + 0.2, 70);
     } },
 
-    { id: 'determinismo', start: L.det.start, note: 'nessun modello nel server', draw(ctx, S) {
+    { id: 'determinism', start: L.det.start, note: 'no model inside the server', draw(ctx, S) {
       const th = S.theme; kicker(ctx, S, L.det.kicker);
       C.alpha(ctx, S.pr(L.det.cNo, 0.5), () => {
         ctx.save(); ctx.font = SANS(76, 700); ctx.textAlign = 'left'; const w1 = ctx.measureText(L.det.h1).width, w2 = ctx.measureText(L.det.h2).width;
@@ -436,7 +436,7 @@ JSV.defineVideo({
       typed(ctx, S, '$ cd rule-mcp', X, Y + D, L.inst.c2, { size: 30, font: MONO(36), cps: 40, cursor: false });
       typed(ctx, S, '$ pnpm setup', X, Y + 2 * D, L.inst.c3, { size: 30, font: MONO(36, 700), cps: 40, color: th.accent, cursor: false });
       C.alpha(ctx, S.pr(L.inst.cWiz, 0.5), () => txt(ctx, L.inst.wiz, X, Y + 3 * D + 20, MONO(32), th.muted));
-      // agenti supportati dall'installer (docs/22-install-targets.md)
+      // agents supported by the installer (docs/22-install-targets.md)
       const ag = ['claude', 'codex', 'cursor', 'copilot', 'gemini'], tw = S.T(L.inst.cWiz) + 0.8;
       ag.forEach((n, i) => C.badge(ctx, S, { text: '✓ ' + n, x: X + 20 + i * 210, y: Y + 3 * D + 90, at: tw + i * 0.15, fill: th.accent2, size: 28 }));
     } },
@@ -459,7 +459,7 @@ JSV.defineVideo({
         txt(ctx, l, 1040, 540 + i * 42, MONO(26), i === 3 ? th.accent2 : th.ink)));
     } },
 
-    { id: 'sintesi', start: L.sum.start, note: 'frase di sintesi', draw(ctx, S) {
+    { id: 'summary', start: L.sum.start, note: 'summary line', draw(ctx, S) {
       const th = S.theme;
       const a1 = S.pr(0.1, 0.5), j = S.boil(10);
       ctx.save(); ctx.globalAlpha *= a1; ctx.font = SANS(110, 700); ctx.textAlign = 'left';
@@ -474,7 +474,7 @@ JSV.defineVideo({
       });
     } },
 
-    { id: 'cta', start: L.cta.start, note: 'MIT, stella, contribuire', draw(ctx, S) {
+    { id: 'cta', start: L.cta.start, note: 'MIT, star, contribute', draw(ctx, S) {
       const th = S.theme; rain(ctx, S, 0.07 * S.pr(0, 1));
       const a = S.pr(0.1, 0.6);
       txt(ctx, 'RuleMCP', S.W / 2, 250 + (1 - a) * 20, MONO(104, 700), th.ink, 'center', a);

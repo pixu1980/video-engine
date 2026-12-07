@@ -1,21 +1,21 @@
 Your agent writes code in seconds. But who checks that it follows your project's rules?
-[pausa 0.6]
+[pause 0.6]
 Ask three models for the same button, and you get three different answers. Today the style is right. Tomorrow, it's forgotten.
-[pausa 0.6]
+[pause 0.6]
 RuleMCP is an open source MCP server that runs on your machine, and it does three things.
-[pausa 0.6]
+[pause 0.6]
 One: it routes your request to the right skill, out of eighty-two.
-[pausa 0.6]
+[pause 0.6]
 Two: it serves that skill's rules as tools, resources, and prompts.
-[pausa 0.6]
+[pause 0.6]
 Three: it checks the code with guardrails, and the agent fixes it until every check passes.
-[pausa 0.6]
+[pause 0.6]
 Here's the key: no model runs inside the server. Same request, same answer, with any model, and no tokens spent.
-[pausa 0.6]
+[pause 0.6]
 Install it with three commands: clone the repository, enter the folder, and run pnpm setup. The wizard finds your agents and connects them.
-[pausa 0.6]
+[pause 0.6]
 Got rules of your own? Write a skill: your rules in a Markdown file, and the guardrails that check them.
-[pausa 0.6]
+[pause 0.6]
 AI writes the code. The rules stay put.
-[pausa 0.6]
+[pause 0.6]
 RuleMCP is open source, under the MIT license. If you find it useful, give the repository a star. And if you want to contribute, open an issue or a pull request: small fixes are welcome too.
