@@ -11,6 +11,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from jsv_common import private_write  # noqa: E402
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 SKILL = Path(__file__).resolve().parent.parent
@@ -104,7 +107,7 @@ def main():
     for d in ("audio", "assets", "storyboard", "out"):
         (proj / d).mkdir(parents=True, exist_ok=True)
     shutil.copy(SKILL / "engine" / "examples" / EXAMPLES[a.format], proj / "scenes.js")
-    (proj / "brief.md").write_text(BRIEF.format(slug=slug, date=datetime.date.today().isoformat(), profile=a.profile, fmt=a.format), encoding="utf-8")
+    private_write(proj / "brief.md", BRIEF.format(slug=slug, date=datetime.date.today().isoformat(), profile=a.profile, fmt=a.format))
     if a.audio:
         src = Path(a.audio).resolve()
         shutil.copy(src, proj / "audio" / src.name)

@@ -5,7 +5,11 @@ One line = one paragraph (blank line = longer pause). After the question lines i
 """
 import argparse
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from jsv_common import private_write  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
@@ -28,5 +32,5 @@ for n, voice in lines:
     out.append(voice)
     if n in questions:
         out.append(f"[pause {a.quiz_pause}]")
-(proj / "script.txt").write_text("\n\n".join(out) + "\n", encoding="utf-8")
+private_write(proj / "script.txt", "\n\n".join(out) + "\n")
 print(f"{len(lines)} lines -> {proj / 'script.txt'} ({sum(len(v.split()) for _, v in lines)} words, {len(questions)} quiz pauses)")

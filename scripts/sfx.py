@@ -24,6 +24,10 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path as _Path
+
+sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from jsv_common import private_write  # noqa: E402
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -84,7 +88,7 @@ def main():
 
     work = prog / "sfx"
     work.mkdir(exist_ok=True)
-    (work / "events.json").write_text(json.dumps(events, ensure_ascii=False, indent=1), encoding="utf-8")
+    private_write(work / "events.json", json.dumps(events, ensure_ascii=False, indent=1))
     print(f"{len(events)} events from scenes.js -> sfx/events.json")
 
     env = dict(os.environ, PYTHONUTF8="1")
@@ -120,9 +124,9 @@ def main():
 
     # 3. critique, timing verification, control image
     _, crit = run([py, str(S / "critique.py"), str(resolved), str(wav)], cwd=rs, env=env, check=False)
-    (work / "critique.md").write_text(crit, encoding="utf-8")
+    private_write(work / "critique.md", crit)
     vcode, ver = run([py, str(S / "verify.py"), str(resolved), str(wav)], cwd=rs, env=env, check=False)
-    (work / "verify.txt").write_text(ver, encoding="utf-8")
+    private_write(work / "verify.txt", ver)
     run([py, str(S / "review.py"), str(resolved), str(wav), "--out", str(work / "review.png")], cwd=rs, env=env, check=False)
 
     node = shutil.which("node") or "node"

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jsv_common import display_words, ffmpeg, write_srt, write_transcript_txt  # noqa: E402
+from jsv_common import display_words, ffmpeg, write_srt, write_transcript_txt, write_words  # noqa: E402
 
 prog, D = Path(sys.argv[1]).resolve(), float(sys.argv[2])
 wj = prog / "words.json"
@@ -30,7 +30,7 @@ for s in data.get("segments", []) or []:
 data["duration"] = round(data["duration"] + D, 3)
 data["source"] = "audio/voice_cover.mp3"
 data["shift"] = D
-wj.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+write_words(data, wj)
 write_srt(display_words(data["words"]), prog / "captions.srt")   # like tts_edge.py: show "pnpm", not the spoken form
 write_transcript_txt(data, prog / "transcript.txt")
 print(f"OK {prog.name}: voice shifted by {D} s, duration {data['duration']} s -> {out.name}")

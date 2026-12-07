@@ -14,6 +14,9 @@ Full pipeline:
 import json, re, shutil, subprocess, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from jsv_common import private_write  # noqa: E402
+
 PRE, POST = 0.12, 0.35
 BOX = {"x": 1150, "y": 110, "w": 660, "h": 825, "r": 28}
 SLATE = "0x0f172a"
@@ -89,7 +92,7 @@ def build_base(P):
         starts.append(round(t, 3)); t += c["to"] - c["from"]
     data["cuts"] = cuts
     data["clip_starts"] = starts  # time in the video where each clip (each line) starts
-    data_f.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    private_write(data_f, json.dumps(data, indent=2, ensure_ascii=False))
     print(f"base: {out} ({duration(out):.2f}s, {n} clips); line starts: {starts}")
 
 

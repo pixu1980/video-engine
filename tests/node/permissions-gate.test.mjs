@@ -25,12 +25,30 @@ test('the helpers declare the two modes the item asks for', () => {
   assert.match(COMMON, /os\.fchmod\(fd, FILE_MODE\)/, 'an existing file is narrowed before the write');
 });
 
-test('the writers of speech and transcript go through the helpers', () => {
-  // Simpler than slicing each function body, and it fails for the same reason: the old Path.write_text calls are
-  // gone, and every writer that remains writes through the helper.
-  assert.doesNotMatch(COMMON, /Path\(path\)\.write_text/, 'no writer may fall back to the umask');
-  // Three writers plus the definition itself.
-  assert.equal((COMMON.match(/private_write\(/g) ?? []).length, 4, 'every writer writes through the helper');
+test('every write in scripts and tools goes through the helpers, or is on the list of exceptions', () => {
+  // The strict answer, not a pattern: every .py under scripts/ and tools/ is scanned for a bare write, and each
+  // exception is written here with the reason it is one. A new file that writes with the umask fails this test
+  // even though nobody thought to name its function.
+  const ALLOWED = new Map([
+    ['tools/openverse.py', 'credits.json and CREDITS.txt are attribution meant to be copied into a video'],
+    ['scripts/tts_edge.py', 'the only bare write is list.txt inside a TemporaryDirectory, deleted with it'],
+  ]);
+  const offenders = [];
+
+  for (const dir of ['scripts', 'tools']) {
+    for (const name of fs.readdirSync(path.join(ROOT, dir)).filter((entry) => entry.endsWith('.py'))) {
+      const rel = dir + '/' + name;
+      const source = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      const bare = [...source.matchAll(/\.(write_text|write_bytes)\(/g)].length;
+
+      if (bare > 0 && !ALLOWED.has(rel)) {
+        offenders.push(rel + ' (' + bare + ')');
+      }
+    }
+  }
+
+  assert.deepEqual(offenders, [], 'use private_write or private_bytes, or add a reasoned exception: ' + [...ALLOWED.keys()].join(', '));
+  assert.equal((COMMON.match(/private_write\(/g) ?? []).length, 4, 'every writer in jsv_common writes through the helper');
 });
 
 test('the voice track is narrowed after ffmpeg writes it', () => {

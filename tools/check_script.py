@@ -45,6 +45,9 @@ ABBREVIATION = re.compile(
     r"L|D|DL|DM|Lgs|cod|reg|dir|all|tab)\.(?=\s|$|\d)", re.IGNORECASE)
 DOTTED_ACRONYM = re.compile(r"\b(?:[A-Za-z]{1,3}\.){2,}")      # D.P.R., P.A., D.Lgs.
 NUMBER_YEAR = re.compile(r"\b\d{1,4}\s*/\s*\d{2,4}\b")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from jsv_common import private_write  # noqa: E402
+
 DECIMAL = re.compile(r"\b\d+[.,]\d+\b")
 SYMBOL = re.compile(r"[§%°º€&/=<>+*#_\[\]{}|~^@]")
 
@@ -188,7 +191,7 @@ def main() -> int:
         report.warning(None, f"estimated duration {minutes * 60:.0f} s, outside the {lo * 60:.0f}-{hi * 60:.0f} s of the {args.format} format")
 
     folder = args.script.parent
-    (folder / "spoken-text.txt").write_text("\n\n[pause]\n\n".join(spoken_pieces) + "\n", encoding="utf-8")
+    private_write(folder / "spoken-text.txt", "\n\n[pause]\n\n".join(spoken_pieces) + "\n")
 
     acronyms = sorted({m.group(0) for r in lines for m in ACRONYM.finditer(r)})
     # Built as a list: a nested f-string with the same quote character needs Python 3.12, and this
@@ -206,7 +209,7 @@ def main() -> int:
            "- text as the voice will read it: spoken-text.txt", ""]
     out += ["## Errors (blocking)", ""] + ([f"- {e}" for e in report.errors] or ["none"]) + [""]
     out += ["## Warnings", ""] + ([f"- {w}" for w in report.warnings] or ["none"]) + [""]
-    (folder / "report.md").write_text("\n".join(out), encoding="utf-8")
+    private_write(folder / "report.md", "\n".join(out))
 
     print("\n".join(out))
     return 1 if report.errors else 0
