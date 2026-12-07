@@ -34,7 +34,8 @@ function readConfig() {
 const CFG = readConfig();
 // Claude Code sessions folder for this project (C:\projects\js-video-engine ->
 // C--projects-js-video-engine); otherwise "sessionsDir" in config.json
-const SESS_DIR = CFG.sessionsDir || path.join(os.homedir(), '.claude', 'projects', ROOT.replaceAll(/[:\\/]/g, '-'));
+// A test points this at a fixture directory, the same way VIDEO_ENGINE_VIDEOS points at project fixtures.
+const SESS_DIR = process.env.JSV_SESSIONS_DIR || CFG.sessionsDir || path.join(os.homedir(), '.claude', 'projects', ROOT.replaceAll(/[:\\/]/g, '-'));
 
 /** fs.statSync, or null when the path is absent. */
 const stat = (target) => {
@@ -313,13 +314,31 @@ function scanUser(state, entry, ts) {
   }
 }
 
-/** Every .jsonl below a folder. */
+/** How much of the history one response may look at (security item S8 / WS3-T2). */
+const MAX_SCANNED_FILES = 50;
+const MAX_FILE_BYTES = 32 * 1024 * 1024;
+const MAX_EVENTS = 80;
+const MAX_SESSIONS = 12;
+
+/** Every .jsonl below a folder, newest first, up to `MAX_SCANNED_FILES`.
+ *
+ * The cap is a payload ceiling, not a correctness boundary: a reply that says `truncated: true` is a reply a
+ * reader can distrust, and one that silently stops at fifty files is worse than no cap at all.
+ *
+ * The walk does not descend into symlinked directories, and that is deliberate: `readdirSync(withFileTypes)`
+ * reports a link as a link, so a loop cannot be followed. Anything that swaps `withFileTypes` for `fs.statSync`
+ * here reopens the hang, so it is written down rather than assumed.
+ */
 function walk(dir, out = []) {
-  if (!stat(dir)) {
+  if (out.length >= MAX_SCANNED_FILES || !stat(dir)) {
     return out;
   }
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (out.length >= MAX_SCANNED_FILES) {
+      break;
+    }
+
     const full = path.join(dir, entry.name);
 
     if (entry.isDirectory()) {
@@ -332,11 +351,39 @@ function walk(dir, out = []) {
   return out;
 }
 
+/** What the last scan did, so the reply can say whether it saw everything. */
+const scanStats = { scanned: 0, capped: false, skipped: 0 };
+
+/** The files this response may read: the cap above, minus anything too large to parse in one reply. */
+function sessionFiles() {
+  const found = walk(SESS_DIR);
+  const usable = [];
+
+  for (const file of found) {
+    const info = stat(file);
+
+    if (info && info.size > MAX_FILE_BYTES) {
+      scanStats.skipped += 1;
+      console.error('[skip] session file over 32 MB: ' + path.relative(ROOT, file));
+      continue;
+    }
+
+    usable.push({ file, mtime: info ? info.mtimeMs : 0 });
+  }
+
+  const ordered = usable.sort((left, right) => right.mtime - left.mtime).map((entry) => entry.file);
+
+  scanStats.scanned = ordered.length;
+  scanStats.capped = found.length >= MAX_SCANNED_FILES;
+
+  return ordered;
+}
+
 /** A session per Claude Code session id, with its tokens, model and last events. */
 function sessions() {
   const bySession = new Map();
 
-  for (const file of walk(SESS_DIR)) {
+  for (const file of sessionFiles()) {
     const state = scanFile(file);
 
     if (!state) {
@@ -591,12 +638,21 @@ function state() {
     procs: procCache.list,
     procsAt: procCache.at,
     claude: current
-      ? { id: current.id, title: current.title, model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running, events: current.events.slice(-80) }
+      ? { id: current.id, title: current.title, model: current.model, busy, busySince: busy && lastUser ? lastUser.ts : null, last: current.last, ctx: current.ctx, running, events: current.events.slice(-MAX_EVENTS), eventsTruncated: current.events.length > MAX_EVENTS }
       : null,
     tokens: {
       today,
       todayCost,
-      sessions: all.slice(0, 12).map(({ events, byModel, ...rest }) => rest),
+      sessions: all.slice(0, MAX_SESSIONS).map(({ events, byModel, ...rest }) => rest),
+    },
+    // A payload with a ceiling and no flag is the worse of the two: a reader cannot tell a complete answer from a
+    // clipped one. These booleans are the answer to that, at the top level where a reader looks first.
+    truncated: {
+      files: scanStats.capped || scanStats.skipped > 0,
+      filesScanned: scanStats.scanned,
+      filesSkipped: scanStats.skipped,
+      sessions: all.length > MAX_SESSIONS,
+      events: Boolean(current && current.events.length > MAX_EVENTS),
     },
   };
 }
