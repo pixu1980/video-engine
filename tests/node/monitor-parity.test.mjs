@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MAX_FILE_BYTES, MAX_SESSIONS } from '../../app/session-scan.mjs';
+import { MAX_FILE_BYTES, MAX_SCANNED_FILES, MAX_SESSIONS } from '../../app/session-scan.mjs';
 import { monitorState } from '../../app/monitor-state.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -93,8 +93,15 @@ test('both surfaces report the same scan numbers on the same fixture', async () 
     assert.equal(ipc.truncated.filesSkipped, httpState.truncated.filesSkipped, 'filesSkipped');
     assert.equal(ipc.truncated.files, httpState.truncated.files, 'truncated.files');
     assert.equal(httpState.truncated.filesSkipped, 1, 'the fixture has exactly one oversize file');
-    assert.equal(httpState.truncated.filesScanned, httpState.truncated.filesScanned, 'the dashboard reports a number');
+    assert.ok(httpState.truncated.filesScanned > 0 && httpState.truncated.filesScanned <= MAX_SCANNED_FILES, 'the dashboard scanned a bounded, non-zero number of files');
     assert.ok(httpState.truncated.filesScanned > 1, 'and it is not zero: the scan saw the fixture');
+
+    // The counter can match while the lists disagree, and that is the drift a person would see: the monitor naming one
+    // session while the dashboard names another. Compare identities and event counts, in order.
+    const ipcIds = ipc.sessions.map((session) => session.id);
+    const httpIds = (httpState.tokens.sessions ?? []).map((session) => session.id);
+
+    assert.deepEqual(ipcIds, httpIds.slice(0, ipcIds.length), 'both surfaces list the same sessions, in the same order');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

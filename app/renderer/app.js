@@ -12,8 +12,9 @@ import * as script from './screens/script.js';
 import * as render from './screens/render.js';
 import * as review from './screens/review.js';
 import * as sources from './screens/sources.js';
+import * as monitor from './screens/monitor.js';
 
-const SCREENS = [projects, brief, script, sources, render, review];
+const SCREENS = [projects, brief, script, sources, render, review, monitor];
 const shell = globalThis.shell;
 const state = { slug: null };
 const main = document.querySelector('[data-part="main"]');

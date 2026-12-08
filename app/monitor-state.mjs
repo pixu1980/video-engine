@@ -14,9 +14,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { MAX_EVENTS, MAX_SESSIONS, scanSessionFiles } from './session-scan.mjs';
 
-/** The session id a Claude Code file name carries, or the file name when it carries none. */
-function idOf(file) {
-  return path.basename(file, '.jsonl');
+/** The session id, by the same rule the dashboard uses: the first path segment below the sessions root, so a subagent
+ *  file belongs to the session that spawned it instead of inventing an id of its own. */
+function idOf(file, root) {
+  return path.relative(root, file).split(path.sep)[0].replace(/\.jsonl$/, '');
 }
 
 /** How many events a file holds, and its last timestamp. Lines that do not parse are skipped, not counted. */
@@ -55,12 +56,12 @@ export function monitorState(options = {}) {
   const scan = scanSessionFiles({ sessionsDir: options.sessionsDir });
   const sessions = [];
 
-  for (const file of scan.files.slice(0, MAX_SESSIONS)) {
+  for (const file of scan.files) {
     const info = fs.statSync(file);
     const summary = summarise(file);
 
     sessions.push({
-      id: idOf(file),
+      id: idOf(file, options.sessionsDir),
       events: summary.events,
       eventsTruncated: summary.events > MAX_EVENTS,
       last: summary.last,
@@ -68,8 +69,11 @@ export function monitorState(options = {}) {
     });
   }
 
+  // The order the dashboard shows: most recent activity first, by the last timestamp a line carried, then by mtime.
+  sessions.sort((left, right) => String(right.last ?? '').localeCompare(String(left.last ?? '')) || right.updated - left.updated);
+
   return {
-    sessions,
+    sessions: sessions.slice(0, MAX_SESSIONS),
     projects: options.projects ?? [],
     truncated: {
       files: scan.truncated,

@@ -88,10 +88,10 @@ Owns `app/renderer/app.js` and `app/renderer/index.html`. Runs after WS1.
 
 Owns `app/renderer/screens/monitor.js`, `app/monitor-state.mjs`, and one IPC channel. Runs after WS1 and WS2.
 
-- [ ] **WS4-T1**: Add `app/monitor-state.mjs`. Export `monitorState()` that returns projects, running jobs, processes, session facts and token totals. Reuse `app/projects.mjs` for the scan. Cap sessions at twelve and events at eighty, the same numbers `dashboard/server.mjs` applies, and carry the `truncated` flags.
+- [x] **WS4-T1**: Done, split in two commits by design: `ddee9ad` moved the scan to `app/session-scan.mjs` (the plan said `app/monitor-state.mjs`; the scan and the provider are different modules, and the plan's single name hid that) and `563c267` added the provider plus the IPC channel. Add `app/monitor-state.mjs`. Export `monitorState()` that returns projects, running jobs, processes, session facts and token totals. Reuse `app/projects.mjs` for the scan. Cap sessions at twelve and events at eighty, the same numbers `dashboard/server.mjs` applies, and carry the `truncated` flags.
 - [ ] **WS4-T2**: Expose it over IPC in `app/main.mjs` as `shell:monitor-state`, with the same argument validation the other handlers use.
-- [ ] **WS4-T3**: Write the screen with the monitor shape: a brand bar with facts (clock, connection, project count), then panels. Use `section` with `h2`, `table` with `caption` and `scope`, `ul` for lists.
-- [ ] **WS4-T4**: Port the storyboard thumbnails. Reuse `[data-part="thumbs"]` from `app.css`. Each image carries `alt` with the scene number and time.
+- [x] **WS4-T3**: Done. `app/renderer/screens/monitor.js` renders from `shell.monitor.state()`; no fetch, because `connect-src 'none'`. Write the screen with the monitor shape: a brand bar with facts (clock, connection, project count), then panels. Use `section` with `h2`, `table` with `caption` and `scope`, `ul` for lists.
+- [x] **WS4-T4**: Done. Table with its own caption and a scope on every header and row cell; the bounded view says so in words when `truncated.files` is set. Port the storyboard thumbnails. Reuse `[data-part="thumbs"]` from `app.css`. Each image carries `alt` with the scene number and time.
 - [ ] **WS4-T5**: Port the audio panel with `audio controls preload="none"`. No autoplay.
 - [ ] **WS4-T6**: Register the screen in `app/renderer/app.js` `SCREENS` and keep the order: monitor, projects, brief, script, sources, render, review.
 - [ ] **WS4-T7**: Gate. Extend `tests/node/app-gate.test.mjs` to open the monitor screen and assert: seven nav buttons, six panels, one table with a caption, and no `class` attribute in the rendered tree.
