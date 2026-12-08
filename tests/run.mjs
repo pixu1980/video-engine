@@ -144,7 +144,16 @@ let broker = null;
 if (only !== 'py') {
   broker = await startBroker();
   process.stdout.write(broker.ready ? 'app broker: one Electron for the whole suite\n' : 'app broker: not ready, tests spawn their own\n');
-  statuses.node = run(process.execPath, ['--test', '--test-concurrency=1', 'tests/node/', 'engine/test/', 'schemas/test/'], 'node suites', broker.ready ? { JSV_APP_SOCK: path.join(broker.socketDir, 'app.sock') } : {});
+  // Files, not directories: `node --test <dir>` is not accepted by every Node 22 build, and the first CI run said so
+  // with Cannot find module '/home/runner/work/video-engine/video-engine/engine/test'. Enumerating the files works
+  // on every version and keeps the order explicit.
+  const suites = ['tests/node', 'engine/test', 'schemas/test']
+    .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir))
+      .filter((name) => name.endsWith('.test.mjs'))
+      .sort()
+      .map((name) => path.join(dir, name)));
+
+  statuses.node = run(process.execPath, ['--test', '--test-concurrency=1', ...suites], 'node suites', broker.ready ? { JSV_APP_SOCK: path.join(broker.socketDir, 'app.sock') } : {});
 }
 
 if (only !== 'node') {
