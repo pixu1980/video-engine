@@ -23,18 +23,21 @@ test('the README states the derived folder rule with an example', () => {
   assert.match(README, /-Users-x-projects-demo/, 'an example is worth more than the rule');
 });
 
-test('the README states the truncation limits the server applies', () => {
-  const limits = {
-    220: /slice\(0, 220\)/,
-    120: /slice\(0, 120\)/,
-    60: /slice\(0, 60\)/,
-    80: /MAX_EVENTS = 80/,
-    12: /MAX_SESSIONS = 12/,
-  };
+test('the README states the truncation limits in a sentence, not as digits anywhere on the page', () => {
+  // A number in a page is not a statement: `80` also matches `:5180`, `12` matches a `--still` list, and 220 and 60
+  // appear in code blocks. The first version asserted `README.includes(figure)` and four of five assertions passed
+  // after the paragraph was deleted. Phrase, then figure inside it.
+  const limits = [
+    [/slice\(0, 220\)/, /keep 220 characters/],
+    [/slice\(0, 120\)/, /a derived title 120/],
+    [/slice\(0, 60\)/, /mode 60/],
+    [/MAX_EVENTS = 80/, /at most 80 events/],
+    [/MAX_SESSIONS = 12/, /12 sessions/],
+  ];
 
-  for (const [figure, pattern] of Object.entries(limits)) {
-    assert.match(SERVER, pattern, 'the server applies ' + figure);
-    assert.ok(README.includes(figure), 'the README states ' + figure);
+  for (const [server, phrase] of limits) {
+    assert.match(SERVER, server, 'the server applies ' + server);
+    assert.match(README, phrase, 'the README states it: ' + phrase);
   }
 });
 
