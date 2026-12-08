@@ -25,10 +25,11 @@ test('a full record passes', () => {
   assert.deepEqual(validate(readFixture('source.record.json'), schema), []);
 });
 
-test('the six required fields are the contract', () => {
+test('the eight required fields are the contract', () => {
   const minimal = readFixture('source.record.json');
 
-  for (const key of ['contentType', 'finalUrl', 'status', 'lawfulBasis', 'note']) {
+  // Optional extras only: every required key stays, including the two a render cannot proceed without (F5).
+  for (const key of ['contentType', 'finalUrl', 'status', 'note']) {
     delete minimal[key];
   }
 

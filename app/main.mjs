@@ -410,7 +410,10 @@ function fetchSource(payload) {
   }
 
   const outDir = path.join(dir, 'sources');
-  const result = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'fetch-source.mjs'), parsed.href, '--dir', path.relative(ROOT, outDir)], {
+  // The two fields privacy F5 requires travel from the screen to the tool. The main process does not invent them.
+  const license = typeof payload.license === 'string' ? payload.license.trim().slice(0, 120) : '';
+  const lawfulBasis = typeof payload.lawfulBasis === 'string' ? payload.lawfulBasis.trim().slice(0, 40) : '';
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'fetch-source.mjs'), parsed.href, '--dir', path.relative(ROOT, outDir), '--license', license, '--lawful-basis', lawfulBasis], {
     cwd: ROOT,
     env: { ...childEnv(), ELECTRON_RUN_AS_NODE: '1' },
     encoding: 'utf8',
@@ -531,7 +534,7 @@ async function runScreens(window, options = {}) {
     const sourceUrl = ${JSON.stringify(options.url || '')};
 
     if (sourceUrl) {
-      const record = await shell.sources.fetch({ slug: fixture, url: sourceUrl });
+      const record = await shell.sources.fetch({ slug: fixture, url: sourceUrl, license: 'CC BY 4.0', lawfulBasis: 'cc-license' });
       out.source = { title: record.title, hash: record.hash.length, excerpt: record.excerpt.slice(0, 40) };
       out.sourceRefused = 'not tried';
       try {

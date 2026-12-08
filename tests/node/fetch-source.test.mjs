@@ -69,7 +69,7 @@ test('the record matches the schema and its hash belongs to its excerpt', { time
   const { server, port } = await startFixture();
 
   try {
-    const record = await fetchSource({ url: 'http://127.0.0.1:' + port + '/page', maxChars: 4000, maxBytes: 2000000 });
+    const record = await fetchSource({ url: 'http://127.0.0.1:' + port + '/page', maxChars: 4000, maxBytes: 2000000, license: 'CC BY 4.0', lawfulBasis: 'cc-license' });
 
     assert.deepEqual(validate(record, SCHEMA), [], 'the record is a source record');
     assert.equal(record.title, 'A page about servers');
@@ -89,7 +89,7 @@ test('one fetch per run: a redirect is followed, and it is still one request lin
   const { server, seen, port } = await startFixture();
 
   try {
-    const record = await fetchSource({ url: 'http://127.0.0.1:' + port + '/moved', maxChars: 4000, maxBytes: 2000000 });
+    const record = await fetchSource({ url: 'http://127.0.0.1:' + port + '/moved', maxChars: 4000, maxBytes: 2000000, license: 'CC BY 4.0', lawfulBasis: 'cc-license' });
 
     assert.equal(record.finalUrl, 'http://127.0.0.1:' + port + '/page');
     assert.deepEqual(seen, ['/moved', '/page']);
@@ -103,7 +103,7 @@ test('a binary content type is refused', { timeout: 60000 }, async () => {
 
   try {
     await assert.rejects(
-      fetchSource({ url: 'http://127.0.0.1:' + port + '/image.png', maxChars: 4000, maxBytes: 2000000 }),
+      fetchSource({ url: 'http://127.0.0.1:' + port + '/image.png', maxChars: 4000, maxBytes: 2000000, license: 'CC BY 4.0', lawfulBasis: 'cc-license' }),
       /refused content type: image\/png/,
     );
   } finally {
@@ -139,7 +139,7 @@ test('the record lands in the requested folder and nowhere else', { timeout: 600
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-sources-'));
 
   try {
-    const record = await fetchSource({ url: 'http://127.0.0.1:' + port + '/page', maxChars: 4000, maxBytes: 2000000 });
+    const record = await fetchSource({ url: 'http://127.0.0.1:' + port + '/page', maxChars: 4000, maxBytes: 2000000, license: 'CC BY 4.0', lawfulBasis: 'cc-license' });
     const file = path.join(dir, fileNameFor(record.url, record.hash));
 
     fs.writeFileSync(file, JSON.stringify(record, null, 2) + '\n');

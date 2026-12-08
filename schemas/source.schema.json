@@ -5,7 +5,16 @@
   "description": "One fetched web source, as data (plan step WS7-T1, finding F12). tools/fetch-source.mjs writes this record and never interprets it. The record keeps what a human must be able to check later: where it came from, when, the excerpt, a hash of that excerpt, and the claims it supports. Closed by design: a source with an unknown key is a bug, not a feature.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["url", "title", "fetchedAt", "excerpt", "hash", "claims"],
+  "required": [
+    "url",
+    "title",
+    "fetchedAt",
+    "excerpt",
+    "hash",
+    "claims",
+    "license",
+    "lawfulBasis"
+  ],
   "properties": {
     "url": {
       "description": "Absolute http or https URL. One fetch per record: no crawler, no redirect chain.",
@@ -51,15 +60,30 @@
       "minimum": 100,
       "maximum": 599
     },
+    "license": {
+      "description": "The license the source states, as it states it. Required, and never inferred from the URL: a guess about a license is a legal claim made on someone's behalf (privacy F5).",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "lawfulBasis": {
+      "description": "Why this excerpt may be used. The same vocabulary the brief uses, an enum with no default, because a default would be the code choosing a legal basis for a person (privacy F5).",
+      "enum": [
+        "public-domain",
+        "cc-license",
+        "quoted-short",
+        "own-material",
+        "consent",
+        "not-applicable"
+      ]
+    },
     "claims": {
       "description": "The assertions this source supports, as short text. Empty is allowed: a source can be context.",
       "type": "array",
       "maxItems": 50,
-      "items": { "$ref": "#/$defs/claimRef" }
-    },
-    "lawfulBasis": {
-      "description": "Why this material may be used. Required for third-party personal data, per brief.schema.json.",
-      "enum": ["public-domain", "cc-license", "quoted-short", "own-material", "consent", "not-applicable"]
+      "items": {
+        "$ref": "#/$defs/claimRef"
+      }
     },
     "note": {
       "description": "One line a human added. Never model output: the fetcher leaves it out.",
@@ -71,7 +95,9 @@
     "claimRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["text"],
+      "required": [
+        "text"
+      ],
       "properties": {
         "id": {
           "description": "Matches an id in brief.schema.json claims, when the claim is already in the brief.",

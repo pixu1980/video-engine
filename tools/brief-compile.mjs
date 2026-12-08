@@ -56,6 +56,23 @@ export function validateBrief(spec) {
     sourceIds.add(source.id);
   }
 
+  // Use-time check (privacy F5): a source record is validated when it is written and never again, so a brief that
+  // cites third-party material has to state the license and the basis itself. A url without both is refused here,
+  // which is the moment a render would start using the excerpt.
+  for (const [position, source] of (spec.sources || []).entries()) {
+    if (!source.url) {
+      continue;
+    }
+
+    if (!source.lawfulBasis) {
+      errors.push(`sources[${position}]: a source with a url needs a lawfulBasis, chosen and never inferred`);
+    }
+
+    if (!source.license) {
+      errors.push(`sources[${position}]: a source with a url needs the license it states`);
+    }
+  }
+
   for (const [position, claim] of (spec.claims || []).entries()) {
     if (claim.sourceId && !sourceIds.has(claim.sourceId)) {
       errors.push(`claims[${position}].sourceId: ${claim.sourceId} is not in sources`);

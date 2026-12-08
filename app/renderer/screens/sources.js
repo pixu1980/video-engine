@@ -38,6 +38,16 @@ export async function mount(root, api) {
   const status = el('p', { part: 'screen-status', text: '' });
   const review = el('div', { part: 'source-review' });
   const urlInput = el('input', { attrs: { type: 'url', id: 'source-url', placeholder: 'https://example.test/article' } });
+  // Required by the fetcher and by privacy F5: the license the page states, and a basis the person chooses. Neither
+  // has a default, because a default would be this screen making a legal claim on someone's behalf.
+  const licenseInput = el('input', { attrs: { type: 'text', id: 'source-license', placeholder: 'the license the page states' } });
+  const basisInput = el('select', { attrs: { id: 'source-basis' } });
+
+  for (const basis of ['public-domain', 'cc-license', 'quoted-short', 'own-material', 'consent', 'not-applicable']) {
+    basisInput.append(el('option', { attrs: { value: basis }, text: basis }));
+  }
+
+  basisInput.value = 'quoted-short';
   let record = null;
 
   const fetchOne = button('Fetch', async () => {
@@ -50,7 +60,7 @@ export async function mount(root, api) {
     status.textContent = 'fetching ' + urlInput.value.slice(0, 80);
 
     try {
-      record = await shell.sources.fetch({ slug: state.slug, url: urlInput.value });
+      record = await shell.sources.fetch({ slug: state.slug, url: urlInput.value, license: licenseInput.value, lawfulBasis: basisInput.value });
       status.textContent = 'read ' + record.title.slice(0, 60) + ' (' + record.excerpt.length + ' chars)';
       render();
     } catch (error) {

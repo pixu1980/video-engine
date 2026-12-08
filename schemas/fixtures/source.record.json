@@ -8,9 +8,15 @@
   "excerpt": "A symbolic link inside a served folder answers 200 for a file outside it.",
   "hash": "4f2a1c8e0b7d35619ac2f0b8d1e7c5a94b3f0d6e8c1a2b5d4e7f0a3c6b9d2e15",
   "claims": [
-    { "text": "A symlink escape answered 200 before the fix." },
-    { "id": "symlink-escape", "text": "Containment must be checked on the resolved path." }
+    {
+      "text": "A symlink escape answered 200 before the fix."
+    },
+    {
+      "id": "symlink-escape",
+      "text": "Containment must be checked on the resolved path."
+    }
   ],
   "lawfulBasis": "own-material",
-  "note": "Read during the S3 cycle."
+  "note": "Read during the S3 cycle.",
+  "license": "own material"
 }

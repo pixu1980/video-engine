@@ -23,14 +23,32 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas', 'source.schema.json'), 'utf8'));
 const TIMEOUT_MS = 20000;
 const ISO_MILLIS = /\.\d{3}Z$/;
+/** The same list the schema carries. Duplicated on purpose: the refusal must read before the schema runs. */
+const LAWFUL_BASES = ['public-domain', 'cc-license', 'quoted-short', 'own-material', 'consent', 'not-applicable'];
 const TEXT_TYPES = ['text/html', 'text/plain', 'application/xhtml+xml', 'application/json', 'text/markdown'];
 
 /** Read the flags. Unknown flags are refused: a typo must not change where the record lands. */
 function parseArgs(argv) {
-  const options = { url: null, dir: 'sources', maxChars: 4000, maxBytes: 2000000 };
+  const options = { url: null, dir: 'sources', maxChars: 4000, maxBytes: 2000000, license: null, lawfulBasis: null };
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+
+    if (arg === '--license' || arg === '--lawful-basis') {
+      const value = argv[++i];
+
+      if (value == null) {
+        throw new Error(arg + ' needs a value');
+      }
+
+      if (arg === '--license') {
+        options.license = value;
+      } else {
+        options.lawfulBasis = value;
+      }
+
+      continue;
+    }
 
     if (arg === '--dir' || arg === '--max-chars' || arg === '--max-bytes') {
       const value = argv[++i];
@@ -168,6 +186,9 @@ async function fetchSource(options) {
     fetchedAt: new Date().toISOString().replace(ISO_MILLIS, 'Z'),
     excerpt,
     hash,
+    // Required, and never guessed: the license as the page states it, and a basis the person chose (privacy F5).
+    license: options.license ?? '',
+    lawfulBasis: options.lawfulBasis ?? '',
     claims: [],
   };
 
@@ -212,6 +233,16 @@ function writeRecord(record, dir) {
 if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
+
+    // Refused before the network is touched: the record cannot exist without these two, so there is nothing to
+    // fetch, and a failed fetch would hide the reason (privacy F5).
+    if (!options.license || options.license.length < 2) {
+      throw new Error('refused: --license is required, and is never inferred from the URL');
+    }
+
+    if (!LAWFUL_BASES.includes(options.lawfulBasis)) {
+      throw new Error('refused: --lawful-basis must be one of ' + LAWFUL_BASES.join(', '));
+    }
     const record = await fetchSource(options);
     const file = writeRecord(record, options.dir);
 
