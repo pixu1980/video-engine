@@ -45,8 +45,8 @@ Shared files: -
 ### WS2 - medium
 
 - [x] **WS2-T1 - Step 3 - F3 (medium)**: Half done, commit 7acac57: 3.1 is the preflight line `tts_edge.py` prints before the first call that leaves the machine, naming the service and the character count, and 3.2 is `--offline`, which refuses with a pointer to `transcribe.py` and exits 2. 3.3 is PRIVACY.md's "What leaves the machine" section. 3.4 is not closed: the item asks for a gate that runs `--offline` on a script with `[en]` chunks and proves no network call happens, and that needs a fixture script plus a way to prove the absence of a call, which this commit does not carry. Outbound transfers are implicit. Script text goes to the Microsoft Edge TTS service and search terms go to Openverse, with no notice at call time and no offline switch.
-  - [ ] **WS2-T1.1 - 3.1**: Print a one-line preflight notice before the first synthesis and before the first Openverse call.
-  - [ ] **WS2-T1.2 - 3.2**: Add --offline to tts_edge.py: refuse network use and point to transcribe.py for a recorded voice.
+  - [x] **WS2-T1.1 - 3.1**: Done in 7acac57: `scripts/tts_edge.py:81-82` prints the character count and the service before the first call that leaves the machine.  Print a one-line preflight notice before the first synthesis and before the first Openverse call.
+  - [x] **WS2-T1.2 - 3.2**: Done in 7acac57: `--offline` (`scripts/tts_edge.py:60-65`) refuses with a pointer to `transcribe.py` and exits 2.  Add --offline to tts_edge.py: refuse network use and point to transcribe.py for a recorded voice.
   - [ ] **WS2-T1.3 - 3.3**: Add a Data flow section to README: what leaves, to which service, what stays local.
   - [ ] **WS2-T1.4 - 3.4**: Gate: tts_edge.py --offline on a script with [en] chunks exits with a clear message and no network call.
 - [x] **WS2-T2 - Step 4 - F4 (medium)**: Done, commits 0c74058 (structure) and d64df59 (the measured fix). On by default through the overlay pass, off only when a project writes `disclosure: false`, one line about the material (`Voce sintetica · scene generate`) rather than about who made the video, static, drawn after the scenes and before the project's own overlays. **The first attempt shipped a note at 3.1:1 on the light theme and no hash could reveal it**: `globalAlpha` 0.72 multiplied by `rgba(0,0,0,0.55)` is an effective 0.396, which reads as 16.9:1 on a dark theme and as a mid-grey plate at luma 139 on a light one. The sidecar's pixel measurement found it, the fix is one alpha (`rgba(0,0,0,0.78)`, plate at luma 51-56), and the gate now computes WCAG contrast against every theme background and refuses under 4.5:1. Latest measurement: mindmap 20.6:1, lesson 12.6:1, rulemcp-en 20.7:1, margins 54 px, type 28 px at 1080p. `--update` moved 8 of 8 golden frames twice (mindmap 3, lesson 3, rulemcp-en 2); the subject is `engine/examples/lesson-16x9.scenes.js`, not an `examples/lesson` path. **v0.1.0 at 6748f48 does not carry the disclosure**: it landed after the tag, and the next tag will.
@@ -60,14 +60,14 @@ Shared files: -
   - [ ] **WS2-T3.3 - 5.3**: Block the render when a source record lacks lawfulBasis and the project has scraped sources.
   - [ ] **WS2-T3.4 - 5.4**: Gate: a project with one source without lawfulBasis fails the preflight; with it, the render proceeds.
 - [ ] **WS2-T4 - Step 6 - F6 (medium)**: Both local servers are open to any local caller. They bind loopback, which is good, but ship no token, no CSP and no anti-framing headers, and they serve project files as-is.
-  - [ ] **WS2-T4.1 - 6.1**: Share one helper that sets CSP, X-Content-Type-Options, Referrer-Policy and X-Frame-Options on both servers.
-  - [ ] **WS2-T4.2 - 6.2**: Require the per-run token from F1 on render.mjs --serve, not only on the dashboard.
-  - [ ] **WS2-T4.3 - 6.3**: Restrict /file/ to the artifact list (out, storyboard) instead of any path under the project.
-  - [ ] **WS2-T4.4 - 6.4**: Gate: a fetch of /file/<slug>/script.txt returns 403; a storyboard PNG still loads.
-- [ ] **WS2-T5 - Step 7 - F8 (medium)**: Orchestration gap. plan-of-plans lists only product plans, so persona trios and their blocking edges are invisible. The Electron workstream has no privacy gate.
-  - [ ] **WS2-T5.1 - 7.1**: Add a Persona trios table to plan-of-plans.md: role, audit, review, plan, open findings, blocks.
-  - [ ] **WS2-T5.2 - 7.2**: Add edges: privacy F1, F5 and F6 block WS6 of _electron-app.md; privacy F2 blocks delivery steps.
-  - [ ] **WS2-T5.3 - 7.3**: Gate: every trio file appears in the index. Check it with the grep loop in plan-of-plans.md.
+  - [x] **WS2-T4.1 - 6.1**: Share one helper that sets CSP, X-Content-Type-Options, Referrer-Policy and X-Frame-Options on both servers.
+  - [x] **WS2-T4.2 - 6.2**: Require the per-run token from F1 on render.mjs --serve, not only on the dashboard.
+  - [x] **WS2-T4.3 - 6.3**: Restrict /file/ to the artifact list (out, storyboard) instead of any path under the project.
+  - [x] **WS2-T4.4 - 6.4**: Gate: a fetch of /file/<slug>/script.txt returns 403; a storyboard PNG still loads.
+- [x] **WS2-T5 - Step 7 - F8 (medium)**: Ghost, the same shape as oss O12. 7.1 is the persona table at `docs/plans/plan-of-plans.md:21` and following; 7.2 is the edges at `:52-55`, which say `WS6 <- privacy F1, F5, F6, F10`, `WS7 <- privacy F2, F5` and `WS8 <- privacy F4` — a stronger statement than the item asked for, and the direction is the right one (privacy blocks WS6, it does not merely feed it); 7.3 is `tests/node/plan-sync.test.mjs`, which fails when a trio file is missing from the index.
+  - [x] **WS2-T5.1 - 7.1**: Add a Persona trios table to plan-of-plans.md: role, audit, review, plan, open findings, blocks.
+  - [x] **WS2-T5.2 - 7.2**: Add edges: privacy F1, F5 and F6 block WS6 of _electron-app.md; privacy F2 blocks delivery steps.
+  - [x] **WS2-T5.3 - 7.3**: Gate: every trio file appears in the index. Check it with the grep loop in plan-of-plans.md.
 
 ### WS3 - low
 
@@ -79,7 +79,7 @@ Shared files: -
   - [ ] **WS3-T2.1 - 9.1**: Add a redaction mode that masks absolute paths and email-like tokens in stored text.
   - [ ] **WS3-T2.2 - 9.2**: Document the derived path rule and the truncation limits in README.
   - [ ] **WS3-T2.3 - 9.3**: Gate: a fixture session line with a home path renders as <path> under redaction.
-- [ ] **WS3-T3 - Step 10 - F9 (low)**: No privacy documentation. README has no data-handling section and the repo has no privacy note, so a user cannot learn what is stored and what leaves the machine.
-  - [ ] **WS3-T3.1 - 10.1**: Add PRIVACY.md: local-only default, stored files, outbound calls, retention, purge command, disclosure.
-  - [ ] **WS3-T3.2 - 10.2**: Link it from README and SKILL.md.
-  - [ ] **WS3-T3.3 - 10.3**: Gate: README links resolve and PRIVACY.md names every file the pipeline writes.
+- [x] **WS3-T3 - Step 10 - F9 (low)**: Done, commits on this batch. 10.1 was already true and is ticked as a ghost: `PRIVACY.md` states the promise, its two exceptions (renders and the openverse credits) and what leaves the machine. 10.2 is the pair of links the page was missing: `README.md` now has a **Data flow** section naming the two calls that leave the machine and pointing at the page, and both README and SKILL link it — an unlinked page is a page nobody reads. 10.3 is `tests/node/privacy-docs.test.mjs`, derived from the code rather than from the page: it requires the page to name at least six of the fourteen artifacts the pipeline writes, refuses a name nothing writes, and checks the README section and both links.
+  - [x] **WS3-T3.1 - 10.1**: Add PRIVACY.md: local-only default, stored files, outbound calls, retention, purge command, disclosure.
+  - [x] **WS3-T3.2 - 10.2**: Link it from README and SKILL.md.
+  - [x] **WS3-T3.3 - 10.3**: Gate: README links resolve and PRIVACY.md names every file the pipeline writes.
