@@ -129,7 +129,13 @@ test('a job started from the renderer runs through jobrun and reports events', {
   try {
     const facts = await runSelfTest();
     assert.ok(facts.job, 'the job branch must run');
-    assert.equal(facts.job.finished.state, 'done', JSON.stringify(facts.job));
+    // A test whose failure says only 'error' !== 'done' costs a round trip to the runner every time. The child's last
+    // stderr lines are the cause, so they travel with the assertion.
+    // `out.log` carries every job.log line the renderer received, stdout and stderr alike, clipped to 120 characters
+    // by the self check. The last six are the cause; without them the message says only that something failed.
+    const tail = (facts.job.log ?? []).slice(-6);
+
+    assert.equal(facts.job.finished.state, 'done', JSON.stringify(facts.job) + '\nlog tail:\n' + (tail.join('\n') || '(none)'));
     assert.equal(facts.job.finished.exitCode, 0);
     assert.ok(facts.job.events > 0, 'job events must reach the renderer');
     assert.ok(facts.job.artifacts >= 1, 'the artifact list must show the render output');

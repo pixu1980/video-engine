@@ -37,8 +37,13 @@ jobs:
         run: node tools/release-check.mjs --tag "$GITHUB_REF_NAME"
 
       - name: The tree must be mergeable
+        # The same lint CI runs, built the same way: `ci.yml` creates .venv before linting, and the first release run
+        # died at exit 127 because this job did not. Dropping ruff here instead would make "mergeable" mean one thing
+        # on main and another on the tag, and the tag is the one that publishes.
         run: |
-          python -m pip install -r requirements-dev.txt
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements-dev.txt
           pnpm install --frozen-lockfile
           pnpm lint
 
