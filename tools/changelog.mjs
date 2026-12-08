@@ -70,13 +70,12 @@ function previousTag() {
 
 /** The commit range this tag covers. */
 function range() {
+  // The end is the tag when it exists and HEAD when it does not: the notes are written before the tag is cut, and a
+  // range whose end does not exist is `fatal: ambiguous argument`, which is how the 0.2.0 release found this.
   const previous = previousTag();
+  const end = tagExists() ? tag : 'HEAD';
 
-  if (previous) {
-    return `${previous}..${tag}`;
-  }
-
-  return tagExists() ? tag : 'HEAD';
+  return previous ? `${previous}..${end}` : end;
 }
 
 /** Does this commit touch CHANGELOG.md? */
