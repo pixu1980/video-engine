@@ -19,3 +19,5 @@ docs/sidecar/turn.json
 docs/sidecar/idle-state.json
 docs/sidecar/report-integrity.json
 .DS_Store
+docs/sidecar/watcher.log
+docs/sidecar/outbox.md
