@@ -36,10 +36,10 @@ export function scanSessionFiles(options = {}) {
   const maxFiles = options.maxFiles ?? MAX_SCANNED_FILES;
   const maxBytes = options.maxBytes ?? MAX_FILE_BYTES;
   const found = [];
-  let skipped = 0;
+  const skippedFiles = [];
 
   if (!dir || !fs.existsSync(dir)) {
-    return { files: [], scanned: 0, skipped: 0, truncated: false };
+    return { files: [], scanned: 0, skipped: 0, skippedFiles: [], truncated: false };
   }
 
   /** Depth-first, and it does not follow a symlinked directory: `withFileTypes` reports a link as a link. */
@@ -72,7 +72,7 @@ export function scanSessionFiles(options = {}) {
     const info = fs.statSync(file);
 
     if (info.size > maxBytes) {
-      skipped += 1;
+      skippedFiles.push(file);
       continue;
     }
 
@@ -88,7 +88,9 @@ export function scanSessionFiles(options = {}) {
   return {
     files: usable.map((entry) => entry.file),
     scanned: usable.length,
-    skipped,
-    truncated: capped || skipped > 0,
+    skipped: skippedFiles.length,
+    // The paths, not only the count: the caller logs, and a log that names no file sends the reader hunting.
+    skippedFiles,
+    truncated: capped || skippedFiles.length > 0,
   };
 }

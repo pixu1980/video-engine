@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld('shell', {
   sources: {
     fetch: (payload) => ipcRenderer.invoke('shell:source-fetch', payload),
   },
+
+  monitor: {
+    state: () => ipcRenderer.invoke('shell:monitor-state'),
+  },
   artifacts: {
     list: (slug) => ipcRenderer.invoke('shell:artifacts-list', slug),
   },

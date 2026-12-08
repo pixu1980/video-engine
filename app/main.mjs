@@ -21,6 +21,7 @@ import { resolveProject, resolveRepoFile, resolveRepoJsonUrl } from './safe-path
 import { validate } from '../schemas/validate.mjs';
 import { hardenJson } from '../schemas/harden.mjs';
 import { listProjectDirs, slugOf } from './projects.mjs';
+import { monitorState } from './monitor-state.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -458,6 +459,8 @@ function registerIpc() {
   ipcMain.handle('shell:project-write', (_event, payload) => writeProject(payload));
   ipcMain.handle('shell:project-asset', (_event, url) => readAsset(url));
   ipcMain.handle('shell:source-fetch', (_event, payload) => fetchSource(payload));
+  // One provider for monitor state: the renderer cannot fetch, so the main process computes and sends it.
+  ipcMain.handle('shell:monitor-state', () => monitorState({ sessionsDir: process.env.JSV_SESSIONS_DIR, projects: listProjects().map((entry) => entry.slug) }));
   ipcMain.handle('shell:themes', async () => {
     const { loadThemes } = await import('../engine/themes/index.js');
     const { fileURLToPath: toPath } = await import('node:url');

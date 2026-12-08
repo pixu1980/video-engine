@@ -372,8 +372,8 @@ const scanStats = { scanned: 0, capped: false, skipped: 0 };
 function sessionFiles() {
   const result = scanSessionFiles({ sessionsDir: SESS_DIR });
 
-  for (let index = 0; index < result.skipped; index += 1) {
-    console.error('[skip] session file over 32 MB');
+  for (const file of result.skippedFiles) {
+    console.error('[skip] session file over 32 MB: ' + path.relative(ROOT, file));
   }
 
   scanStats.scanned = result.scanned;

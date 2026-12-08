@@ -55,6 +55,8 @@ test('the scan stops at the cap, skips the oversize file, and says it is truncat
     assert.equal(result.files.length, 49, 'fifty slots minus the skipped file');
     assert.equal(result.scanned, 49);
     assert.equal(result.skipped, 1, 'the oversize file is skipped, not parsed');
+    assert.equal(result.skippedFiles.length, 1, 'and the path travels, so the caller can name it');
+    assert.match(path.basename(result.skippedFiles[0]), /oversize/);
     assert.equal(result.truncated, true, 'the flag is computed by the scan, not by a caller');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -62,8 +64,8 @@ test('the scan stops at the cap, skips the oversize file, and says it is truncat
 });
 
 test('an absent directory is an empty answer, not a throw', () => {
-  assert.deepEqual(scanSessionFiles({ sessionsDir: path.join(os.tmpdir(), 'jsv-none-' + Date.now()) }), { files: [], scanned: 0, skipped: 0, truncated: false });
-  assert.deepEqual(scanSessionFiles({}), { files: [], scanned: 0, skipped: 0, truncated: false });
+  assert.deepEqual(scanSessionFiles({ sessionsDir: path.join(os.tmpdir(), 'jsv-none-' + Date.now()) }), { files: [], scanned: 0, skipped: 0, skippedFiles: [], truncated: false });
+  assert.deepEqual(scanSessionFiles({}), { files: [], scanned: 0, skipped: 0, skippedFiles: [], truncated: false });
 });
 
 test('the module is pure: no environment, no logging, no policy', () => {
