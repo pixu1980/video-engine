@@ -29,6 +29,7 @@ one of them cost a batch that the rule below would have shortened.
 | privacy | [audit](../audits/privacy.md) | [review](../reviews/privacy.md) | [plan](privacy.md) | 0 | WS6 and WS7 of `_electron-app.md` |
 | security | [audit](../audits/security.md) | [review](../reviews/security.md) | [plan](security.md) | 0 | WS6 and WS7 of `_electron-app.md` |
 | oss | [audit](../audits/oss.md) | [review](../reviews/oss.md) | [plan](oss.md) | 0 | first public release and outside PRs |
+| ui | [audit](../audits/ui.md) | [review](../reviews/ui.md) | [plan](ui.md) | 9 | `_ui-monitor.md` WS1-WS6: the app shell keeps the monitor look |
 
 ## Orchestration
 
@@ -61,6 +62,7 @@ Depends on: outside-prs <- oss O2, O6
 Feeds: privacy -> WS6, WS7, WS8
 Feeds: security -> WS1, WS6, WS7
 Feeds: oss -> release, outside-prs
+Feeds: ui -> _ui-monitor.md (WS1-WS6), and the app shell gates in WS6
 Feeds: architect -> privacy, WS1-WS8
 Shared files: `dashboard/server.mjs` (privacy F1, F6, F10; security S2, S3, S8), `scripts/render.mjs` (security S3, S2), `engine/runtime.js` (architect WS1, privacy F4, security S5), `schemas/` (architect WS2, security S1), `README.md` and `package.json` (architect WS6, oss O1, O3, O4), `docs/plans/plan-of-plans.md` (all trios)
 
@@ -129,3 +131,9 @@ done
 
 - Persona trio plans stay finding checklists. They are deleted by the run that finds nothing open.
 - A product plan leaves this index when every task is done.
+
+| UI: bring the monitor look into the app shell | `_ui-monitor.md` | `planned` | 6 workstreams, 30 tasks |
+
+### WS-D - Single-document tracks
+
+- [ ] [`_ui-monitor.md`](_ui-monitor.md) - 6 workstreams, 30 tasks.
