@@ -107,7 +107,10 @@ test('the two drifts the audit measured are gone, and the extractor saw all thre
   assert.equal(STYLED.has('screen-facts'), false, 'the CSS never selected the emitted name');
   assert.equal(EMITTED.has('project-list'), false, 'the emitter was renamed to the CSS name');
   assert.ok(STYLED.has('facts') && EMITTED.has('facts'), 'facts is styled and emitted');
-  assert.ok(STYLED.has('projects') && EMITTED.has('projects'), 'projects is styled and emitted');
+  // `projects` was the flat list of slugs; the redesign replaced it with `project-cards`, and the old selector had to go
+  // with it or the gate would have reported a rule that never applies.
+  assert.ok(!STYLED.has('projects'), 'the flat list selector is gone');
+  assert.ok(STYLED.has('project-cards') && EMITTED.has('project-cards'), 'project-cards is styled and emitted');
 
   // Canaries: an extractor that finds nothing passes both assertions above for the wrong reason.
   assert.ok(STYLED.size >= 15, 'styled parts found: ' + STYLED.size);

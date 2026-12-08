@@ -183,6 +183,47 @@ function readProject(slug) {
   };
 }
 
+/** A project's own title: the brief's topic when there is one, otherwise the scenes.js first comment. */
+function readTitle(dir) {
+  try {
+    const brief = JSON.parse(fs.readFileSync(path.join(dir, 'brief.json'), 'utf8'));
+
+    if (brief?.goal?.topic) {
+      return String(brief.goal.topic).slice(0, 120);
+    }
+  } catch {
+    // no brief.json: fall through to the scene file
+  }
+
+  try {
+    const head = fs.readFileSync(path.join(dir, 'scenes.js'), 'utf8').split('\n').slice(0, 12).join(' ');
+
+    return /title:\s*'([^']+)'/.exec(head)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The rendered length, from words.json, when the project has a voice. */
+function readDuration(dir) {
+  try {
+    const words = JSON.parse(fs.readFileSync(path.join(dir, 'words.json'), 'utf8'));
+
+    return typeof words.duration === 'number' ? words.duration : null;
+  } catch {
+    return null;
+  }
+}
+
+/** mtime in milliseconds, or null. */
+function statOf(target) {
+  try {
+    return fs.statSync(target).mtimeMs;
+  } catch {
+    return null;
+  }
+}
+
 function listProjects() {
   // One scan, in app/projects.mjs (F8 / 10.2). The projection below is what this window needs: a flag per artifact
   // and the last job, not the step ladder the monitor draws.
@@ -199,6 +240,11 @@ function listProjects() {
 
       return {
         slug: slugOf(dir),
+        title: readTitle(dir) ?? slugOf(dir),
+        duration: readDuration(dir),
+        updated: statOf(path.join(dir, 'scenes.js')) ?? statOf(dir),
+        hasBrief: fs.existsSync(path.join(dir, 'brief.md')),
+        hasScript: fs.existsSync(path.join(dir, 'script.txt')),
         hasVoice: fs.existsSync(path.join(dir, 'audio', 'voice.mp3')),
         hasVideo: fs.existsSync(path.join(dir, 'out', 'video.mp4')),
         hasFinal: fs.existsSync(path.join(dir, 'out', 'final.mp4')),

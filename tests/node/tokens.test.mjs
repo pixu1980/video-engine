@@ -54,34 +54,53 @@ test('the twelve tokens exist, and the shell imports the layer', () => {
   assert.deepEqual(missing, [], 'the monitor defines these and the shell must too');
   assert.match(APP_CSS, /@import url\("\.\/styles\/_tokens\.css"\)/, 'the layer is imported');
   assert.equal((APP_CSS.match(/:root\s*\{/g) ?? []).length, 0, 'one :root block, and it is not in app.css');
-  assert.equal((TOKENS.match(/:root\s*\{/g) ?? []).length, 1);
+  // Two blocks, one per theme, and both are required: the dark one overrides the same names rather than adding a set.
+  assert.equal((TOKENS.match(/:root\s*\{/g) ?? []).length, 2, 'one :root per theme');
+  assert.match(TOKENS, /@media \(prefers-color-scheme: dark\)/, 'the dark theme follows the system, not a switch');
 });
 
-test('every colour read as text passes AA on the surface behind it', () => {
-  const background = token('bg');
+test('every colour read as text passes AA in both themes', () => {
+  // Two themes, one rule: a token that passes in light and fails in dark is half a token.
   const failures = [];
 
-  for (const name of ['fg', 'dim', 'faint']) {
-    const value = token(name);
-    const ratio = contrast(value, background);
+  for (const theme of ['light', 'dark']) {
+    const background = token('bg', theme);
 
-    if (ratio < 4.5) {
-      failures.push(name + ' ' + value + ' is ' + ratio.toFixed(2) + ':1 on ' + background);
+    for (const name of ['fg', 'dim', 'faint']) {
+      const value = token(name, theme);
+      const ratio = contrast(value, background);
+
+      if (ratio < 4.5) {
+        failures.push(theme + ' ' + name + ' ' + value + ' is ' + ratio.toFixed(2) + ':1 on ' + background);
+      }
     }
   }
 
   assert.deepEqual(failures, []);
 });
 
-test('the boundary of a control clears 3:1, and the decorative rule does not have to', () => {
-  // WCAG 1.4.11 asks 3:1 where a border is the only thing that shows a control's edge. `--line` is 1.35:1 and stays a
-  // rule between regions; `--control-line` is what an input draws with.
-  const panel = token('panel');
-  const control = contrast(token('control-line'), panel);
-  const decorative = contrast(token('line'), panel);
+test('a control boundary clears 3:1 in both themes', () => {
+  const failures = [];
 
-  assert.ok(control >= 3, '--control-line is ' + control.toFixed(2) + ':1 on the panel, and a control needs 3:1');
-  assert.ok(decorative < 3, '--line is a rule, not a boundary: ' + decorative.toFixed(2) + ':1, and it is documented as such');
+  for (const theme of ['light', 'dark']) {
+    const ratio = contrast(token('control-line', theme), token('panel', theme));
+
+    if (ratio < 3) {
+      failures.push(theme + ' control-line is ' + ratio.toFixed(2) + ':1 on the panel');
+    }
+  }
+
+  assert.deepEqual(failures, []);
+});
+
+test('the decorative rule stays below the boundary it is not', () => {
+  // WCAG 1.4.11 asks 3:1 where a border is the only thing that shows a control's edge. `--line` is a rule between
+  // regions and is allowed to be quiet; `--control-line` is the boundary, and the test above proves it clears 3:1.
+  for (const theme of ['light', 'dark']) {
+    const decorative = contrast(token('line', theme), token('panel', theme));
+
+    assert.ok(decorative < 3, theme + ' --line is ' + decorative.toFixed(2) + ':1 and is documented as decoration');
+  }
 });
 
 test('the pairs this gate cannot compute are listed with the reason', () => {

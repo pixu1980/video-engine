@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Video Engine</title>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -11,11 +11,13 @@
 <a href="#screen" data-part="skip-link">Skip to the screen</a>
 <header data-part="bar">
   <h1 data-part="heading">Video Engine</h1>
-  <p data-part="meta">Electron <span data-part="version">…</span> · <span data-part="platform">…</span></p>
   <p data-part="screen">screen: <span data-part="screen-name" aria-live="polite"></span></p>
+  <p data-part="meta">Electron <span data-part="version">…</span> · <span data-part="platform">…</span></p>
 </header>
-<nav data-part="nav" aria-label="Screens"></nav>
-<main id="screen" data-part="main" tabindex="-1"></main>
+<div data-part="layout">
+  <nav data-part="nav" aria-label="Screens"></nav>
+  <main id="screen" data-part="main" tabindex="-1"></main>
+</div>
 <script src="app.js" type="module"></script>
 </body>
 </html>

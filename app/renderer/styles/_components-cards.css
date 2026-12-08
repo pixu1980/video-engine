@@ -1,0 +1,92 @@
+/* Cards: one project per card, the facts that decide what to open, and the detail pane beside the list. */
+@layer components {
+  [data-part="project-cards"] {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-part="project-cards"] button {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 100%;
+    padding: var(--space-4);
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    box-shadow: var(--shadow-1);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  [data-part="project-cards"] button:hover {
+    border-color: var(--control-line);
+  }
+
+  [data-part="project-cards"] button[aria-pressed="true"] {
+    border-color: var(--acc);
+    box-shadow: 0 0 0 1px var(--acc);
+  }
+
+  [data-part="card-title"] {
+    font-size: var(--text-l);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  [data-part="card-slug"],
+  [data-part="card-meta"] {
+    color: var(--dim);
+    font-size: var(--text-s);
+  }
+
+  [data-part="card-slug"] {
+    font-family: var(--mono);
+  }
+
+  [data-part="chips"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-part="chip"] {
+    padding: 2px var(--space-2);
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--dim);
+    font-size: var(--text-xs);
+  }
+
+  [data-part="chip"][data-state="ok"] {
+    color: var(--ok);
+  }
+
+  [data-part="chip"][data-state="run"] {
+    color: var(--run);
+  }
+
+  [data-part="detail"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+  }
+
+  [data-part="detail"] [data-part="heading"] {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+}

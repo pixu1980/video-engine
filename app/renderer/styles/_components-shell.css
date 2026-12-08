@@ -1,30 +1,89 @@
-/* Component layer: every rule selects a data-part, never a class (plan: zero CSS classes). */
+/* The shell: a header, a sidebar of screens and a main region that takes the rest (owner's redesign). */
 @layer components {
   [data-part="shell"] {
     display: flex;
     flex-direction: column;
     min-height: 100%;
+    background: var(--bg);
   }
 
   [data-part="bar"] {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 20px;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    background: var(--panel);
     border-bottom: 1px solid var(--line);
   }
 
+  [data-part="bar"] [data-part="heading"] {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
 
-
+  [data-part="screen"],
   [data-part="meta"] {
     margin: 0;
     color: var(--dim);
+    font-size: var(--text-s);
+  }
+
+  [data-part="meta"] {
+    margin-left: auto;
+    font-family: var(--mono);
+  }
+
+  [data-part="layout"] {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-part="nav"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 208px;
+    flex: 0 0 208px;
+    padding: var(--space-3);
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+  }
+
+  [data-part="nav"] button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: transparent;
+    color: var(--fg);
+    border: 0;
+    border-radius: var(--radius-1);
+    font: inherit;
+    font-size: var(--text-m);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  [data-part="nav"] button:hover {
+    background: var(--panel-2);
+  }
+
+  [data-part="nav"] button[aria-current="page"] {
+    background: var(--panel-2);
+    box-shadow: inset 2px 0 0 var(--acc);
+    font-weight: 600;
   }
 
   [data-part="main"] {
     display: flex;
     flex: 1;
-    padding: 32px 20px;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    padding: var(--space-6);
+    overflow: auto;
   }
 }

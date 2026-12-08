@@ -38,15 +38,6 @@
     color: var(--fg);
   }
 
-  [data-part="projects"] {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0;
-    padding-left: 18px;
-    color: var(--dim);
-  }
-
   [data-part="facts"] dt {
     color: var(--dim);
   }
