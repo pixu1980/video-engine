@@ -604,6 +604,8 @@ async function runGate(window, options = {}) {
           }
 
           out.events.push(payload.event.event);
+          out.detail = out.detail ?? [];
+          out.detail.push({ event: payload.event.event, level: payload.event.level ?? null, message: String(payload.event.message ?? payload.event.state ?? '').slice(0, 200) });
 
           if (payload.event.event === 'job.log') {
             out.log.push(String(payload.event.message).slice(0, 120));

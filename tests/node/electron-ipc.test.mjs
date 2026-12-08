@@ -131,11 +131,11 @@ test('a job started from the renderer runs through jobrun and reports events', {
     assert.ok(facts.job, 'the job branch must run');
     // A test whose failure says only 'error' !== 'done' costs a round trip to the runner every time. The child's last
     // stderr lines are the cause, so they travel with the assertion.
-    // `out.log` carries every job.log line the renderer received, stdout and stderr alike, clipped to 120 characters
-    // by the self check. The last six are the cause; without them the message says only that something failed.
-    const tail = (facts.job.log ?? []).slice(-6);
+    // Every event the renderer collected, in order, with its payload: the counts say a job failed, the events say
+    // where. A tail of the last six was still a summary, and a summary of nothing is the message this replaces.
+    const transcript = (facts.detail ?? []).map((entry, index) => index + '. ' + entry.event + (entry.message ? ': ' + entry.message : '')).join('\n');
 
-    assert.equal(facts.job.finished.state, 'done', JSON.stringify(facts.job) + '\nlog tail:\n' + (tail.join('\n') || '(none)'));
+    assert.equal(facts.job.finished.state, 'done', JSON.stringify(facts.job) + '\nevents (' + (facts.detail ?? []).length + '):\n' + (transcript || '(none)'));
     assert.equal(facts.job.finished.exitCode, 0);
     assert.ok(facts.job.events > 0, 'job events must reach the renderer');
     assert.ok(facts.job.artifacts >= 1, 'the artifact list must show the render output');
