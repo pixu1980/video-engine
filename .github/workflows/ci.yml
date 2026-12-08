@@ -151,7 +151,15 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        # Two package managers because the matrix is two operating systems: apt-get does not exist on macOS, and the
+        # first run said so in one line (`sudo: apt-get: command not found`). ffmpeg is already present on the macOS
+        # runners, so brew is only a fallback.
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            command -v ffmpeg >/dev/null || brew install ffmpeg
+          else
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
 
       - name: One still render, to prove the engine still paints
         run: node scripts/render.mjs examples/mindmap --still 4 --scale 0.25
