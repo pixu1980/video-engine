@@ -1,0 +1,24 @@
+/* Utility layer: the few rules that are not about one component. Empty until something earns it: a utility layer
+ * with rules nobody uses is the same debt as a token with no consumer. */
+@layer utilities {
+  [data-part="skip-link"] {
+    position: absolute;
+    left: -9999px;
+    padding: 8px 12px;
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+  }
+
+  [data-part="skip-link"]:focus-visible {
+    left: 12px;
+    top: 12px;
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,56 @@
+/* Media: thumbnails and the artifact grid a review screen shows. */
+@layer components {
+  [data-part="thumbs"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  [data-part="thumbs"] img {
+    width: 320px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  [data-part="screen-status"],
+  [data-part="screen-error"] {
+    margin: 0;
+    color: var(--accent);
+  }
+
+  [data-part="screen-error"] {
+    color: var(--bad, #ff6b6b);
+  }
+
+  [data-part="screen-panel"] button,
+  [data-part="main"] button {
+    padding: 6px 12px;
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-part="summary"] {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  [data-part="projects"] {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+    color: var(--dim);
+  }
+
+  [data-part="facts"] dt {
+    color: var(--dim);
+  }
+
+  [data-part="facts"] dd {
+    margin: 0 16px 0 0;
+  }
+}

@@ -1,0 +1,54 @@
+/* Forms, job events, artifacts and lists: the parts that take input or show output. */
+@layer components {
+  [data-part="form"] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 520px;
+  }
+
+  [data-part="field"] {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  [data-part="field"] span {
+    color: var(--dim);
+  }
+
+  [data-part="field"] input,
+  [data-part="args"],
+  [data-part="stage"] {
+    padding: 6px 8px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    font: inherit;
+  }
+
+  [data-part="block"] {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  [data-part="block"] input {
+    flex: 1;
+    padding: 6px 8px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    font: inherit;
+  }
+
+  [data-part="job-events"],
+  [data-part="artifact-list"] {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 20px;
+    color: var(--dim);
+  }
+}

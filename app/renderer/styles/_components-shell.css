@@ -1,0 +1,30 @@
+/* Component layer: every rule selects a data-part, never a class (plan: zero CSS classes). */
+@layer components {
+  [data-part="shell"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  [data-part="bar"] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+
+
+  [data-part="meta"] {
+    margin: 0;
+    color: var(--dim);
+  }
+
+  [data-part="main"] {
+    display: flex;
+    flex: 1;
+    padding: 32px 20px;
+  }
+}

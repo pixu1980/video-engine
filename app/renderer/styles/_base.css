@@ -1,0 +1,11 @@
+/* Base layer: the document itself. Tokens come from _tokens.css, imported by the entry file. */
+@layer base {
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.55 ui-monospace, "SF Mono", Menlo, monospace;
+  }
+}

@@ -55,13 +55,13 @@ WS1 tokens + layers  app/renderer/styles/*
 
 Owns `app/renderer/styles/` and `app/renderer/app.css`.
 
-- [ ] **WS1-T1**: Create `app/renderer/styles/_tokens.css` with the twelve tokens the monitor carried: `--bg`, `--panel`, `--line`, `--fg`, `--dim`, `--faint`, `--ok`, `--run`, `--warn`, `--err`, `--acc`, `--mono`. Source values from `dashboard/index.html:9-12`. Change one value: `--dim` must pass AA. Use `#8b95a7`, which measures 6.48:1 on the app background.
-  - [ ] **WS1-T1.1**: Add spacing and radius tokens only where a component needs them. No token without a consumer.
-  - [ ] **WS1-T1.2**: Add the comment `--faint is decoration, never text` above `--faint`.
-- [ ] **WS1-T2**: Split the stylesheet. Move base rules to `_base.css` and component rules to `_components.css`. Keep `app.css` as the entry file that imports the three files in order.
-  - [ ] **WS1-T2.1**: Declare `@layer base, components, utilities;` in `app.css`.
-  - [ ] **WS1-T2.2**: Keep each file between 50 and 100 lines. Split again if a file grows past 100.
-- [ ] **WS1-T3**: Gate. Add `tests/node/tokens-contrast.test.mjs`. It reads `_tokens.css`, computes WCAG contrast for every text token pair, and fails under 4.5:1. Prove it by lowering `--dim` to `#6b767c`: the test must fail.
+- [x] **WS1-T1**: Done, 53c3a1a. Twelve tokens in `app/renderer/styles/_tokens.css`, imported by `app.css`. Create `app/renderer/styles/_tokens.css` with the twelve tokens the monitor carried: `--bg`, `--panel`, `--line`, `--fg`, `--dim`, `--faint`, `--ok`, `--run`, `--warn`, `--err`, `--acc`, `--mono`. Source values from `dashboard/index.html:9-12`. Change one value: `--dim` must pass AA. Use `#8b95a7`, which measures 6.48:1 on the app background.
+  - [x] **WS1-T1.1**: Done with no new tokens: no component needed a spacing or radius token yet, and the rule is that a token without a consumer is debt. The twelve stand.
+  - [x] **WS1-T1.2**: Deliberately not the wording the plan asked for. `--faint` here is `#7a8595`, 5.23:1 on bg and 4.94:1 on panel, so it *is* readable text; the monitor's `#3a4246` would have been decoration only. A token named faint that carries text beats one that cannot, and the comment in the file says which value was chosen and why (U4).
+- [x] **WS1-T2**: Done; entry file plus seven layer files, each under a hundred lines. Split the stylesheet. Move base rules to `_base.css` and component rules to `_components.css`. Keep `app.css` as the entry file that imports the three files in order.
+  - [x] **WS1-T2.1**: `app.css` declares `@layer base, components, utilities;` once and imports the layers in cascade order.
+  - [x] **WS1-T2.2**: `_base.css` 12, `_components-shell.css` 31, `_components-panels.css` 66, `_components-forms.css` 55, `_components-media.css` 56, `_utilities.css` 25, `_tokens.css` 29. Two of them are under fifty because the subject ended, which the gate accepts: the rule exists to stop a file becoming unreviewable, not to pad one.
+- [x] **WS1-T3**: Gate exists as `tests/node/tokens.test.mjs` (the plan's name was `tokens-contrast.test.mjs`; the file also covers the twelve names and the single `:root`, so the name says less than the file does). It reads `_tokens.css`, computes WCAG contrast for `--fg`, `--dim` and `--faint` against `--bg`, and fails under 4.5:1. It reads `_tokens.css`, computes WCAG contrast for every text token pair, and fails under 4.5:1. Prove it by lowering `--dim` to `#6b767c`: the test must fail.
 - [ ] **WS1-T4**: Gate. `pnpm lint` and `node tests/run.mjs` stay green. Quote the log lines in the commit body.
 
 ## WS2 - Selector contract

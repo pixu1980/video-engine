@@ -1,0 +1,66 @@
+/* Panels: the surface a screen draws in, its heading and its status lines. */
+@layer components {
+
+  [data-part="heading"] {
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  [data-part="meta"] {
+    color: var(--dim);
+  }
+
+  [data-part="body"] {
+    margin: 0;
+    color: var(--dim);
+  }
+
+  [data-part="facts"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+  }
+
+  [data-part="nav"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  [data-part="nav"] button {
+    padding: 6px 14px;
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-part="nav"] button:disabled {
+    border-color: var(--accent);
+    color: var(--accent);
+    cursor: default;
+  }
+
+  [data-part="screen-panel"] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  [data-part="screen-panel"] h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+}
