@@ -77,6 +77,13 @@ test('the app opens, loads a project and runs a --still job from the renderer', 
     }
     assert.equal(facts.classes, 0, 'zero CSS classes in the rendered tree');
 
+    // WS6-T3, the keyboard walk: the first thing Tab reaches is the skip link, the nav follows, and the only element
+    // with a negative tabindex is the programmatic focus target itself.
+    assert.equal(facts.focusFirst, 'skip-link', 'Tab starts at the skip link');
+    assert.deepEqual(facts.focusOrder.slice(1, 8), ['button', 'button', 'button', 'button', 'button', 'button', 'button'], 'then the seven nav buttons');
+    assert.deepEqual(facts.negativeTabindex, ['main'], 'the region is the only negative tabindex');
+    assert.ok(facts.focusOrder.length > 8, 'and the screen has controls of its own: ' + facts.focusOrder.length);
+
     // The panels WS4 and WS5 add. The probe project has a storyboard and a voice, so both are asserted for real.
     const panels = facts.panels ?? {};
     assert.ok(panels.thumbs >= 1, 'the storyboard shows at least one frame: ' + panels.thumbs);

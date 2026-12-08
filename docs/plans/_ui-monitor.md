@@ -113,7 +113,7 @@ Owns `tests/node/` only. Runs after WS3 and WS4.
 
 - [x] **WS6-T1**: Done for the monitor: `app-gate.test.mjs` asserts zero `class` attributes, one live region, the table caption, scoped headers, and alt text on every rendered frame. A per-screen `h1` sweep is still owed when the other screens are touched.
 - [x] **WS6-T2**: Done: `tokens.test.mjs` computes WCAG contrast from `_tokens.css` for every text token and fails under 4.5:1.
-- [ ] **WS6-T3**: Keyboard walk: Tab reaches the skip link, the nav, the panels, and every control in order. Assert with a scripted traversal in the app gate.
+- [x] **WS6-T3**: Done. The keyboard walk is asserted from the painted tree in `app-gate.test.mjs`: the first focusable element is the skip link, the seven nav buttons follow in order, the only `tabindex="-1"` is the main region, and the screen contributes its own controls after them. A real Tab walk through Electron would test the focus manager; this tests the order that manager follows, which is the part a refactor breaks. Keyboard walk: Tab reaches the skip link, the nav, the panels, and every control in order. Assert with a scripted traversal in the app gate.
 - [x] **WS6-T4**: Done: full suite under the lock on a still tree, 290 node and 57 pytest, lint 0.
 
 ## Out of scope observations

@@ -764,6 +764,13 @@ async function runGate(window, options = {}) {
             imgsWithAlt: [...monitorTable.querySelectorAll('img')].filter((img) => (img.getAttribute('alt') ?? '').trim().length > 0).length,
           }
         : { panel: Boolean(document.querySelector('[data-part="screen-panel"]')), table: false, captions: 0, headers: 0, rowHeaders: 0, images: 0, imgsWithAlt: 0 };
+      // The keyboard walk, as a contract rather than a manual test: the order a Tab key follows is the DOM order of
+      // what can take focus. The skip link comes first, the nav after it, then the screen's own controls.
+      const FOCUSABLE = 'a[href], button, input, select, textarea, audio[controls], [tabindex]:not([tabindex="-1"])';
+      const focusables = [...document.querySelectorAll(FOCUSABLE)];
+      out.focusOrder = focusables.map((node) => node.getAttribute('data-part') || node.tagName.toLowerCase());
+      out.focusFirst = out.focusOrder[0] ?? null;
+      out.negativeTabindex = [...document.querySelectorAll('[tabindex="-1"]')].map((node) => node.getAttribute('data-part'));
       out.classes = document.querySelectorAll('[class]').length;
       out.liveRegions = document.querySelectorAll('[aria-live]').length;
       // The panels WS4 and WS5 add: the storyboard frames, the voice, and the three controls.
