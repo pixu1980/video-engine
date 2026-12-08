@@ -42,7 +42,14 @@ async function show(index) {
   main.replaceChildren(el('p', { text: 'loading...' }));
 
   try {
-    const unsubscribe = await SCREENS[index].mount(main, { shell, state });
+    // `go` lets a screen open another one: a thumbnail belongs to Review, and a person who clicks it expects to land
+    // there rather than to be told to navigate themselves.
+    const go = (title) => {
+      const target = SCREENS.findIndex((screen) => screen.title === title);
+
+      return target >= 0 ? show(target) : Promise.resolve();
+    };
+    const unsubscribe = await SCREENS[index].mount(main, { shell, state, go });
 
     if (typeof unsubscribe === 'function') {
       unmounts.push(unsubscribe);

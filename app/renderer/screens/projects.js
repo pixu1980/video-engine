@@ -50,6 +50,46 @@ function chips(project) {
   return list;
 }
 
+/** The first picture a project has: the contact sheet, or the first still. Null when it has none. */
+function previewOf(project) {
+  if (project.preview) {
+    return project.preview;
+  }
+
+  return null;
+}
+
+/** A thumbnail that opens Review, or a placeholder that says why there is none. */
+async function thumb(shell, project, onPreview) {
+  const relative = previewOf(project);
+
+  if (!relative) {
+    // The English promos were never rendered to stills, and an empty box would read as a broken app rather than as a
+    // project without a preview. The sentence names the reason and the button that fixes it.
+    return el('div', { part: 'thumb-missing' }, [
+      el('span', { text: 'No preview yet' }),
+      el('span', { part: 'thumb-hint', text: 'render stills to see one' }),
+    ]);
+  }
+
+  try {
+    const src = await shell.projects.media({ slug: project.slug, relative });
+    const image = el('img', {
+      attrs: { src, alt: project.title + ': preview of the storyboard', loading: 'lazy', 'data-part': 'thumb-image' },
+    });
+    const open = el('button', { attrs: { type: 'button', 'data-part': 'thumb', 'aria-label': 'Open ' + project.title + ' in Review' } }, [image]);
+
+    open.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onPreview(project.slug);
+    });
+
+    return open;
+  } catch {
+    return el('div', { part: 'thumb-missing' }, [el('span', { text: 'Preview unavailable' })]);
+  }
+}
+
 /** One project, as a card that opens it. */
 function card(project, onOpen, selected) {
   const open = el('button', { attrs: { type: 'button', 'data-slug': project.slug, 'aria-pressed': String(selected) } }, [
@@ -61,22 +101,41 @@ function card(project, onOpen, selected) {
 
   open.addEventListener('click', () => onOpen(project.slug));
 
-  return el('li', {}, [open]);
+  const item = el('li', {}, [open]);
+
+  return { item, open: () => open, project };
 }
 
 export async function mount(root, api) {
-  const { shell, state } = api;
+  const { shell, state, go } = api;
   const projects = await shell.projects.list();
   const filter = el('input', { attrs: { type: 'search', id: 'project-filter', placeholder: 'Filter projects' } });
   const list = el('ul', { part: 'project-cards' });
-  const draw = () => {
-    const needle = filter.value.trim().toLowerCase();
-    const shown = projects.filter((project) => !needle || (project.title + ' ' + project.slug).toLowerCase().includes(needle));
 
-    list.replaceChildren(...shown.map((project) => card(project, open, project.slug === state.slug)));
+  const openInReview = (slug) => {
+    state.slug = slug;
+
+    // The thumbnail belongs to Review: that is the screen that shows the stills, the QA and the artifacts.
+    return go ? go('Review') : Promise.resolve();
   };
 
-  const open = (slug) => {
+  const draw = async () => {
+    const needle = filter.value.trim().toLowerCase();
+    const shown = projects.filter((project) => !needle || (project.title + ' ' + project.slug).toLowerCase().includes(needle));
+    const items = [];
+
+    for (const project of shown) {
+      const built = card(project, select, project.slug === state.slug);
+      const picture = await thumb(shell, project, openInReview);
+
+      built.item.prepend(picture);
+      items.push(built.item);
+    }
+
+    list.replaceChildren(...items);
+  };
+
+  const select = (slug) => {
     state.slug = slug;
     draw();
     detail();
@@ -96,10 +155,13 @@ export async function mount(root, api) {
       el('h2', { part: 'heading', text: project.title }),
       el('p', { part: 'card-meta', text: project.slug + ' · ' + length(project.duration) + ' · updated ' + when(project.updated) }),
       chips(project),
+      el('p', { part: 'body', text: 'Open the preview to see this project in Review, or press Render to make one.' }),
     );
   };
 
-  filter.addEventListener('input', draw);
+  filter.addEventListener('input', () => {
+    draw();
+  });
 
   root.replaceChildren(
     el('section', { attrs: { 'data-part': 'screen-panel' } }, [
@@ -110,6 +172,6 @@ export async function mount(root, api) {
     detailPane,
   );
 
-  draw();
+  await draw();
   detail();
 }

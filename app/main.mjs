@@ -204,6 +204,25 @@ function readTitle(dir) {
   }
 }
 
+/** The picture that represents a project: its contact sheet, or its first still, as a path inside the project. */
+function previewOf(dir) {
+  const candidates = ['storyboard/_board.png', 'storyboard/_sheet.png'];
+
+  for (const name of candidates) {
+    if (fs.existsSync(path.join(dir, name))) {
+      return name;
+    }
+  }
+
+  try {
+    const still = fs.readdirSync(path.join(dir, 'out', 'stills')).filter((name) => name.endsWith('.png')).sort()[0];
+
+    return still ? 'out/stills/' + still : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The rendered length, from words.json, when the project has a voice. */
 function readDuration(dir) {
   try {
@@ -243,6 +262,7 @@ function listProjects() {
         title: readTitle(dir) ?? slugOf(dir),
         duration: readDuration(dir),
         updated: statOf(path.join(dir, 'scenes.js')) ?? statOf(dir),
+        preview: previewOf(dir),
         hasBrief: fs.existsSync(path.join(dir, 'brief.md')),
         hasScript: fs.existsSync(path.join(dir, 'script.txt')),
         hasVoice: fs.existsSync(path.join(dir, 'audio', 'voice.mp3')),
