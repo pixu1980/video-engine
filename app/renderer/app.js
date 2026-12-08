@@ -65,8 +65,6 @@ async function show(index) {
     } else {
       current.removeAttribute('aria-current');
     }
-
-    current.removeAttribute('disabled');
   }
 
   // The screen is announced by the live region and reachable by the keyboard: focus moves to the region itself, not to

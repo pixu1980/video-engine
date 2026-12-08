@@ -47,3 +47,12 @@ test('the focus ring exists, uses the accent token, and is two pixels offset', (
   assert.match(UTILITIES, /:focus-visible\s*\{[\s\S]*?outline:\s*2px solid var\(--acc\)/, 'the ring paints from a token');
   assert.match(UTILITIES, /:focus-visible\s*\{[\s\S]*?outline-offset:\s*2px/);
 });
+
+test('no disabled state survives on the nav: nothing sets it, and no rule styles it', () => {
+  const APP = fs.readFileSync(path.join(ROOT, 'app', 'renderer', 'app.js'), 'utf8');
+  const PANELS = fs.readFileSync(path.join(ROOT, 'app', 'renderer', 'styles', '_components-panels.css'), 'utf8');
+
+  // The comment above the nav explains why `disabled` was wrong; the code must not touch it, so match the calls.
+  assert.doesNotMatch(APP, /\.disabled\s*=|Attribute\('disabled'/, 'the shell never touches a disabled attribute');
+  assert.doesNotMatch(PANELS, /button:disabled/, 'and no rule styles a state nobody produces');
+});

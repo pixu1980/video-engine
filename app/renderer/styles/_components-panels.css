@@ -42,12 +42,6 @@
     cursor: pointer;
   }
 
-  [data-part="nav"] button:disabled {
-    border-color: var(--accent);
-    color: var(--accent);
-    cursor: default;
-  }
-
   [data-part="screen-panel"] {
     display: flex;
     flex-direction: column;
