@@ -695,7 +695,15 @@ async function runIpc(window, options = {}) {
           }, 100);
         });
 
-        out.job = { pid: started.pid, finished, events: events.length, artifacts: (await shell.artifacts.list(slug)).length };
+        // The events themselves, not only their count: a failed job whose message is a number sends the next person
+        // to the runner for a round trip it did not need.
+        out.job = {
+          pid: started.pid,
+          finished,
+          events: events.length,
+          detail: events.map((entry) => ({ event: entry.event, level: entry.level ?? null, message: String(entry.message ?? entry.state ?? '').slice(0, 200) })),
+          artifacts: (await shell.artifacts.list(slug)).length,
+        };
       } finally {
         off();
       }

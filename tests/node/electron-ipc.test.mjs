@@ -133,7 +133,7 @@ test('a job started from the renderer runs through jobrun and reports events', {
     // stderr lines are the cause, so they travel with the assertion.
     // Every event the renderer collected, in order, with its payload: the counts say a job failed, the events say
     // where. A tail of the last six was still a summary, and a summary of nothing is the message this replaces.
-    const transcript = (facts.detail ?? []).map((entry, index) => index + '. ' + entry.event + (entry.message ? ': ' + entry.message : '')).join('\n');
+    const transcript = (facts.job.detail ?? []).map((entry, index) => index + '. ' + entry.event + (entry.message ? ': ' + entry.message : '')).join('\n');
 
     assert.equal(facts.job.finished.state, 'done', JSON.stringify(facts.job) + '\nevents (' + (facts.detail ?? []).length + '):\n' + (transcript || '(none)'));
     assert.equal(facts.job.finished.exitCode, 0);
