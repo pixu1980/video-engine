@@ -13,7 +13,7 @@ export const title = 'Projects';
 export async function mount(root, api) {
   const { shell, state } = api;
   const projects = await shell.projects.list();
-  const list = el('ul', { part: 'project-list' });
+  const list = el('ul', { part: 'projects' });
 
   for (const project of projects) {
     const item = el('li');

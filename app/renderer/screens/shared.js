@@ -55,7 +55,9 @@ export function panel(title, children) {
 
 /** A key/value list rendered as a definition list. */
 export function facts(entries) {
-  const list = el('dl', { part: 'screen-facts' });
+  // `facts`, not `screen-facts`: the CSS is the contract's home, and the screen a part belongs to is already said by
+  // the enclosing [data-part="screen-panel"]. One name per component, and the emitters follow it.
+  const list = el('dl', { part: 'facts' });
 
   for (const [key, value] of entries) {
     list.append(el('dt', { text: key }), el('dd', { text: value }));

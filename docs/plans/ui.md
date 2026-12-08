@@ -34,7 +34,7 @@ Shared files: -
   - [x] **WS1-T1.1 - 1.1**: Add the seven missing tokens to `app/renderer/styles/_tokens.css`: --faint --ok --run --warn --err --acc --mono.
   - [x] **WS1-T1.2 - 1.2**: Set the legacy look values for the panel scale, and raise --dim to a value that passes AA (see U4).
   - [x] **WS1-T1.3 - 1.3**: Import the token file from `app/renderer/app.css` and keep one :root block.
-- [ ] **WS1-T2 - Step 2 - U2 (high)**: Two components are unstyled. The CSS selects data-part values the JS never emits: facts vs screen-facts, projects vs project-list. A dead selector card-unused stays.
+- [x] **WS1-T2 - Step 2 - U2 (high)**: Closed by the renames and `tests/node/data-part-contract.test.mjs`. The gate found **eight** parts beyond the two the audit measured: three styled with no emitter (`body`, `summary`, `skip-link`) and five emitted with no rule (`blocks`, `claim-list`, `qa-failures`, `source-meta`, `source-review`). They are listed in the gate as `PENDING`, each naming WS4 or WS3 as its owner, so the debt is measured rather than hidden. Two components are unstyled. The CSS selects data-part values the JS never emits: facts vs screen-facts, projects vs project-list. A dead selector card-unused stays.
   - [ ] **WS1-T2.1 - 2.1**: Align the emitters and the selectors on one name per component; pick the data-part name from rule-styleguide-naming.
   - [ ] **WS1-T2.2 - 2.2**: Delete [data-part="card-unused"].
   - [ ] **WS1-T2.3 - 2.3**: Add a gate `tests/node/data-part-contract.test.mjs`: every data-part in the CSS is emitted by the JS or present in index.html, and the reverse.

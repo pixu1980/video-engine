@@ -68,9 +68,9 @@ Owns `app/renderer/styles/` and `app/renderer/app.css`.
 
 Owns `app/renderer/screens/shared.js` and `tests/node/data-part-contract.test.mjs`. Runs after WS1.
 
-- [ ] **WS2-T1**: Fix the two drifts. `shared.js:58` emits `screen-facts` while the CSS selects `facts`: keep `facts` in both. `projects.js:16` emits `project-list` while the CSS selects `projects`: keep `projects` in both.
-- [ ] **WS2-T2**: Delete the dead selector `[data-part="card-unused"]`.
-- [ ] **WS2-T3**: Add `tests/node/data-part-contract.test.mjs`. It collects every `data-part` value in the CSS, in the screen modules, and in `app/renderer/index.html`. It fails on a CSS value no file emits, and on a value no CSS styles unless it is in a short allowlist with a reason.
+- [x] **WS2-T1**: Done. The name chosen is the **CSS** one: `facts` and `projects`, because the stylesheet is the contract's home and the screen a part belongs to is already said by the enclosing `[data-part="screen-panel"]`. Both emitters follow it. Fix the two drifts. `shared.js:58` emits `screen-facts` while the CSS selects `facts`: keep `facts` in both. `projects.js:16` emits `project-list` while the CSS selects `projects`: keep `projects` in both.
+- [x] **WS2-T2**: Done with the WS1 split: the dead `card-unused` rule left with the file it was in, and the gate refuses its return. Delete the dead selector `[data-part="card-unused"]`.
+- [x] **WS2-T3**: Done: `tests/node/data-part-contract.test.mjs`, four cases, three homes (`_*.css`, the screens, and `index.html` as a source in its own right). Proven in a throwaway worktree by renaming `facts` back to `screen-facts`: 3 of 4 cases fail, naming the part. Add `tests/node/data-part-contract.test.mjs`. It collects every `data-part` value in the CSS, in the screen modules, and in `app/renderer/index.html`. It fails on a CSS value no file emits, and on a value no CSS styles unless it is in a short allowlist with a reason.
 - [ ] **WS2-T4**: Prove the gate. Rename one emitted part in a scratch worktree: the test must name the file and the value.
 
 ## WS3 - Navigation and shell accessibility
