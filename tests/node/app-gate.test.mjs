@@ -76,6 +76,9 @@ test('the app opens, loads a project and runs a --still job from the renderer', 
       assert.ok(facts.monitor.headers >= 4, 'every column header carries a scope: ' + facts.monitor.headers);
     }
     assert.equal(facts.classes, 0, 'zero CSS classes in the rendered tree');
+    // The h1 sweep WS6-T1 leaves open: one h1 for the whole shell, and each screen comes in at h2 beneath it.
+    assert.equal(facts.headings.h1, 1, 'exactly one h1 in the document');
+    assert.ok(facts.headings.h2 >= 1, 'and the screen has its own heading below it');
 
     // WS6-T3, the keyboard walk: the first thing Tab reaches is the skip link, the nav follows, and the only element
     // with a negative tabindex is the programmatic focus target itself.

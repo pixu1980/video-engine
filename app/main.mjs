@@ -771,6 +771,7 @@ async function runGate(window, options = {}) {
       out.focusOrder = focusables.map((node) => node.getAttribute('data-part') || node.tagName.toLowerCase());
       out.focusFirst = out.focusOrder[0] ?? null;
       out.negativeTabindex = [...document.querySelectorAll('[tabindex="-1"]')].map((node) => node.getAttribute('data-part'));
+      out.headings = { h1: document.querySelectorAll('h1').length, h2: document.querySelectorAll('h2').length };
       out.classes = document.querySelectorAll('[class]').length;
       out.liveRegions = document.querySelectorAll('[aria-live]').length;
       // The panels WS4 and WS5 add: the storyboard frames, the voice, and the three controls.

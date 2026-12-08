@@ -73,6 +73,31 @@ test('every colour read as text passes AA on the surface behind it', () => {
   assert.deepEqual(failures, []);
 });
 
+test('the boundary of a control clears 3:1, and the decorative rule does not have to', () => {
+  // WCAG 1.4.11 asks 3:1 where a border is the only thing that shows a control's edge. `--line` is 1.35:1 and stays a
+  // rule between regions; `--control-line` is what an input draws with.
+  const panel = token('panel');
+  const control = contrast(token('control-line'), panel);
+  const decorative = contrast(token('line'), panel);
+
+  assert.ok(control >= 3, '--control-line is ' + control.toFixed(2) + ':1 on the panel, and a control needs 3:1');
+  assert.ok(decorative < 3, '--line is a rule, not a boundary: ' + decorative.toFixed(2) + ':1, and it is documented as such');
+});
+
+test('the pairs this gate cannot compute are listed with the reason', () => {
+  // A contrast rule that measures only what it can see is honest only if it says what it cannot see. These are the
+  // pairs that depend on a painted surface rather than on two tokens.
+  const NOT_COMPUTABLE = [
+    ['focus ring against the panel behind it', 'the ring is drawn by the platform, offset by 2px, so its backdrop is the element it surrounds'],
+    ['text over a data: URL image', 'the thumbnail decides its own background; the caption sits on the panel, which is measured'],
+    ['the audio control against its container', 'the native widget paints its own chrome; only its border is ours, and it is measured'],
+    ['the disabled nav state', 'disabled controls are exempt from 1.4.11, and the shell no longer ships one'],
+  ];
+
+  assert.equal(NOT_COMPUTABLE.length, 4, 'the list is the measurement: when a pair moves out of it, the count moves with it');
+  assert.ok(NOT_COMPUTABLE.every(([pair, reason]) => pair.length > 0 && reason.length > 20), 'every entry says what and why');
+});
+
 test('the semantic scale is one colour per state, and none of them is a bare literal elsewhere', () => {
   for (const name of ['ok', 'run', 'warn', 'err', 'acc']) {
     assert.match(token(name), /^#[0-9a-f]{6}$/, name + ' is a hex colour');

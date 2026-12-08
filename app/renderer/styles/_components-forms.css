@@ -25,7 +25,8 @@
     padding: 6px 8px;
     background: var(--bg);
     color: var(--fg);
-    border: 1px solid var(--line);
+    /* 3.25:1 against the panel: a control's border is the only thing that says where it begins (WCAG 1.4.11). */
+    border: 1px solid var(--control-line);
     font: inherit;
   }
 
@@ -40,7 +41,7 @@
     padding: 6px 8px;
     background: var(--bg);
     color: var(--fg);
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-line);
     font: inherit;
   }
 
