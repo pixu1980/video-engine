@@ -36,6 +36,10 @@ jobs:
       - name: The tag must agree with package.json
         run: node tools/release-check.mjs --tag "$GITHUB_REF_NAME"
 
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+
       - name: The tree must be mergeable
         # The same lint CI runs, built the same way: `ci.yml` creates .venv before linting, and the first release run
         # died at exit 127 because this job did not. Dropping ruff here instead would make "mergeable" mean one thing

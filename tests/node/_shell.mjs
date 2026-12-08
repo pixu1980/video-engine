@@ -12,11 +12,16 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ELECTRON = path.join(ROOT, 'node_modules', '.bin', 'electron');
+/** Linux on CI has no root-owned chrome-sandbox setuid helper, so Electron aborts before it paints. One place decides
+ *  it, so a new app test cannot reintroduce the failure by spawning Electron its own way. */
+export const APP_ARGS = process.platform === 'linux' && process.env.CI ? ['--no-sandbox', '.'] : ['.'];
+/** The environment the same decision implies, for helpers that use execFileSync. */
+export const APP_ENV = process.platform === 'linux' && process.env.CI ? { ELECTRON_DISABLE_SANDBOX: '1' } : {};
 
 /** Start the shell with the given environment; resolve with its parsed JSON line. */
 export function runShell({ env = {}, timeout = 150000, expect = null } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(ELECTRON, ['.'], {
+    const child = spawn(ELECTRON, [...APP_ARGS], {
       cwd: ROOT,
       env: { ...process.env, ...env },
       stdio: ['ignore', 'pipe', 'pipe'],

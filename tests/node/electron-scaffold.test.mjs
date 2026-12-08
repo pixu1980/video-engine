@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { APP_ARGS, APP_ENV } from './_shell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...parts) => fs.readFileSync(path.join(ROOT, 'app', ...parts), 'utf8');
@@ -53,9 +54,9 @@ test('electron is pinned exactly (ADR 011)', () => {
 });
 
 test('the running shell reports the facts it promises', { timeout: 120000 }, () => {
-  const output = execFileSync(path.join(ROOT, 'node_modules', '.bin', 'electron'), ['.'], {
+  const output = execFileSync(path.join(ROOT, 'node_modules', '.bin', 'electron'), APP_ARGS, {
+    env: { ...process.env, ...APP_ENV, SHELL_SELFTEST: '1' },
     cwd: ROOT,
-    env: { ...process.env, SHELL_SELFTEST: '1' },
     encoding: 'utf8',
     timeout: 110000,
     stdio: ['ignore', 'pipe', 'pipe'],
