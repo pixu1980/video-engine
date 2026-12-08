@@ -54,12 +54,12 @@ Shared files: -
   - [x] **WS2-T2.2 - 4.2**: Render the note in the overlays stack; allow disclosure: false with an explicit choice in the brief.
   - [x] **WS2-T2.3 - 4.3**: Write comment metadata in mux.py: a synthetic-media tag and the disclosure text.
   - [x] **WS2-T2.4 - 4.4**: Gate: a still frame at 90 percent of the video shows the note; ffprobe shows the metadata tag.
-- [ ] **WS2-T3 - Step 5 - F5 (medium)**: Scraped third-party content has no provenance. Brief sources are free text, so no URL, license, fetch date or lawful basis is recorded before personal data enters the pipeline.
-  - [ ] **WS2-T3.1 - 5.1**: Add schemas/source.schema.json: url, title, fetchedAt, license, excerptHash, lawfulBasis, claims.
-  - [ ] **WS2-T3.2 - 5.2**: Add tools/fetch-source.mjs: one URL to one record, excerpt and hash, no crawler.
-  - [ ] **WS2-T3.3 - 5.3**: Block the render when a source record lacks lawfulBasis and the project has scraped sources.
-  - [ ] **WS2-T3.4 - 5.4**: Gate: a project with one source without lawfulBasis fails the preflight; with it, the render proceeds.
-- [ ] **WS2-T4 - Step 6 - F6 (medium)**: Both local servers are open to any local caller. They bind loopback, which is good, but ship no token, no CSP and no anti-framing headers, and they serve project files as-is.
+- [x] **WS2-T3 - Step 5 - F5 (medium)**: Done, commit b7b8139. 5.1 is the two new required fields in `schemas/source.schema.json`: `license` as the page states it, and `lawfulBasis` as an enum with no default in the vocabulary the brief schema already uses. 5.2 was already delivered by `tools/fetch-source.mjs`. 5.3 is the refusal at **two moments**, because the schema only runs at write time: the fetcher refuses before it touches the network, and `tools/brief-compile.mjs` refuses a brief whose source carries a url without both, which is what catches a record written before the rule. 5.4 is `tests/node/lawful-basis.test.mjs`: required fields and enum, the refusal before the network, a brief that fails and one that passes. The sources screen gained the two fields and neither has a default.
+  - [x] **WS2-T3.1 - 5.1**: Add schemas/source.schema.json: url, title, fetchedAt, license, excerptHash, lawfulBasis, claims.
+  - [x] **WS2-T3.2 - 5.2**: Add tools/fetch-source.mjs: one URL to one record, excerpt and hash, no crawler.
+  - [x] **WS2-T3.3 - 5.3**: Block the render when a source record lacks lawfulBasis and the project has scraped sources.
+  - [x] **WS2-T3.4 - 5.4**: Gate: a project with one source without lawfulBasis fails the preflight; with it, the render proceeds.
+- [x] **WS2-T4 - Step 6 - F6 (medium)**: Ghost, verified rather than built, and one sub-item is stronger than the finding assumed. 6.1 is `app/security-headers.mjs` (ADR 004), called by both servers on every response. 6.2 is **already true**: `scripts/render.mjs:35` imports `allow` and `createToken`, `:241` starts the preview server with a fresh token, and `:248` refuses a request without it — the preview server is not the open one the finding describes. 6.3 is the `/file/` artifacts-only rule, proven in `tests/node/static-guard.test.mjs`, where a source file answers 404 and a frame answers 200. 6.4 is `tests/node/local-token.test.mjs`: 401 without the token, 200 with it, and the four headers on every response including the refusal.
   - [x] **WS2-T4.1 - 6.1**: Share one helper that sets CSP, X-Content-Type-Options, Referrer-Policy and X-Frame-Options on both servers.
   - [x] **WS2-T4.2 - 6.2**: Require the per-run token from F1 on render.mjs --serve, not only on the dashboard.
   - [x] **WS2-T4.3 - 6.3**: Restrict /file/ to the artifact list (out, storyboard) instead of any path under the project.
