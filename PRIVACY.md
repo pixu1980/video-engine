@@ -31,7 +31,7 @@ Two exceptions, stated rather than implied:
 
 ## What is kept, and how to erase it
 
-Everything lives under the project folder: `audio/`, `out/`, `sources/`, `words.json`, `brief.json`. Deleting the
+Everything lives under the project folder: `audio/` (the `voice.mp3`), `out/`, `storyboard/`, `sfx/`, `sources/`, `words.json`, `transcript.txt`, `captions.srt`, `spoken-text.txt`, `report.md`, `brief.md`, `brief.json`, `script.txt`, `scenes.js`, and `credits.json` for a downloaded media set. Deleting the
 project folder removes all of it. There is no retention policy, no silent copy, and no telemetry.
 
 ## Synthetic speech

@@ -246,11 +246,19 @@ The times passed to `music.py` are the scene starts (`render.mjs --meta`): if th
   separately (`--real-sfx` or `REAL_SFX_DIR`) with its own sound library. Without it, everything else works.
 - **Render times**: with 4 workers a 10-minute video at 30 fps takes about 15-30 minutes on a laptop.
 
+## Data flow
+
+Nothing renders off this machine, and two calls leave it: the script text goes to the Microsoft Edge TTS service
+for the voice, and `tools/fetch-source.mjs` fetches a URL you name. Projects, voice, transcripts and renders stay in
+the project folder, and the monitor reads `~/.claude` in memory without sending it anywhere. The detail, including
+the retention rule and the purge command, is in [PRIVACY.md](PRIVACY.md).
+
 ## Contributing and decisions
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, the commands, the commit rule and the review expectations.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): the Contributor Covenant 2.1, with the address to report to.
 - [CHANGELOG.md](CHANGELOG.md): what each release changed, generated from the commit log.
+- [PRIVACY.md](PRIVACY.md): what leaves the machine, what stays, how to erase it, and how synthetic speech is marked.
 - [GOVERNANCE.md](GOVERNANCE.md): who decides, how a decision is proposed and superseded, and the funding rule.
 - [docs/contracts/trust-boundaries.md](docs/contracts/trust-boundaries.md): what is trusted, what serves what, and
   the residual risks stated rather than implied.
