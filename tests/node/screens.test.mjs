@@ -46,9 +46,9 @@ test('the five screens mount in order and the nav tracks them', { timeout: 16000
 
   try {
     const facts = await runSelfTest();
-    assert.deepEqual(facts.titles, ['Projects', 'Brief', 'Script', 'Sources', 'Render', 'Review', 'Monitor']);
+    assert.deepEqual(facts.titles, ['Monitor', 'Projects', 'Brief', 'Script', 'Sources', 'Render', 'Review']);
     assert.equal(facts.navCount, 7, 'one nav button per screen, the monitor included');
-    assert.deepEqual(facts.mounted, ['Projects', 'Brief', 'Script', 'Sources', 'Render', 'Review', 'Monitor']);
+    assert.deepEqual(facts.mounted, ['Monitor', 'Projects', 'Brief', 'Script', 'Sources', 'Render', 'Review']);
     assert.equal(facts.slugUsed, 'screens-probe');
     assert.equal(facts.ariaCurrent, 1, 'exactly one screen is current');
     assert.equal(facts.disabled, 0, 'no nav button is disabled');

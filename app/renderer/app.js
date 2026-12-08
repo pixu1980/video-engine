@@ -14,7 +14,8 @@ import * as review from './screens/review.js';
 import * as sources from './screens/sources.js';
 import * as monitor from './screens/monitor.js';
 
-const SCREENS = [projects, brief, script, sources, render, review, monitor];
+// The monitor is first: it is the surface that says what this machine holds, and the owner's goal is to land there.
+const SCREENS = [monitor, projects, brief, script, sources, render, review];
 const shell = globalThis.shell;
 const state = { slug: null };
 const main = document.querySelector('[data-part="main"]');

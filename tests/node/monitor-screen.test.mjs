@@ -21,7 +21,7 @@ const APP = fs.readFileSync(path.join(ROOT, 'app', 'renderer', 'app.js'), 'utf8'
 
 test('the screen is registered and reads over IPC, never over the network', () => {
   assert.match(APP, /import \* as monitor from '\.\/screens\/monitor\.js'/);
-  assert.match(APP, /const SCREENS = \[[^\]]*monitor\]/);
+  assert.match(APP, /const SCREENS = \[monitor,/, 'the monitor is the first screen: the owner lands there');
   assert.match(SCREEN, /shell\.monitor\.state\(\)/, 'one provider, over IPC');
   assert.doesNotMatch(SCREEN, /\bfetch\(/, 'connect-src is none: a fetch cannot work here');
 });

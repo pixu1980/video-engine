@@ -49,6 +49,16 @@ test('the app opens, loads a project and runs a --still job from the renderer', 
     // pass on the machine that wrote it.
     assert.ok(['darwin', 'linux', 'win32'].includes(facts.platform), 'the shell reports a platform: ' + facts.platform);
     assert.equal(facts.screens, 7, 'the shell paints all seven screens, the monitor included');
+    assert.ok(facts.monitor?.panel, 'the monitor screen painted its panel');
+
+    // The table only exists when there is a session to show, and a machine without one is not a failure: the contract is
+    // asserted when the table is there, which is what a person with history sees.
+    if (facts.monitor.table) {
+      assert.equal(facts.monitor.captions, 1, 'one caption, and it is the panel heading');
+      assert.ok(facts.monitor.headers >= 4, 'every column header carries a scope: ' + facts.monitor.headers);
+    }
+    assert.equal(facts.classes, 0, 'zero CSS classes in the rendered tree');
+    assert.equal(facts.liveRegions, 1, 'one live region, on the screen name, and the monitor adds none');
     assert.equal(facts.probeHidden, true, 'the list the owner sees hides the probe folder');
     assert.equal(facts.project.script, true, 'the project loads: its script is readable');
     assert.equal(facts.onRenderScreen, 'Render', 'the click lands on the Render screen');

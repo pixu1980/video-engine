@@ -594,6 +594,29 @@ async function runGate(window, options = {}) {
       const shell = window.shell;
       const slug = ${JSON.stringify(slug)};
       const out = { platform: shell.platform, version: shell.version, screens: document.querySelectorAll('[data-part="nav"] button').length, slug, events: [], log: [], artifacts: [] };
+      // The monitor contract, measured on the tree the app actually painted.
+      // Land on the monitor first: it is the first screen, and the contract below is measured on the painted tree.
+      {
+        const navButtons = [...document.querySelectorAll('[data-part="nav"] button')];
+        const monitorButton = navButtons.find((node) => node.textContent === 'Monitor');
+
+        if (monitorButton) {
+          monitorButton.click();
+          await new Promise((resolve) => setTimeout(resolve, 300));
+        }
+      }
+      const monitorTable = document.querySelector('[data-part="monitor-table"]');
+      out.monitor = monitorTable
+        ? { panel: true, table: true,
+            captions: monitorTable.querySelectorAll('caption').length,
+            headers: monitorTable.querySelectorAll('th[scope="col"]').length,
+            rowHeaders: monitorTable.querySelectorAll('th[scope="row"]').length,
+            images: monitorTable.querySelectorAll('img').length,
+            imgsWithAlt: [...monitorTable.querySelectorAll('img')].filter((img) => (img.getAttribute('alt') ?? '').trim().length > 0).length,
+          }
+        : { panel: Boolean(document.querySelector('[data-part="screen-panel"]')), table: false, captions: 0, headers: 0, rowHeaders: 0, images: 0, imgsWithAlt: 0 };
+      out.classes = document.querySelectorAll('[class]').length;
+      out.liveRegions = document.querySelectorAll('[aria-live]').length;
       const projects = await shell.projects.list();
       out.projects = projects.map((entry) => entry.slug);
       out.probeHidden = !out.projects.includes(slug);
