@@ -1,0 +1,28 @@
+/* Design tokens: one :root block, the monitor's identity and the app's passing contrast (plan WS1-T1, U1 and U4).
+ *
+ * The monitor page defines twelve tokens and the app kept five, so the semantic status scale and the mono type had no
+ * home in the shell. They live here now, as a layer `app.css` imports, so a component reads a name rather than a hex.
+ *
+ * One value is deliberately NOT ported: the monitor's `--dim` is #6b767c, which is 4.21:1 on its background and below
+ * AA for text. The app's #8b95a7 is 6.48:1 and is what a reader can actually read. Port the look, keep the number that
+ * passes; the audit row U4 is the record of that decision.
+ */
+:root {
+  /* surfaces */
+  --bg: #0b0c0e;
+  --panel: #111417;
+  --line: #232a33;
+
+  /* type */
+  --fg: #dfe4ea;
+  --dim: #8b95a7;
+  --faint: #7a8595;
+  --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+
+  /* semantic scale: one colour per state, so a status is never a bare colour literal in a component */
+  --ok: #3ddc84;
+  --run: #4fc3f7;
+  --warn: #f5b942;
+  --err: #ff5f57;
+  --acc: #3ddc84;
+}

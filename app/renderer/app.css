@@ -1,16 +1,11 @@
+@import url("./styles/_tokens.css");
+
 @layer base, components;
 
 /* Screens share one shell: no CSS classes, only data-part selectors. */
 
 @layer base {
-  :root {
-    color-scheme: dark;
-    --bg: #0b0c0e;
-    --panel: #111417;
-    --line: #232a33;
-    --fg: #dfe4ea;
-    --dim: #8b95a7;
-  }
+  /* tokens come from styles/_tokens.css: one :root block, imported below the reset */
 
   html,
   body {

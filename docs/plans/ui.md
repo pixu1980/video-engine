@@ -30,10 +30,10 @@ Shared files: -
 
 ### WS1 - high
 
-- [ ] **WS1-T1 - Step 1 - U1 (high)**: The app does not carry the monitor identity. The app defines 5 tokens. The monitor defines 12, including the semantic scale and the mono font.
-  - [ ] **WS1-T1.1 - 1.1**: Add the seven missing tokens to `app/renderer/styles/_tokens.css`: --faint --ok --run --warn --err --acc --mono.
-  - [ ] **WS1-T1.2 - 1.2**: Set the legacy look values for the panel scale, and raise --dim to a value that passes AA (see U4).
-  - [ ] **WS1-T1.3 - 1.3**: Import the token file from `app/renderer/app.css` and keep one :root block.
+- [x] **WS1-T1 - Step 1 - U1 (high)**: Done, commit PENDING. The twelve tokens live in `app/renderer/styles/_tokens.css`, imported by `app.css`, with one `:root` block; the shell gained `--faint --ok --run --warn --err --acc --mono`. One value is deliberately not ported: the monitor's `--dim #6b767c` is 4.21:1, and the app keeps `#8b95a7` at 6.48:1 — the audit row U4 is why one number differs from the page being imitated. `tests/node/tokens.test.mjs` checks the twelve names, the single `:root`, AA for every colour read as text, and that no component paints from a raw hex. The app does not carry the monitor identity. The app defines 5 tokens. The monitor defines 12, including the semantic scale and the mono font.
+  - [x] **WS1-T1.1 - 1.1**: Add the seven missing tokens to `app/renderer/styles/_tokens.css`: --faint --ok --run --warn --err --acc --mono.
+  - [x] **WS1-T1.2 - 1.2**: Set the legacy look values for the panel scale, and raise --dim to a value that passes AA (see U4).
+  - [x] **WS1-T1.3 - 1.3**: Import the token file from `app/renderer/app.css` and keep one :root block.
 - [ ] **WS1-T2 - Step 2 - U2 (high)**: Two components are unstyled. The CSS selects data-part values the JS never emits: facts vs screen-facts, projects vs project-list. A dead selector card-unused stays.
   - [ ] **WS1-T2.1 - 2.1**: Align the emitters and the selectors on one name per component; pick the data-part name from rule-styleguide-naming.
   - [ ] **WS1-T2.2 - 2.2**: Delete [data-part="card-unused"].
