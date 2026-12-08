@@ -127,14 +127,20 @@ test('redacted masks the three shapes and keeps the words', async () => {
 
   try {
     const redactedState = await stateWith(dir, 3504, { sessionText: 'redacted' });
-    // Only the session-derived parts of the payload: `sessionsDir` is a path the server reports on purpose.
-    const text = [...strings(redactedState.claude ?? {}), ...strings(redactedState.tokens.sessions)].map((entry) => entry.text).join(' ');
+    // Everything in the payload, minus the strings the server reports on purpose. An allowlist fails closed: a field
+    // added later is walked by default, where an inclusion list of two places would have let it escape.
+    const REPORTED = ['$.root', '$.sessionsDir'];
+    const walked = strings(redactedState)
+      .filter((entry) => !REPORTED.includes(entry.at))
+      .filter((entry) => !/^\$\.projects\[\d+\]\.slug$/.test(entry.at));
+    const text = walked.map((entry) => entry.text).join(' ');
 
+    assert.ok(walked.length > 5, 'the walk saw the payload: ' + walked.length);
     assert.match(text, /<path>/, 'a home path is masked');
-    // The derived title is the first sixty characters of the prompt in this mode, so the phrase the fixture puts after
-    // the path may fall past the clip. What matters is that words survive at all, not which words.
-    assert.match(text, /please change the second scene|SEGRETO-MARKER/, 'the words stay, because this mode is a view and not a deletion');
-    assert.doesNotMatch(text, /\/Users\/[a-z]+/i, 'no unmasked home path survives');
+    assert.match(text, /please change the second scene|SEGRETO-MARKER/, 'the words stay, because this mode is a view, not a deletion');
+    const leaking = walked.filter((entry) => /\/Users\/[a-z]+/i.test(entry.text)).map((entry) => entry.at);
+
+    assert.deepEqual(leaking, [], 'no unmasked home path survives, in any field');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

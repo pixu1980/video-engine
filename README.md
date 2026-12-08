@@ -246,6 +246,18 @@ The times passed to `music.py` are the scene starts (`render.mjs --meta`): if th
   separately (`--real-sfx` or `REAL_SFX_DIR`) with its own sound library. Without it, everything else works.
 - **Render times**: with 4 workers a 10-minute video at 30 fps takes about 15-30 minutes on a laptop.
 
+## Data handling details
+
+Two rules are worth stating because they are not obvious from the code:
+
+- **Session folders are derived from the project path.** The monitor reads Claude Code sessions from a folder whose
+  name is the project's absolute path with every separator replaced by a dash: `/Users/x/projects/demo` becomes
+  `-Users-x-projects-demo`. That is why a session can appear under a name that looks like a path, and why the folder
+  is a key rather than a place.
+- **Text is truncated before it reaches a reply.** Session events keep 220 characters, a derived title 120, an
+  event in `short` mode 60, and a payload carries at most 80 events and 12 sessions. `sessionText` decides how much
+  survives: `full`, `short`, `redacted` (the three shapes masked, see ADR 016) or `counts`.
+
 ## Data flow
 
 Nothing renders off this machine, and two calls leave it: the script text goes to the Microsoft Edge TTS service

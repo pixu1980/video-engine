@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+/**
+ * The two rules the README has to state, because they are not readable from the code (privacy item F7, 9.2).
+ *
+ * The derived session folder name and the truncation limits are facts about the monitor that a reader would have to
+ * reverse-engineer. This gate keeps the page and the numbers from drifting: it reads the limits out of the server and
+ * requires the README to carry the same figures.
+ *
+ * Run: node --test tests/node/
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const README = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+const SERVER = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.mjs'), 'utf8');
+
+test('the README states the derived folder rule with an example', () => {
+  assert.match(README, /separator replaced by a dash|separators replaced by a dash/);
+  assert.match(README, /-Users-x-projects-demo/, 'an example is worth more than the rule');
+});
+
+test('the README states the truncation limits the server applies', () => {
+  const limits = {
+    220: /slice\(0, 220\)/,
+    120: /slice\(0, 120\)/,
+    60: /slice\(0, 60\)/,
+    80: /MAX_EVENTS = 80/,
+    12: /MAX_SESSIONS = 12/,
+  };
+
+  for (const [figure, pattern] of Object.entries(limits)) {
+    assert.match(SERVER, pattern, 'the server applies ' + figure);
+    assert.ok(README.includes(figure), 'the README states ' + figure);
+  }
+});
+
+test('the README names every mode sessionText accepts', () => {
+  const modes = /const SESSION_TEXT = \[([^\]]+)\]/.exec(SERVER)?.[1].match(/'([^']+)'/g)?.map((value) => value.slice(1, -1)) ?? [];
+  const missing = modes.filter((mode) => !README.includes('`' + mode + '`'));
+
+  assert.deepEqual(missing, [], 'a mode nobody documents is a mode nobody uses');
+});
