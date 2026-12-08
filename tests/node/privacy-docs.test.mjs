@@ -23,13 +23,17 @@ const SKILL = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
 /** Files the pipeline writes under a project, as the code names them. */
 const ARTIFACTS = ['audio', 'out', 'storyboard', 'sfx', 'sources', 'words.json', 'transcript.txt', 'captions.srt', 'spoken-text.txt', 'report.md', 'brief.md', 'brief.json', 'script.txt', 'scenes.js', 'credits.json', 'voice.mp3'];
 
-/** Below this the page is not enumerating what a project holds, which is the claim it makes. */
-const MIN_ARTIFACTS = 6;
+/** A canary on the extraction, not a threshold on the page: the list must be built, and the page must name all of it.
+ *  The first version had `named.length >= 6`, which let ten of sixteen names vanish while the page stayed "correct";
+ *  the docstring promised completeness and the assertion delivered a quota (privacy F9.3). */
+const MIN_NAMES = 10;
 
-test('PRIVACY.md names the artifacts a project holds', () => {
-  const named = ARTIFACTS.filter((artifact) => PRIVACY.includes(artifact));
+test('PRIVACY.md names every artifact a project holds', () => {
+  assert.ok(ARTIFACTS.length >= MIN_NAMES, 'the extraction found ' + ARTIFACTS.length + ' names, fewer than ' + MIN_NAMES + ': the list, not the page, is broken');
 
-  assert.ok(named.length >= MIN_ARTIFACTS, 'the page names ' + named.length + ' of ' + ARTIFACTS.length + ' artifacts: ' + ARTIFACTS.filter((a) => !PRIVACY.includes(a)).join(', '));
+  const missing = ARTIFACTS.filter((artifact) => !PRIVACY.includes(artifact));
+
+  assert.deepEqual(missing, [], 'the page enumerates what a project holds, so a missing name is a missing line: ' + missing.join(', '));
 });
 
 test('every artifact name the page claims is a name the code writes', () => {

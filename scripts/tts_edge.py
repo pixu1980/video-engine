@@ -141,4 +141,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # A return value is an exit code: `--offline` answers 2, and a bare main() call would swallow it and report
+    # success for a refusal, which is the failure mode the flag exists to prevent.
+    raise SystemExit(main() or 0)
