@@ -38,7 +38,7 @@ Shared files: -
   - [ ] **WS1-T2.1 - 2.1**: Align the emitters and the selectors on one name per component; pick the data-part name from rule-styleguide-naming.
   - [ ] **WS1-T2.2 - 2.2**: Delete [data-part="card-unused"].
   - [ ] **WS1-T2.3 - 2.3**: Add a gate `tests/node/data-part-contract.test.mjs`: every data-part in the CSS is emitted by the JS or present in index.html, and the reverse.
-- [ ] **WS1-T3 - Step 3 - U3 (high)**: The nav marks the active screen with disabled. The current item leaves the tab order, reads as unavailable, and has no aria-current. A screen change announces nothing.
+- [x] **WS1-T3 - Step 3 - U3 (high)**: Closed: aria-current replaces disabled, every button keeps aria-controls="screen", one live region on the screen name with focus moved to the region, skip link first in the body, and the focus ring in the utilities layer. Gates: tests/node/nav-a11y.test.mjs (4 cases, source contract) and tests/node/screens.test.mjs (the running app reports one aria-current, zero disabled, six controls, one skip link, one live region). The nav marks the active screen with disabled. The current item leaves the tab order, reads as unavailable, and has no aria-current. A screen change announces nothing.
   - [ ] **WS1-T3.1 - 3.1**: Replace disabled with `aria-current="page"` on the active button, and keep the button focusable.
   - [ ] **WS1-T3.2 - 3.2**: Add `aria-live="polite"` on the screen heading, so a screen change is announced.
   - [ ] **WS1-T3.3 - 3.3**: Give each nav button a stable `aria-controls` that names the main region.

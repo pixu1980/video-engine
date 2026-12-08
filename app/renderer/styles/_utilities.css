@@ -17,6 +17,8 @@
     outline-offset: 2px;
   }
 
+  /* The focus ring: 2px of the accent colour, offset so it reads against a dark panel (WCAG 2.2 AA, 3:1 for a
+   * focus indicator). One rule for every focusable element, and a gate asserts it exists. */
   :focus-visible {
     outline: 2px solid var(--acc);
     outline-offset: 2px;

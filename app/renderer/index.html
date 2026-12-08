@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-part="shell">
+<a href="#screen" data-part="skip-link">Skip to the screen</a>
 <header data-part="bar">
   <h1 data-part="heading">Video Engine</h1>
   <p data-part="meta">Electron <span data-part="version">…</span> · <span data-part="platform">…</span></p>
-  <p data-part="screen">screen: <span data-part="screen-name"></span></p>
+  <p data-part="screen">screen: <span data-part="screen-name" aria-live="polite"></span></p>
 </header>
 <nav data-part="nav" aria-label="Screens"></nav>
-<main data-part="main"></main>
+<main id="screen" data-part="main" tabindex="-1"></main>
 <script src="app.js" type="module"></script>
 </body>
 </html>

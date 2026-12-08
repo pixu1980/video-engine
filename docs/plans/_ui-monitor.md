@@ -77,12 +77,12 @@ Owns `app/renderer/screens/shared.js` and `tests/node/data-part-contract.test.mj
 
 Owns `app/renderer/app.js` and `app/renderer/index.html`. Runs after WS1.
 
-- [ ] **WS3-T1**: Replace `current.disabled = position === active` with `aria-current="page"` on the active button. Every nav button stays focusable.
-- [ ] **WS3-T2**: Add `aria-controls` on each nav button, pointing at the id of the main region. Give the main region `id="screen"` and `tabindex="-1"`.
-- [ ] **WS3-T3**: Announce a screen change. Put `aria-live="polite"` on the element that carries `data-part="screen-name"`, and move focus to the main region after a mount.
-- [ ] **WS3-T4**: Add a skip link as the first focusable element in `index.html`. It targets `#screen`.
-- [ ] **WS3-T5**: Add `:focus-visible` to the utilities layer: `outline: 2px solid var(--acc); outline-offset: 2px;`. Assert the rule exists in the WS2 gate.
-- [ ] **WS3-T6**: Gate. Extend `tests/node/screens.test.mjs` with the nav contract: one `aria-current="page"`, no `disabled` attribute, one skip link, and a live region. Quote the pass output.
+- [x] **WS3-T1**: Done. `aria-current="page"` on the active button, `disabled` removed everywhere; the nav contract is asserted by `tests/node/nav-a11y.test.mjs` and by the running app in `tests/node/screens.test.mjs`. Replace `current.disabled = position === active` with `aria-current="page"` on the active button. Every nav button stays focusable.
+- [x] **WS3-T2**: Done. Every button carries `aria-controls="screen"`, the region is `<main id="screen" tabindex="-1">`, and the skip link targets it. Add `aria-controls` on each nav button, pointing at the id of the main region. Give the main region `id="screen"` and `tabindex="-1"`.
+- [x] **WS3-T3**: Done. One `aria-live="polite"` on `data-part="screen-name"`, and focus moves to the region rather than the heading, so the change is announced once. Announce a screen change. Put `aria-live="polite"` on the element that carries `data-part="screen-name"`, and move focus to the main region after a mount.
+- [x] **WS3-T4**: Done. The skip link is the first focusable element in the body; the utilities layer already carried the rule and this batch put the element in the markup. Add a skip link as the first focusable element in `index.html`. It targets `#screen`.
+- [x] **WS3-T5**: Done. `:focus-visible` with `outline: 2px solid var(--acc); outline-offset: 2px` in `_utilities.css`, asserted by the gate so a refactor cannot drop it. Add `:focus-visible` to the utilities layer: `outline: 2px solid var(--acc); outline-offset: 2px;`. Assert the rule exists in the WS2 gate.
+- [x] **WS3-T6**: Done. Proven in a throwaway worktree by renaming `aria-current` to `data-current`: 3 of 4 cases in `nav-a11y.test.mjs` fail. Gate. Extend `tests/node/screens.test.mjs` with the nav contract: one `aria-current="page"`, no `disabled` attribute, one skip link, and a live region. Quote the pass output.
 
 ## WS4 - The monitor screen
 

@@ -50,6 +50,11 @@ test('the five screens mount in order and the nav tracks them', { timeout: 16000
     assert.equal(facts.navCount, 6, 'one nav button per screen');
     assert.deepEqual(facts.mounted, ['Projects', 'Brief', 'Script', 'Sources', 'Render', 'Review']);
     assert.equal(facts.slugUsed, 'screens-probe');
+    assert.equal(facts.ariaCurrent, 1, 'exactly one screen is current');
+    assert.equal(facts.disabled, 0, 'no nav button is disabled');
+    assert.equal(facts.controls, 6, 'every button names the region it controls');
+    assert.equal(facts.skipLink, 1, 'one skip link');
+    assert.equal(facts.liveRegions, 1, 'one live region');
   } finally {
     fs.rmSync(PROBE, { recursive: true, force: true });
   }

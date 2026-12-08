@@ -523,7 +523,13 @@ async function runScreens(window, options = {}) {
     }
 
     const shell = window.shell;
-    const out = { titles, navCount: nav.length, mounted, slugUsed: null };
+    const current = nav.filter((button) => button.getAttribute('aria-current') === 'page');
+    const out = { titles, navCount: nav.length, mounted, slugUsed: null,
+      ariaCurrent: current.length,
+      disabled: nav.filter((button) => button.hasAttribute('disabled')).length,
+      controls: nav.filter((button) => button.getAttribute('aria-controls') === 'screen').length,
+      skipLink: document.querySelectorAll('[data-part="skip-link"]').length,
+      liveRegions: document.querySelectorAll('[aria-live]').length };
     const projects = await shell.projects.list();
     try {
       out.slugUsed = (await shell.projects.read(fixture)).slug;

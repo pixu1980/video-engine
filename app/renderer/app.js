@@ -49,12 +49,28 @@ async function show(index) {
     main.replaceChildren(el('p', { part: 'screen-error', text: String(error.message || error).slice(0, 300) }));
   }
 
+  // `aria-current="page"` marks the active screen and leaves every button focusable. `disabled` used to mark it, which
+  // removed the current item from the tab order and told a screen reader the control was unavailable (finding U3).
   for (const [position] of SCREENS.entries()) {
     const current = nav.querySelector(`[data-screen="${position}"]`);
 
-    if (current) {
-      current.disabled = position === active;
+    if (!current) {
+      continue;
     }
+
+    if (position === active) {
+      current.setAttribute('aria-current', 'page');
+    } else {
+      current.removeAttribute('aria-current');
+    }
+
+    current.removeAttribute('disabled');
+  }
+
+  // The screen is announced by the live region and reachable by the keyboard: focus moves to the region itself, not to
+  // its heading, because focusing the heading after the announcement makes a screen reader read the change twice.
+  if (typeof main.focus === 'function') {
+    main.focus();
   }
 }
 
@@ -69,7 +85,10 @@ async function boot() {
   }
 
   for (const [position, screen] of SCREENS.entries()) {
-    const item = el('button', { text: screen.title, attrs: { type: 'button', 'data-screen': String(position) } });
+    const item = el('button', {
+      text: screen.title,
+      attrs: { type: 'button', 'data-screen': String(position), 'aria-controls': 'screen' },
+    });
 
     item.addEventListener('click', () => show(position));
     nav.append(item);
