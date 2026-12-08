@@ -26,9 +26,9 @@
     "test": "node tests/run.mjs",
     "app": "electron .",
     "test:py": "node tests/run.mjs --py-only",
-    "lint": "eslint . && .venv/bin/ruff check scripts tools tests",
+    "lint": "eslint . && node tools/lint-python.mjs",
     "lint:js": "eslint .",
-    "lint:py": ".venv/bin/ruff check scripts tools tests",
+    "lint:py": "node tools/lint-python.mjs",
     "test:node": "node tests/run.mjs --node-only"
   },
   "main": "app/main.mjs"

@@ -110,6 +110,9 @@ jobs:
       - name: Install the browsers the render uses
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Install the Python dev requirements
+        run: python -m pip install -r requirements-dev.txt
+
       - name: Lint
         run: pnpm lint
 
