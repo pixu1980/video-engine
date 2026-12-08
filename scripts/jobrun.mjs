@@ -295,6 +295,13 @@ async function main() {
     job.state = state;
     job.exitCode = exitCode;
     job.error = error;
+
+    // A job that fails before the child writes a byte is a spawn failure, and the event stream said nothing about it:
+    // the renderer could only report state: error. One line, naming what was run and what the operating system said.
+    if (error) {
+      emit({ event: 'job.log', level: 'warn', message: `[${stage}] ${String(error.message || error)}`, at: iso() });
+      emit({ event: 'job.log', level: 'warn', message: `[${stage}] in ${project}`, at: iso() });
+    }
     job.endedAt = iso();
     job.elapsed = round((Date.now() - startedAtMs) / 1000);
 
@@ -428,7 +435,7 @@ async function main() {
   }
 
   child.on('error', (error) => {
-    finish('error', null, { message: String(error.message || error), exitCode: null });
+    finish('error', null, { message: `${error.code || 'spawn failed'}: ${error.message || error}${error.path ? ' (' + error.path + ')' : ''}`, exitCode: null });
   });
 
   child.on('close', (code, signal) => {
