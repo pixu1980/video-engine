@@ -13,6 +13,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ELECTRON = path.join(ROOT, 'node_modules', '.bin', 'electron');
+/** Electron's sandbox needs `chrome-sandbox` owned by root with mode 4755, which a CI runner does not provide. The
+ *  flag is only added when CI is set, so a developer machine keeps the sandbox a real install has. */
+const APP_ARGS = process.env.CI ? ['--no-sandbox', '.'] : ['.'];
 const SOCKET = process.env.JSV_APP_SOCK || '';
 let nextId = 1;
 
@@ -79,7 +82,7 @@ function spawnOnce(mode, options) {
       env.SHELL_SELFTEST_KEEP = '1';
     }
 
-    const child = spawn(ELECTRON, ['.'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(ELECTRON, [...APP_ARGS], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let output = '';
     const timer = setTimeout(() => {
       child.kill('SIGKILL');

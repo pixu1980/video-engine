@@ -116,7 +116,8 @@ function startBroker() {
   // Projects live here for the whole run: the broker, the dashboard tests and the Electron tests agree on
   // one root, and the owner's videos/ is never touched (see tests/node/_videos.mjs).
   process.env.VIDEO_ENGINE_VIDEOS = process.env.VIDEO_ENGINE_VIDEOS ?? fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-videos-'));
-  const child = spawn(path.join(ROOT, 'node_modules', '.bin', 'electron'), ['.'], {
+  // Same flag and the same reason as tests/node/_app.mjs: the broker is an Electron process too.
+  const child = spawn(path.join(ROOT, 'node_modules', '.bin', 'electron'), process.env.CI ? ['--no-sandbox', '.'] : ['.'], {
     cwd: ROOT,
     env: { ...process.env, SHELL_SELFTEST: 'serve', JSV_APP_SOCK: path.join(socketDir, 'app.sock') },
     stdio: ['ignore', 'pipe', 'pipe'],
