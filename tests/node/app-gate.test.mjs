@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROBE = fixtureDir('gate-probe');
+/** A visible project, because `listProjects` hides any name ending in `-probe` on purpose. The monitor panels need one. */
+const VISIBLE = fixtureDir('gate-visible');
 
 /** A project the gate can render in under a second: one scene, small canvas. */
 function makeProbe() {
@@ -27,6 +29,22 @@ function makeProbe() {
     'const { C } = JSV;\nJSV.defineVideo({ width: 320, height: 180, fps: 5, duration: 2, scenes: [{ id: "gate", start: 0, draw() {} }] });\n',
   );
   fs.writeFileSync(path.join(PROBE, 'script.txt'), 'Gate probe.\n');
+
+  // A storyboard frame and a voice, so the panels of WS4 render something real: a 1x1 PNG and an MP3 frame header.
+  // The gate asserts alt text and the audio attributes, and both are invisible on an empty project.
+  const onePixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  fs.mkdirSync(path.join(PROBE, 'storyboard'), { recursive: true });
+  fs.writeFileSync(path.join(PROBE, 'storyboard', '01_1s00.png'), onePixel);
+  fs.mkdirSync(path.join(PROBE, 'audio'), { recursive: true });
+  fs.writeFileSync(path.join(PROBE, 'audio', 'voice.mp3'), Buffer.from('fffb9064', 'hex'));
+
+  // The same fixture under a name the project list keeps, so the monitor has a project to describe.
+  fs.mkdirSync(path.join(VISIBLE, 'storyboard'), { recursive: true });
+  fs.mkdirSync(path.join(VISIBLE, 'audio'), { recursive: true });
+  fs.writeFileSync(path.join(VISIBLE, 'scenes.js'), 'const { C } = JSV;\nJSV.defineVideo({ width: 320, height: 180, fps: 5, duration: 2, scenes: [{ id: "gate", start: 0, draw() {} }] });\n');
+  fs.writeFileSync(path.join(VISIBLE, 'script.txt'), 'Gate visible.\n');
+  fs.writeFileSync(path.join(VISIBLE, 'storyboard', '01_1s00.png'), onePixel);
+  fs.writeFileSync(path.join(VISIBLE, 'audio', 'voice.mp3'), Buffer.from('fffb9064', 'hex'));
 }
 
 /** Run the gate once and read the JSON line it prints. */
@@ -58,6 +76,16 @@ test('the app opens, loads a project and runs a --still job from the renderer', 
       assert.ok(facts.monitor.headers >= 4, 'every column header carries a scope: ' + facts.monitor.headers);
     }
     assert.equal(facts.classes, 0, 'zero CSS classes in the rendered tree');
+
+    // The panels WS4 and WS5 add. The probe project has a storyboard and a voice, so both are asserted for real.
+    const panels = facts.panels ?? {};
+    assert.ok(panels.thumbs >= 1, 'the storyboard shows at least one frame: ' + panels.thumbs);
+    assert.equal(panels.thumbsWithAlt, panels.thumbs, 'every frame carries alt text a screen reader can read');
+    assert.equal(panels.audio, 1, 'the voice panel renders an audio element');
+    assert.equal(panels.audioPreload, 'none', 'it preloads nothing until asked');
+    assert.equal(panels.audioAutoplay, false, 'and it never autoplays');
+    assert.equal(panels.privacySelect, 1, 'the sessionText control is there');
+    assert.equal(panels.purgeDisabled, true, 'the purge button starts locked: a dry run unlocks it');
     assert.equal(facts.liveRegions, 1, 'one live region, on the screen name, and the monitor adds none');
     assert.equal(facts.probeHidden, true, 'the list the owner sees hides the probe folder');
     assert.equal(facts.project.script, true, 'the project loads: its script is readable');
@@ -70,6 +98,7 @@ test('the app opens, loads a project and runs a --still job from the renderer', 
     assert.ok(fs.existsSync(path.join(PROBE, 'out', 'stills')), 'the still exists on disk');
   } finally {
     fs.rmSync(PROBE, { recursive: true, force: true });
+    fs.rmSync(VISIBLE, { recursive: true, force: true });
   }
 });
 

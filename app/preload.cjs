@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld('shell', {
     /** kind is 'brief' or 'script'; main validates and rebuilds the text form. */
     write: (payload) => ipcRenderer.invoke('shell:project-write', payload),
     asset: (url) => ipcRenderer.invoke('shell:project-asset', url),
+    /** A project's own media, addressed inside the project instead of the repository. */
+    media: (payload) => ipcRenderer.invoke('shell:project-media', payload),
   },
 
   sources: {
@@ -28,6 +30,16 @@ contextBridge.exposeInMainWorld('shell', {
 
   monitor: {
     state: () => ipcRenderer.invoke('shell:monitor-state'),
+  },
+  privacy: {
+    get: () => ipcRenderer.invoke('shell:privacy-get'),
+    set: (payload) => ipcRenderer.invoke('shell:privacy-set', payload),
+  },
+  purge: {
+    run: (payload) => ipcRenderer.invoke('shell:purge-run', payload),
+  },
+  export: {
+    run: (payload) => ipcRenderer.invoke('shell:export-run', payload),
   },
   artifacts: {
     list: (slug) => ipcRenderer.invoke('shell:artifacts-list', slug),

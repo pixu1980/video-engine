@@ -45,6 +45,32 @@ function summarise(file) {
   return { events, last };
 }
 
+/** The frames a project's storyboard holds, by the naming rule the renderer uses: `NN_Ts.png`. */
+function storyboardOf(projectDir) {
+  let names = [];
+
+  try {
+    names = fs.readdirSync(path.join(projectDir, 'storyboard')).filter((name) => /^\d\d_.*\.png$/.test(name)).sort();
+  } catch {
+    return [];
+  }
+
+  return names.map((name, index) => {
+    const found = /_(\d+)s(\d+)/.exec(name);
+
+    return { name, scene: index + 1, seconds: found ? Number(found[1] + '.' + found[2]) : null };
+  });
+}
+
+/** Whether a project turned the synthetic-media note off. A text check, not a parse: the file is code. */
+function disclosureOff(projectDir) {
+  try {
+    return /disclosure\s*:\s*false/.test(fs.readFileSync(path.join(projectDir, 'scenes.js'), 'utf8'));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The state the monitor screen shows.
  *
@@ -74,7 +100,15 @@ export function monitorState(options = {}) {
 
   return {
     sessions: sessions.slice(0, MAX_SESSIONS),
-    projects: options.projects ?? [],
+    projects: (options.projects ?? []).map((slug) => {
+      const dir = options.videosDir ? path.join(options.videosDir, slug) : null;
+
+      return {
+        slug,
+        storyboard: dir ? storyboardOf(dir) : [],
+        disclosure: dir ? !disclosureOff(dir) : true,
+      };
+    }),
     truncated: {
       files: scan.truncated,
       filesScanned: scan.scanned,

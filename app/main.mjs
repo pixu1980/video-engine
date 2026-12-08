@@ -37,7 +37,8 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "media-src 'self'",
+  // Audio travels as a data URL, the same way a thumbnail does: the panel plays a file that is already on disk.
+  "media-src 'self' data:",
   "connect-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
@@ -369,20 +370,152 @@ function writeProject(payload) {
 }
 
 /** A repo file as a data URL, for images the review screen shows. */
+/** The MIME of a file the panels may show, or null when the extension is not on the list. */
+const ASSET_TYPES = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4',
+  '.ogg': 'audio/ogg',
+};
+
 function readAsset(url) {
   let file;
 
   try {
-    file = resolveRepoFile(url, ROOT, ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
+    file = resolveRepoFile(url, ROOT, Object.keys(ASSET_TYPES));
   } catch (error) {
     reject(error.message);
   }
 
-  const type = path.extname(file).toLowerCase().replace('.jpg', 'jpeg').replace('.svg', 'svg+xml').slice(1);
+  const type = ASSET_TYPES[path.extname(file).toLowerCase()];
 
-  return `data:image/${type};base64,` + fs.readFileSync(file).toString('base64');
+  if (!type) {
+    reject('asset type refused: ' + path.extname(file));
+  }
+
+  return 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
 }
 
+
+
+/** A project's own media as a data URL. The path stays inside the project, and the type is on the allowlist. */
+function readProjectMedia(payload) {
+  if (!payload || typeof payload !== 'object') {
+    reject('projects.media expects an object');
+  }
+
+  const dir = assertSlug(payload.slug);
+  const relative = String(payload.relative ?? '');
+  const file = path.resolve(dir, relative);
+
+  if (path.relative(dir, file).startsWith('..') || path.isAbsolute(relative)) {
+    reject('projects.media refuses a path outside the project');
+  }
+
+  const type = ASSET_TYPES[path.extname(file).toLowerCase()];
+
+  if (!type) {
+    reject('media type refused: ' + path.extname(file));
+  }
+
+  return 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
+}
+
+/** Run one repository tool and return what it printed. A tool that fails is a result, not a crash. */
+function runTool(script, args) {
+  const result = spawnSync(process.execPath, [path.join(ROOT, script), ...args], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+
+  return { code: result.status ?? 1, out: String(result.stdout ?? '').slice(0, 4000), err: String(result.stderr ?? '').slice(0, 2000) };
+}
+
+/** The files a masked copy makes sense for: the ones that carry text a person wrote or read. */
+const EXPORTABLE = new Set(['transcript.txt', 'spoken-text.txt', 'report.md']);
+
+/** The purge command, dry run unless the caller says otherwise (ADR 005: erasure is not a default). */
+function purgeProject(payload) {
+  if (!payload || typeof payload !== 'object') {
+    reject('purge.run expects an object');
+  }
+
+  const dir = assertSlug(payload.slug);
+  const args = [dir];
+
+  if (payload.yes === true) {
+    args.push('--yes');
+  }
+
+  return runTool('tools/purge.mjs', args);
+}
+
+/** A masked copy of one project file, never the original (ADR 016). */
+function exportProject(payload) {
+  if (!payload || typeof payload !== 'object') {
+    reject('export.run expects an object');
+  }
+
+  const dir = assertSlug(payload.slug);
+  const name = String(payload.name ?? '');
+
+  if (!EXPORTABLE.has(name)) {
+    reject('export.run accepts ' + [...EXPORTABLE].join(', '));
+  }
+
+  return runTool('tools/export-redacted.mjs', [path.join(dir, name)]);
+}
+
+const SESSION_TEXT_MODES = ['full', 'short', 'redacted', 'counts'];
+const DASHBOARD_CONFIG = path.join(ROOT, 'dashboard', 'config.json');
+
+/** What the monitor may show of session text, read from the dashboard's own config file. */
+function readPrivacy() {
+  let config = {};
+
+  try {
+    config = JSON.parse(fs.readFileSync(DASHBOARD_CONFIG, 'utf8'));
+  } catch {
+    config = {};
+  }
+
+  const problems = hardenJson(config);
+
+  if (problems.length) {
+    reject('dashboard/config.json does not harden: ' + problems.join(' | '));
+  }
+
+  return { sessionText: SESSION_TEXT_MODES.includes(config.sessionText) ? config.sessionText : 'full', modes: SESSION_TEXT_MODES };
+}
+
+/** Set the one key the panel owns, and leave every other key as it was. */
+function writePrivacy(payload) {
+  if (!payload || !SESSION_TEXT_MODES.includes(payload.sessionText)) {
+    reject('privacy.set expects sessionText in ' + SESSION_TEXT_MODES.join(', '));
+  }
+
+  let config = {};
+
+  try {
+    config = JSON.parse(fs.readFileSync(DASHBOARD_CONFIG, 'utf8'));
+  } catch {
+    config = {};
+  }
+
+  const problems = hardenJson(config);
+
+  if (problems.length) {
+    reject('dashboard/config.json does not harden: ' + problems.join(' | '));
+  }
+
+  fs.mkdirSync(path.dirname(DASHBOARD_CONFIG), { recursive: true });
+  fs.writeFileSync(DASHBOARD_CONFIG, JSON.stringify({ ...config, sessionText: payload.sessionText }, null, 2) + '\n');
+
+  return readPrivacy();
+}
 
 /**
  * Fetch one URL into the project's sources folder (plan step WS7-T3).
@@ -460,7 +593,12 @@ function registerIpc() {
   ipcMain.handle('shell:project-asset', (_event, url) => readAsset(url));
   ipcMain.handle('shell:source-fetch', (_event, payload) => fetchSource(payload));
   // One provider for monitor state: the renderer cannot fetch, so the main process computes and sends it.
-  ipcMain.handle('shell:monitor-state', () => monitorState({ sessionsDir: process.env.JSV_SESSIONS_DIR, projects: listProjects().map((entry) => entry.slug) }));
+  ipcMain.handle('shell:monitor-state', () => monitorState({ sessionsDir: process.env.JSV_SESSIONS_DIR, videosDir: VIDEOS, projects: listProjects().map((entry) => entry.slug) }));
+  ipcMain.handle('shell:project-media', (_event, payload) => readProjectMedia(payload));
+  ipcMain.handle('shell:privacy-get', () => readPrivacy());
+  ipcMain.handle('shell:privacy-set', (_event, payload) => writePrivacy(payload));
+  ipcMain.handle('shell:purge-run', (_event, payload) => purgeProject(payload));
+  ipcMain.handle('shell:export-run', (_event, payload) => exportProject(payload));
   ipcMain.handle('shell:themes', async () => {
     const { loadThemes } = await import('../engine/themes/index.js');
     const { fileURLToPath: toPath } = await import('node:url');
@@ -604,6 +742,17 @@ async function runGate(window, options = {}) {
           monitorButton.click();
           await new Promise((resolve) => setTimeout(resolve, 300));
         }
+
+        // The panels describe the project the picker names. Select the fixture, so the assertions below are about a
+        // project that really has a storyboard and a voice instead of whichever folder sorted first.
+        const picker = document.querySelector('[data-part="project-picker"]');
+        const wanted = ${JSON.stringify(options.slug || '')};
+
+        if (picker && wanted && [...picker.options].some((option) => option.value === wanted)) {
+          picker.value = wanted;
+          picker.dispatchEvent(new Event('change'));
+          await new Promise((resolve) => setTimeout(resolve, 400));
+        }
       }
       const monitorTable = document.querySelector('[data-part="monitor-table"]');
       out.monitor = monitorTable
@@ -617,6 +766,18 @@ async function runGate(window, options = {}) {
         : { panel: Boolean(document.querySelector('[data-part="screen-panel"]')), table: false, captions: 0, headers: 0, rowHeaders: 0, images: 0, imgsWithAlt: 0 };
       out.classes = document.querySelectorAll('[class]').length;
       out.liveRegions = document.querySelectorAll('[aria-live]').length;
+      // The panels WS4 and WS5 add: the storyboard frames, the voice, and the three controls.
+      const thumbs = [...document.querySelectorAll('[data-part="thumbs"] img')];
+      const audio = document.querySelector('audio');
+      out.panels = {
+        thumbs: thumbs.length,
+        thumbsWithAlt: thumbs.filter((img) => (img.getAttribute('alt') ?? '').trim().length > 0).length,
+        audio: audio ? 1 : 0,
+        audioPreload: audio ? audio.getAttribute('preload') : null,
+        audioAutoplay: audio ? audio.hasAttribute('autoplay') : null,
+        privacySelect: document.querySelectorAll('[data-part="privacy-mode"]').length,
+        purgeDisabled: Boolean(document.querySelector('[data-part="form"] button[disabled]')),
+      };
       const projects = await shell.projects.list();
       out.projects = projects.map((entry) => entry.slug);
       out.probeHidden = !out.projects.includes(slug);

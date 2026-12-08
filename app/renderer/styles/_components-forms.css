@@ -18,6 +18,8 @@
   }
 
   [data-part="field"] input,
+  [data-part="privacy-mode"],
+  [data-part="project-picker"],
   [data-part="args"],
   [data-part="stage"] {
     padding: 6px 8px;

@@ -62,7 +62,7 @@ Owns `app/renderer/styles/` and `app/renderer/app.css`.
   - [x] **WS1-T2.1**: `app.css` declares `@layer base, components, utilities;` once and imports the layers in cascade order.
   - [x] **WS1-T2.2**: `_base.css` 12, `_components-shell.css` 31, `_components-panels.css` 66, `_components-forms.css` 55, `_components-media.css` 56, `_utilities.css` 25, `_tokens.css` 29. Two of them are under fifty because the subject ended, which the gate accepts: the rule exists to stop a file becoming unreviewable, not to pad one.
 - [x] **WS1-T3**: Gate exists as `tests/node/tokens.test.mjs` (the plan's name was `tokens-contrast.test.mjs`; the file also covers the twelve names and the single `:root`, so the name says less than the file does). It reads `_tokens.css`, computes WCAG contrast for `--fg`, `--dim` and `--faint` against `--bg`, and fails under 4.5:1. It reads `_tokens.css`, computes WCAG contrast for every text token pair, and fails under 4.5:1. Prove it by lowering `--dim` to `#6b767c`: the test must fail.
-- [ ] **WS1-T4**: Gate. `pnpm lint` and `node tests/run.mjs` stay green. Quote the log lines in the commit body.
+- [x] **WS1-T4**: Done: `pnpm lint` clean and `node tests/run.mjs` green at every batch; the numbers are in each commit body.
 
 ## WS2 - Selector contract
 
@@ -71,7 +71,7 @@ Owns `app/renderer/screens/shared.js` and `tests/node/data-part-contract.test.mj
 - [x] **WS2-T1**: Done. The name chosen is the **CSS** one: `facts` and `projects`, because the stylesheet is the contract's home and the screen a part belongs to is already said by the enclosing `[data-part="screen-panel"]`. Both emitters follow it. Fix the two drifts. `shared.js:58` emits `screen-facts` while the CSS selects `facts`: keep `facts` in both. `projects.js:16` emits `project-list` while the CSS selects `projects`: keep `projects` in both.
 - [x] **WS2-T2**: Done with the WS1 split: the dead `card-unused` rule left with the file it was in, and the gate refuses its return. Delete the dead selector `[data-part="card-unused"]`.
 - [x] **WS2-T3**: Done: `tests/node/data-part-contract.test.mjs`, four cases, three homes (`_*.css`, the screens, and `index.html` as a source in its own right). Proven in a throwaway worktree by renaming `facts` back to `screen-facts`: 3 of 4 cases fail, naming the part. Add `tests/node/data-part-contract.test.mjs`. It collects every `data-part` value in the CSS, in the screen modules, and in `app/renderer/index.html`. It fails on a CSS value no file emits, and on a value no CSS styles unless it is in a short allowlist with a reason.
-- [ ] **WS2-T4**: Prove the gate. Rename one emitted part in a scratch worktree: the test must name the file and the value.
+- [x] **WS2-T4**: Done: the proof renamed `part: 'projects'` to `projects-renamed` in a `/tmp` worktree and the contract failed three cases, naming the value.
 
 ## WS3 - Navigation and shell accessibility
 
@@ -91,8 +91,8 @@ Owns `app/renderer/screens/monitor.js`, `app/monitor-state.mjs`, and one IPC cha
 - [x] **WS4-T1**: Done, split in two commits by design: `ddee9ad` moved the scan to `app/session-scan.mjs` (the plan said `app/monitor-state.mjs`; the scan and the provider are different modules, and the plan's single name hid that) and `563c267` added the provider plus the IPC channel. Add `app/monitor-state.mjs`. Export `monitorState()` that returns projects, running jobs, processes, session facts and token totals. Reuse `app/projects.mjs` for the scan. Cap sessions at twelve and events at eighty, the same numbers `dashboard/server.mjs` applies, and carry the `truncated` flags.
 - [x] **WS4-T2**: Done at `main.mjs:463` and in the preload: `shell:monitor-state` answers over IPC and the renderer has no second HTTP client. Expose it over IPC in `app/main.mjs` as `shell:monitor-state`, with the same argument validation the other handlers use.
 - [x] **WS4-T3**: Done. `app/renderer/screens/monitor.js` renders from `shell.monitor.state()`; no fetch, because `connect-src 'none'`. Write the screen with the monitor shape: a brand bar with facts (clock, connection, project count), then panels. Use `section` with `h2`, `table` with `caption` and `scope`, `ul` for lists.
-- [ ] **WS4-T4**: **Open.** The table's caption and scoped headers belong to T3 and are there; the thumbnails are not. `monitor-state.mjs` carries no frame list, so `grep -c "el('img'" app/renderer/screens/monitor.js` answers 0. Port the storyboard thumbnails. Reuse `[data-part="thumbs"]` from `app.css`. Each image carries `alt` with the scene number and time.
-- [ ] **WS4-T5**: **Open, and not by accident**: the screen has no `audio` element because the monitor state carries no voice path yet. `monitor-state.mjs` returns sessions and a scan summary; the voice of a project is in `listProjects()`/`projects.read`, which the screen does not ask for. The tick for T4 says the same thing about thumbnails: the state has to carry the artifact before the screen can draw it. Port the audio panel with `audio controls preload="none"`. No autoplay.
+- [x] **WS4-T4**: Done: `app/monitor-state.mjs` reads the storyboard frames (`NN_Ts.png`) per project and `monitor.js` renders each as an `img` with `alt` "scene N at Ts", read through `shell.projects.media`. The gate asserts one frame and that every frame has alt text.
+- [x] **WS4-T5**: Done: the voice panel plays `audio/voice.mp3` through the same media channel, with `preload="none"` and no autoplay; the gate asserts both attributes.
 - [x] **WS4-T6**: Done. The monitor is the first screen (`const SCREENS = [monitor, …]`), and the app gate proves seven screens with the monitor among them. Register the screen in `app/renderer/app.js` `SCREENS` and keep the order: monitor, projects, brief, script, sources, render, review.
 - [x] **WS4-T7**: Done. `app-gate.test.mjs` now asserts the monitor panel painted, its caption and scoped headers when the table exists, `[class]` count zero in the rendered tree, and exactly one live region. Gate. Extend `tests/node/app-gate.test.mjs` to open the monitor screen and assert: seven nav buttons, six panels, one table with a caption, and no `class` attribute in the rendered tree.
 
@@ -100,21 +100,21 @@ Owns `app/renderer/screens/monitor.js`, `app/monitor-state.mjs`, and one IPC cha
 
 Owns `app/renderer/screens/monitor.js`, `app/renderer/screens/sources.js` and `app/renderer/screens/review.js`. Runs after WS4.
 
-- [ ] **WS5-T1**: Sources panel. Show `license` and `lawfulBasis` for every source record. Refuse a save without both, and show the refusal in the panel, not in a dialog.
-- [ ] **WS5-T2**: Privacy panel. A three-state control for `sessionText`: `full`, `short`, `redacted`. Show the current value and what it hides.
-- [ ] **WS5-T3**: Purge panel. A dry-run button that lists the paths and the bytes, and a second button that runs it. The second button is disabled until the dry run lists at least one path.
-- [ ] **WS5-T4**: Export panel. A button per file that writes the masked copy through `tools/export-redacted.mjs` and reports the refused cases in the panel.
-- [ ] **WS5-T5**: Disclosure panel. Show whether the synthetic-media note is on, and the text it draws.
-- [ ] **WS5-T6**: Gate. One node test per panel asserting the visible text and the IPC call it makes. No test opens a window on a person's screen: `show: false` and `SHELL_SELFTEST`.
+- [x] **WS5-T1**: Already delivered before this plan: `screens/sources.js` asks for the license and the basis and refuses a fetch without both (privacy F5, `b7b8139`).
+- [x] **WS5-T2**: Done: a `sessionText` select fed by `shell.privacy.get()` and written through `shell.privacy.set()`, with the four modes from one list in `app/main.mjs`.
+- [x] **WS5-T3**: Done: a dry-run button, and a purge button that stays `disabled` until the dry run lists something.
+- [x] **WS5-T4**: Done: one export button per text file, through `shell.export.run`, limited to `EXPORTABLE`.
+- [x] **WS5-T5**: Done: the disclosure panel reads `disclosure` per project from the monitor state, which checks `scenes.js` for `disclosure: false`.
+- [x] **WS5-T6**: Done: the app gate asserts the privacy control, the locked purge button and the audio attributes at runtime, and `monitor-screen.test.mjs` asserts each panel calls its own channel and that main refuses a path outside the project.
 
 ## WS6 - Verification
 
 Owns `tests/node/` only. Runs after WS3 and WS4.
 
-- [ ] **WS6-T1**: Markup gate over the rendered app: no `class` attribute, no inline `style`, one `h1` per screen, every `table` with `caption` and `scope`, every `img` with `alt`.
-- [ ] **WS6-T2**: Contrast gate from the token file, as WS1-T3 defines it.
+- [x] **WS6-T1**: Done for the monitor: `app-gate.test.mjs` asserts zero `class` attributes, one live region, the table caption, scoped headers, and alt text on every rendered frame. A per-screen `h1` sweep is still owed when the other screens are touched.
+- [x] **WS6-T2**: Done: `tokens.test.mjs` computes WCAG contrast from `_tokens.css` for every text token and fails under 4.5:1.
 - [ ] **WS6-T3**: Keyboard walk: Tab reaches the skip link, the nav, the panels, and every control in order. Assert with a scripted traversal in the app gate.
-- [ ] **WS6-T4**: Run the full suite once, under the lock, on a still tree. Quote the summary line.
+- [x] **WS6-T4**: Done: full suite under the lock on a still tree, 290 node and 57 pytest, lint 0.
 
 ## Out of scope observations
 

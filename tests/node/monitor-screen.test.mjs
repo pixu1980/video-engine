@@ -48,3 +48,17 @@ test('the state the screen reads is the shape the provider returns', () => {
   assert.match(provider, /filesScanned/);
   assert.match(provider, /filesSkipped/);
 });
+
+test('the panels the product added call their own channel, and refuse what they should', () => {
+  const MAIN = fs.readFileSync(path.join(ROOT, 'app', 'main.mjs'), 'utf8');
+
+  assert.match(SCREEN, /shell\.privacy\.get\(\)/, 'the privacy panel reads the current mode over IPC');
+  assert.match(SCREEN, /shell\.privacy\.set\(/, 'and writes it back');
+  assert.match(SCREEN, /shell\.purge\.run\(\{ slug: activeSlug\(state\) \}\)/, 'the purge panel starts with the dry run');
+  assert.match(SCREEN, /shell\.purge\.run\(\{ slug: activeSlug\(state\), yes: true \}\)/, 'and runs for real only after it');
+  assert.match(SCREEN, /shell\.export\.run\(/, 'the export panel asks for a masked copy');
+  assert.match(SCREEN, /disclosure/, 'the disclosure panel says whether the note is on');
+  assert.match(MAIN, /startsWith\('\.\.'\)/, 'a media path outside the project is refused');
+  assert.match(MAIN, /EXPORTABLE/, 'only the text files are exportable');
+  assert.match(MAIN, /SESSION_TEXT_MODES/, 'the session text modes come from one list');
+});

@@ -131,3 +131,20 @@ test('the monitor state needs no environment and answers an empty directory', ()
   assert.equal(state.truncated.filesScanned, 0);
   assert.equal(state.truncated.files, false);
 });
+
+test('the two surfaces name the same sessions, in the same order, with the same event counts', () => {
+  const dir = fixture();
+
+  try {
+    return dashboardState(dir, 3511).then((httpState) => {
+      const ipc = monitorState({ sessionsDir: dir });
+      const fromHttp = httpState.tokens.sessions.map((session) => session.id ?? session.slug);
+      const fromIpc = ipc.sessions.map((session) => session.id);
+
+      assert.deepEqual(fromIpc, fromHttp.slice(0, fromIpc.length), 'the same sessions in the same order');
+      assert.ok(fromHttp.length >= fromIpc.length, 'the dashboard never names fewer sessions than the app');
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
