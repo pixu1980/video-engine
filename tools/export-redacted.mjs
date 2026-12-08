@@ -32,6 +32,14 @@ export const MARKER = '# derived copy: redacted by tools/export-redacted.mjs';
 /** Inputs this command refuses, with the reason a person can act on. */
 const REFUSED_NAMES = new Set(['words.json']);
 
+/** A path for a message: relative when it stays inside the working directory, absolute when it does not.
+ *  Six `..` segments is a message nobody reads, and this tool's messages are its interface. */
+export function shownPath(target) {
+  const relative = path.relative(process.cwd(), target);
+
+  return relative.startsWith('..') ? target : relative;
+}
+
 /** The default output: next to the original, with a suffix that says what it is. */
 export function outputFor(input) {
   const parsed = path.parse(input);
@@ -84,7 +92,7 @@ export function exportRedactedFile(input, out) {
     fs.writeFileSync(fd, header + masked);
   } catch (error) {
     if (error.code === 'EEXIST') {
-      throw new Error('refused: ' + path.relative(process.cwd(), target) + ' already exists');
+      throw new Error('refused: ' + shownPath(target) + ' already exists');
     }
 
     throw error;
@@ -111,7 +119,7 @@ if (isMain(import.meta.url)) {
   try {
     const result = exportRedactedFile(input, out);
 
-    console.log('wrote ' + path.relative(process.cwd(), result.target) + ' (' + result.bytes + ' bytes, ' + result.masked + ' masks); the original is unchanged');
+    console.log('wrote ' + shownPath(result.target) + ' (' + result.bytes + ' bytes, ' + result.masked + ' masks); the original is unchanged');
   } catch (error) {
     console.error('export-redacted: ' + error.message);
     process.exit(1);

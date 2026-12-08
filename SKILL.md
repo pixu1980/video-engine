@@ -1,6 +1,6 @@
 ---
 name: video-engine
-version: 0.1.0
+version: 0.2.0
 license: MIT
 description: >-
   Animated videos written in JavaScript and rendered to MP4 (Playwright + FFmpeg), free and local: lessons,
