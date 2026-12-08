@@ -79,7 +79,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -106,6 +106,14 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
           .venv/bin/pip install -r requirements-dev.txt
+
+      - name: Cache the browser Playwright downloads
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          # `playwright install` re-downloads the browser on every run: 22 minutes on the Linux runner, measured on
+          # run 48108698989. The cache key carries the version, so a Playwright bump re-downloads once and no more.
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install the browsers the render uses
         run: pnpm exec playwright install --with-deps chromium
@@ -142,7 +150,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -159,6 +167,14 @@ jobs:
 
       - name: Install Node dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Cache the browser Playwright downloads
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          # `playwright install` re-downloads the browser on every run: 22 minutes on the Linux runner, measured on
+          # run 48108698989. The cache key carries the version, so a Playwright bump re-downloads once and no more.
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install the browser
         run: pnpm exec playwright install --with-deps chromium
