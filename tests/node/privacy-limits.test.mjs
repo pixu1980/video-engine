@@ -17,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const README = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
 const SERVER = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.mjs'), 'utf8');
+// The two payload caps moved to the shared scan in plan WS4; the server still applies them, through its aliases.
+const SCAN = fs.readFileSync(path.join(ROOT, 'app', 'session-scan.mjs'), 'utf8');
 
 test('the README states the derived folder rule with an example', () => {
   assert.match(README, /separator replaced by a dash|separators replaced by a dash/);
@@ -28,15 +30,15 @@ test('the README states the truncation limits in a sentence, not as digits anywh
   // appear in code blocks. The first version asserted `README.includes(figure)` and four of five assertions passed
   // after the paragraph was deleted. Phrase, then figure inside it.
   const limits = [
-    [/slice\(0, 220\)/, /keep 220 characters/],
-    [/slice\(0, 120\)/, /a derived title 120/],
-    [/slice\(0, 60\)/, /mode 60/],
-    [/MAX_EVENTS = 80/, /at most 80 events/],
-    [/MAX_SESSIONS = 12/, /12 sessions/],
+    [/slice\(0, 220\)/, /keep 220 characters/, SERVER],
+    [/slice\(0, 120\)/, /a derived title 120/, SERVER],
+    [/slice\(0, 60\)/, /mode 60/, SERVER],
+    [/MAX_EVENTS = 80/, /at most 80 events/, SCAN],
+    [/MAX_SESSIONS = 12/, /12 sessions/, SCAN],
   ];
 
-  for (const [server, phrase] of limits) {
-    assert.match(SERVER, server, 'the server applies ' + server);
+  for (const [server, phrase, source] of limits) {
+    assert.match(source, server, 'the code applies ' + server);
     assert.match(README, phrase, 'the README states it: ' + phrase);
   }
 });

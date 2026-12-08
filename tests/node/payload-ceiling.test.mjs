@@ -112,21 +112,27 @@ test('the reply is bounded and says so when there is more history than it shows'
   }
 });
 
-test('the caps are named constants, not numbers scattered through the file', () => {
+test('the caps are named constants, and they live with the scan both surfaces share', () => {
+  // The constants moved to app/session-scan.mjs in plan WS4, so a value cannot differ between the dashboard and the
+  // app's monitor state. The dashboard still applies the event and session caps through them.
   const server = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.mjs'), 'utf8');
+  const scan = fs.readFileSync(path.join(ROOT, 'app', 'session-scan.mjs'), 'utf8');
 
-  assert.match(server, /const MAX_SCANNED_FILES = 50;/);
-  assert.match(server, /const MAX_FILE_BYTES = 32 \* 1024 \* 1024;/);
-  assert.match(server, /const MAX_EVENTS = 80;/);
-  assert.match(server, /const MAX_SESSIONS = 12;/);
+  assert.match(scan, /export const MAX_SCANNED_FILES = 50;/);
+  assert.match(scan, /export const MAX_FILE_BYTES = 32 \* 1024 \* 1024;/);
+  assert.match(scan, /export const MAX_EVENTS = 80;/);
+  assert.match(scan, /export const MAX_SESSIONS = 12;/);
+  assert.match(server, /MAX_EVENTS = MAX_SCAN_EVENTS/);
+  assert.match(server, /MAX_SESSIONS = MAX_SCAN_SESSIONS/);
   assert.match(server, /slice\(-MAX_EVENTS\)/, 'the event limit is applied through the constant');
   assert.match(server, /slice\(0, MAX_SESSIONS\)/, 'and so is the session limit');
 });
 
 test('a file over the size cap is skipped and logged, not parsed', () => {
   const server = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.mjs'), 'utf8');
+  const scan = fs.readFileSync(path.join(ROOT, 'app', 'session-scan.mjs'), 'utf8');
 
   assert.match(server, /\[skip\] session file over 32 MB/, 'a skip is logged, because a silent skip is a lie by omission');
-  assert.match(server, /withFileTypes/, 'the walk relies on dirents, so a symlinked directory is not descended');
-  assert.match(server, /does not descend into symlinked directories/, 'and the reason is written down');
+  assert.match(scan, /withFileTypes/, 'the walk relies on dirents, so a symlinked directory is not descended');
+  assert.match(scan, /does not follow a symlinked directory/, 'and the reason is written down');
 });

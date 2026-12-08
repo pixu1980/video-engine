@@ -14,6 +14,7 @@ import { allow, createToken } from '../app/local-token.mjs';
 import { setSecurityHeaders } from '../app/security-headers.mjs';
 import { listProjectDirs } from '../app/projects.mjs';
 import { redact } from '../app/redact.mjs';
+import { MAX_EVENTS as MAX_SCAN_EVENTS, MAX_SESSIONS as MAX_SCAN_SESSIONS, scanSessionFiles } from '../app/session-scan.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -359,69 +360,27 @@ function scanUser(state, entry, ts) {
   }
 }
 
-/** How much of the history one response may look at (security item S8 / WS3-T2). */
-const MAX_SCANNED_FILES = 50;
-const MAX_FILE_BYTES = 32 * 1024 * 1024;
-const MAX_EVENTS = 80;
-const MAX_SESSIONS = 12;
-
-/** Every .jsonl below a folder, newest first, up to `MAX_SCANNED_FILES`.
- *
- * The cap is a payload ceiling, not a correctness boundary: a reply that says `truncated: true` is a reply a
- * reader can distrust, and one that silently stops at fifty files is worse than no cap at all.
- *
- * The walk does not descend into symlinked directories, and that is deliberate: `readdirSync(withFileTypes)`
- * reports a link as a link, so a loop cannot be followed. Anything that swaps `withFileTypes` for `fs.statSync`
- * here reopens the hang, so it is written down rather than assumed.
- */
-function walk(dir, out = []) {
-  if (out.length >= MAX_SCANNED_FILES || !stat(dir)) {
-    return out;
-  }
-
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (out.length >= MAX_SCANNED_FILES) {
-      break;
-    }
-
-    const full = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      walk(full, out);
-    } else if (entry.name.endsWith('.jsonl')) {
-      out.push(full);
-    }
-  }
-
-  return out;
-}
+// The scan lives in app/session-scan.mjs, shared with the app's monitor state (plan WS4). The caps and the truncated
+// flags travel with it, because a flag computed by each caller is a flag that disagrees.
+const MAX_EVENTS = MAX_SCAN_EVENTS;
+const MAX_SESSIONS = MAX_SCAN_SESSIONS;
 
 /** What the last scan did, so the reply can say whether it saw everything. */
 const scanStats = { scanned: 0, capped: false, skipped: 0 };
 
-/** The files this response may read: the cap above, minus anything too large to parse in one reply. */
+/** The files this response may read, and the numbers the reply reports. Logging is the caller's job, not the scan's. */
 function sessionFiles() {
-  const found = walk(SESS_DIR);
-  const usable = [];
+  const result = scanSessionFiles({ sessionsDir: SESS_DIR });
 
-  for (const file of found) {
-    const info = stat(file);
-
-    if (info && info.size > MAX_FILE_BYTES) {
-      scanStats.skipped += 1;
-      console.error('[skip] session file over 32 MB: ' + path.relative(ROOT, file));
-      continue;
-    }
-
-    usable.push({ file, mtime: info ? info.mtimeMs : 0 });
+  for (let index = 0; index < result.skipped; index += 1) {
+    console.error('[skip] session file over 32 MB');
   }
 
-  const ordered = usable.sort((left, right) => right.mtime - left.mtime).map((entry) => entry.file);
+  scanStats.scanned = result.scanned;
+  scanStats.capped = result.truncated && result.skipped === 0;
+  scanStats.skipped = result.skipped;
 
-  scanStats.scanned = ordered.length;
-  scanStats.capped = found.length >= MAX_SCANNED_FILES;
-
-  return ordered;
+  return result.files;
 }
 
 /** A session per Claude Code session id, with its tokens, model and last events. */
