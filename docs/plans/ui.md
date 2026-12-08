@@ -27,6 +27,6 @@ Shared files: -
 
 ### WS1 - low
 
-- [ ] **WS1-T1 - Step 1 - U8 (low)**: The page calls itself /monitor while the server answers /. The route does not exist, so the name is a claim the server does not keep.
+- [x] **WS1-T1 - Step 1 - U8 (low)**: Done, `8da1ad6`. `dashboard/server.mjs:730` serves the same page at `/monitor`, so the name in the title and the brand is now a route the server keeps. Measured with a live server: `/` 200, `/monitor` 200, `/nope` 404, and **`/monitor` without the token 401** — the alias is behind the same guard, not beside it. `tests/node/monitor-route.test.mjs` holds it.
   - [ ] **WS1-T1.1 - 1.1**: Serve the same page at `/monitor`, or drop the path word from the brand and the title.
   - [ ] **WS1-T1.2 - 1.2**: Assert the chosen name in a test, so the page and the server agree by construction.

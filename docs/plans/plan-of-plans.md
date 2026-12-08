@@ -29,7 +29,7 @@ one of them cost a batch that the rule below would have shortened.
 | privacy | [audit](../audits/privacy.md) | [review](../reviews/privacy.md) | [plan](privacy.md) | 0 | WS6 and WS7 of `_electron-app.md` |
 | security | [audit](../audits/security.md) | [review](../reviews/security.md) | [plan](security.md) | 0 | WS6 and WS7 of `_electron-app.md` |
 | oss | [audit](../audits/oss.md) | [review](../reviews/oss.md) | [plan](oss.md) | 0 | first public release and outside PRs |
-| ui | [audit](../audits/ui.md) | [review](../reviews/ui.md) | [plan](ui.md) | 1 | `_ui-monitor.md` WS1-WS6: the app shell keeps the monitor look |
+| ui | [audit](../audits/ui.md) | [review](../reviews/ui.md) | [plan](ui.md) | 0 | `_ui-monitor.md` WS1-WS6: the app shell keeps the monitor look |
 
 ## Orchestration
 
