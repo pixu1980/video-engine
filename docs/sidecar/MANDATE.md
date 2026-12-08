@@ -40,6 +40,11 @@ Consequences never happen without an explicit answer from the owner.
   (lock in `docs/sidecar/watch.pid`), writing `docs/sidecar/idle-state.json` and
   `docs/sidecar/watcher.log`.
 - On idle: verification starts immediately, no confirmation round.
+- **Polling duty.** An idle peer must be verified even when no message arrives. At the end of every
+  sidecar turn, read `docs/sidecar/idle-state.json` and `git log --oneline -3`. If the peer went idle with
+  commits newer than the last verified one, start verification without waiting for a message. Learned the
+  hard way on 2026-12-08: `f57c7b1` (WS2 complete) sat unverified for 68 minutes because the peer's report
+  never arrived and nothing woke the sidecar.
 - `idle-state.json` also carries `work.unverified`, computed against `docs/sidecar/watermark.json`, so
   the same batch is never verified twice.
 
