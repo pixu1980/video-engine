@@ -23,7 +23,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 function fixtureSessions() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jsv-sessiontext-'));
   // A marker no other field could contain, so the walk below can attribute a hit to prompt text rather than guess.
-  const prompt = 'SEGRETO-MARKER-ABCD please change the second scene so the title reads differently, ' + 'x'.repeat(200);
+  const prompt = 'SEGRETO-MARKER-ABCD please change the second scene so the title reads differently, ' + '/Users/emiliano/Projects/video-engine ' + 'x'.repeat(200);
   const line = JSON.stringify({ type: 'user', message: { role: 'user', content: prompt }, timestamp: new Date().toISOString() });
 
   fs.writeFileSync(path.join(dir, 'session.jsonl'), line + '\n');
@@ -117,6 +117,24 @@ test('counts carries the shape and none of the words, wherever the words were', 
     assert.deepEqual(hits.map((entry) => entry.at), [], 'no derived string may survive counts');
     assert.ok(counts.tokens.sessions.length > 0, 'the shape is still there: the sessions are listed');
     assert.equal(counts.tokens.sessions[0].title, '', 'with an empty title');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('redacted masks the three shapes and keeps the words', async () => {
+  const dir = fixtureSessions();
+
+  try {
+    const redactedState = await stateWith(dir, 3504, { sessionText: 'redacted' });
+    // Only the session-derived parts of the payload: `sessionsDir` is a path the server reports on purpose.
+    const text = [...strings(redactedState.claude ?? {}), ...strings(redactedState.tokens.sessions)].map((entry) => entry.text).join(' ');
+
+    assert.match(text, /<path>/, 'a home path is masked');
+    // The derived title is the first sixty characters of the prompt in this mode, so the phrase the fixture puts after
+    // the path may fall past the clip. What matters is that words survive at all, not which words.
+    assert.match(text, /please change the second scene|SEGRETO-MARKER/, 'the words stay, because this mode is a view and not a deletion');
+    assert.doesNotMatch(text, /\/Users\/[a-z]+/i, 'no unmasked home path survives');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -22,11 +22,18 @@ rewriting is the wrong one, and silence is the other wrong one.
 
 - an absolute path under a home directory (`/Users/<name>`, `/home/<name>`, `C:\Users\<name>`);
 - an email-like token (`local@domain.tld`);
-- a host name that carries a user name in a git or ssh URL (`git@host:owner/repo`).
+- a remote that carries a user name, in **both** forms: the scp form `git@host:owner/repo` and the URL form
+  `https://user@host/repo`, with or without a password in it.
 
 Names, addresses in prose and anything requiring judgement are out of scope, and the ADR says so rather than
 pretending a regex can do it. A mask that misses a name is a limitation; a mask that silently rewrites a sentence is
 damage.
+
+**1a. How a home is detected.** By **pattern**, not by `os.homedir()`. A session line can come from another machine,
+and a mask that only knows this laptop's home would leak exactly the name it was asked to hide. The pattern is
+`/Users/<name>`, `/home/<name>`, and `[A-Za-z]:[\\/]Users[\\/]<name>` — the Windows spellings matter because a path
+arrives as `C:\Users\x`, as `C:/Users/x`, and with a lower-case drive and lower-case `users`, and a fixture for each
+is cheaper than the bug report.
 
 **2. What the mask is.** `<path>`, `<email>`, `<remote>`. Fixed strings, no partial preservation: half a path is
 still a disclosure, and `~/…` tells an attacker where to look.

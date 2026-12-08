@@ -13,6 +13,7 @@ import { resolveStaticFile } from '../app/safe-path.mjs';
 import { allow, createToken } from '../app/local-token.mjs';
 import { setSecurityHeaders } from '../app/security-headers.mjs';
 import { listProjectDirs } from '../app/projects.mjs';
+import { redact } from '../app/redact.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -48,7 +49,7 @@ const SESSIONS_OFF = process.argv.includes('--no-sessions') || CFG.sessions === 
 /** How much session text a reply may carry: `full` (the default), `short` (a clipped line) or `counts` (no text).
  *  Config key `sessionText`, because "the monitor shows my prompts" is a decision a person makes, not a default
  *  they discover (privacy F1.2). */
-const SESSION_TEXT = ['full', 'short', 'counts'].includes(CFG.sessionText) ? CFG.sessionText : 'full';
+const SESSION_TEXT = ['full', 'short', 'redacted', 'counts'].includes(CFG.sessionText) ? CFG.sessionText : 'full';
 
 /** A title derived from a prompt is prompt text. One redactor for every derived string, so a new field cannot
  *  inherit the words by being added somewhere this function is not called (privacy F1.2, found by walking the
@@ -59,8 +60,10 @@ function redactTitle(text) {
   }
 
   const value = String(text ?? '');
+  const clipped = SESSION_TEXT === 'short' ? value.slice(0, 60) : value.slice(0, 120);
 
-  return SESSION_TEXT === 'short' ? value.slice(0, 60) : value.slice(0, 120);
+  // `redacted` masks the three shapes ADR 016 names and keeps the words: it is a view, so nothing stored changes.
+  return SESSION_TEXT === 'redacted' ? redact(clipped) : clipped;
 }
 
 /** Reduce one event to what `sessionText` allows. `counts` keeps the shape and drops the words. */
@@ -71,6 +74,10 @@ function redactEvent(event) {
 
   if (SESSION_TEXT === 'counts') {
     return { ...event, text: '' };
+  }
+
+  if (SESSION_TEXT === 'redacted') {
+    return { ...event, text: redact(event.text.slice(0, 220)) };
   }
 
   return { ...event, text: event.text.slice(0, 60) };
