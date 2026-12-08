@@ -116,6 +116,19 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Install ffmpeg
+        # Both jobs that run a render need ffmpeg, and the test job runs one too: electron-ipc starts a render stage, and
+        # its absence cost four CI runs because the failure surfaced inside a test as 'error' !== 'done'. Two package
+        # managers because the matrix is two systems, and the version line below so a missing binary fails here, where
+        # the message says what is missing, instead of inside an assertion.
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            command -v ffmpeg >/dev/null || brew install ffmpeg
+          else
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
+
       - name: Test
         # xvfb gives Electron the display it insists on; the app windows stay hidden because
         # SHELL_SELFTEST is set by every self check (app/main.mjs createWindow).
@@ -152,14 +165,15 @@ jobs:
 
       - name: Install ffmpeg
         # Two package managers because the matrix is two operating systems: apt-get does not exist on macOS, and the
-        # first run said so in one line (`sudo: apt-get: command not found`). ffmpeg is already present on the macOS
-        # runners, so brew is only a fallback.
+        # first run said so in one line. The comment used to claim ffmpeg was already on the macOS runners; a later run
+        # proved otherwise, that is why brew is not described as a fallback any more.
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
             command -v ffmpeg >/dev/null || brew install ffmpeg
           else
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
+          ffmpeg -version | head -1
 
       - name: One still render, to prove the engine still paints
         run: node scripts/render.mjs examples/mindmap --still 4 --scale 0.25

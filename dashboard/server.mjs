@@ -725,6 +725,12 @@ function route(req, res) {
       return sendFile(req, res, path.join(HERE, 'index.html'));
     }
 
+    // The page calls itself `/monitor` in its title and its brand, and a reader who types that name deserves the page
+    // rather than a 404. One alias, same handler: the route and the word agree (privacy U8).
+    if (url.pathname === '/monitor') {
+      return sendFile(req, res, path.join(HERE, 'index.html'));
+    }
+
     if (url.pathname === '/api/state') {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
 
