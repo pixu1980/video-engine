@@ -132,18 +132,19 @@ test('the monitor state needs no environment and answers an empty directory', ()
   assert.equal(state.truncated.files, false);
 });
 
-test('the two surfaces name the same sessions, in the same order, with the same event counts', () => {
+test('the two surfaces name the same sessions, in the same order', async () => {
   const dir = fixture();
 
   try {
-    return dashboardState(dir, 3511).then((httpState) => {
-      const ipc = monitorState({ sessionsDir: dir });
-      const fromHttp = httpState.tokens.sessions.map((session) => session.id ?? session.slug);
-      const fromIpc = ipc.sessions.map((session) => session.id);
+    const httpState = await dashboardState(dir, 3511);
+    const ipc = monitorState({ sessionsDir: dir });
+    const fromHttp = httpState.tokens.sessions.map((session) => session.id ?? session.slug);
+    const fromIpc = ipc.sessions.map((session) => session.id);
 
-      assert.deepEqual(fromIpc, fromHttp.slice(0, fromIpc.length), 'the same sessions in the same order');
-      assert.ok(fromHttp.length >= fromIpc.length, 'the dashboard never names fewer sessions than the app');
-    });
+    // Both empty would agree and prove nothing, and a `finally` that removes the fixture before the body runs is how
+    // this test agreed with nothing once already: await inside the try, or the cleanup wins the race.
+    assert.ok(fromIpc.length > 0, 'the fixture has sessions, or this assertion agrees with nothing');
+    assert.deepEqual(fromIpc, fromHttp.slice(0, fromIpc.length), 'the same sessions in the same order');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
