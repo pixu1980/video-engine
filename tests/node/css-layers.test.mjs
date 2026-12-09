@@ -25,7 +25,7 @@ test('the entry file declares the layer order once and imports every layer in ca
   assert.equal((ENTRY.match(/@layer\s+[a-z]+\s*,/g) ?? []).length, 1);
 
   const imported = [...ENTRY.matchAll(/@import url\("\.\/styles\/([^"]+)"\)/g)].map((match) => match[1]);
-  const order = ['_tokens.css', '_base.css', '_components-shell.css', '_components-panels.css', '_components-forms.css', '_components-media.css', '_components-cards.css', '_components-thumbs.css', '_utilities.css'];
+  const order = ['_tokens.css', '_base.css', '_components-shell.css', '_components-panels.css', '_components-forms.css', '_components-media.css', '_components-cards.css', '_components-thumbs.css', '_components-stats.css', '_components-gallery.css', '_components-tables.css', '_utilities.css'];
 
   assert.deepEqual(imported, order, 'tokens, then base, then components, then utilities');
 

@@ -79,3 +79,48 @@ export async function readRepoJson(shell, relativePath) {
 export function repoUrl(relativePath) {
   return new URL('../../' + relativePath, window.location.href).href;
 }
+
+/** One number with its name: the shape a dashboard reads fastest. */
+export function stat(label, value) {
+  return el('div', { attrs: { 'data-part': 'stat' } }, [
+    el('span', { part: 'stat-value', text: String(value) }),
+    el('span', { part: 'stat-label', text: label }),
+  ]);
+}
+
+/**
+ * A picture that opens large (a dialog, not a new window), with its own close and an optional way through.
+ *
+ * `showModal()` gives focus trapping and Escape for free, which is why the lightbox is a `<dialog>` and not a div with a
+ * high z-index. The image carries its own alt: a picture enlarged without a name is a picture a screen reader skips.
+ */
+export function lightbox(options = {}) {
+  const picture = el('img', { attrs: { alt: '', 'data-part': 'lightbox-image' } });
+  const close = el('button', { attrs: { type: 'button' }, text: 'Close' });
+  const actions = [close];
+  const dialog = el('dialog', { attrs: { 'data-part': 'lightbox', 'aria-label': options.label ?? 'Preview' } }, [
+    picture,
+    el('div', { part: 'form' }, actions),
+  ]);
+
+  close.addEventListener('click', () => dialog.close());
+
+  if (options.onOpen && options.action) {
+    const through = el('button', { attrs: { type: 'button' }, text: options.action });
+
+    through.addEventListener('click', () => {
+      dialog.close();
+      options.onOpen();
+    });
+    actions.push(through);
+  }
+
+  return {
+    dialog,
+    show(src, alt) {
+      picture.setAttribute('src', src);
+      picture.setAttribute('alt', alt);
+      dialog.showModal();
+    },
+  };
+}

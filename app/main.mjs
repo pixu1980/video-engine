@@ -841,7 +841,9 @@ async function runGate(window, options = {}) {
       out.classes = document.querySelectorAll('[class]').length;
       out.liveRegions = document.querySelectorAll('[aria-live]').length;
       // The panels WS4 and WS5 add: the storyboard frames, the voice, and the three controls.
-      const thumbs = [...document.querySelectorAll('[data-part="thumbs"] img')];
+      // The gallery replaced the flat thumbs container in the redesign; the assertion is about pictures in the
+      // monitor, so it reads whatever the gallery emits rather than a container name that has moved once already.
+      const thumbs = [...document.querySelectorAll('[data-part="gallery"] img')];
       const audio = document.querySelector('audio');
       out.panels = {
         thumbs: thumbs.length,

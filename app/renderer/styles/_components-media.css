@@ -1,16 +1,6 @@
 /* Media: thumbnails and the artifact grid a review screen shows. */
 @layer components {
-  [data-part="thumbs"] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
 
-  [data-part="thumbs"] img {
-    width: 320px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-  }
 
   [data-part="screen-status"],
   [data-part="screen-error"] {

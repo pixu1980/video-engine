@@ -12,6 +12,9 @@
 @import url("./styles/_components-media.css");
 @import url("./styles/_components-cards.css");
 @import url("./styles/_components-thumbs.css");
+@import url("./styles/_components-stats.css");
+@import url("./styles/_components-gallery.css");
+@import url("./styles/_components-tables.css");
 @import url("./styles/_utilities.css");
 
 @layer base, components, utilities;

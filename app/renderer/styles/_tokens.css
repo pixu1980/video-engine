@@ -40,6 +40,7 @@
   --radius-2: 10px;
   --radius-3: 14px;
   --shadow-1: 0 1px 2px rgb(16 18 22 / 6%), 0 4px 12px rgb(16 18 22 / 6%);
+  --scrim: rgb(0 0 0 / 55%);
 
   /* type scale */
   --text-xs: 11px;
@@ -66,5 +67,6 @@
     --err: #ff5f57;
     --acc: #3ddc84;
     --shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 32%);
+    --scrim: rgb(0 0 0 / 72%);
   }
 }

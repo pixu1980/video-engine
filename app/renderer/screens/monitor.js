@@ -5,7 +5,7 @@
  * every action goes through an IPC channel. The screen adds no live region: the shell already announces the screen
  * name, and a second one would read every update twice.
  */
-import { el } from './shared.js';
+import { el, lightbox, stat } from './shared.js';
 
 export const title = 'Monitor';
 
@@ -41,6 +41,16 @@ function sessionTable(sessions) {
   ]);
 }
 
+/** The numbers a person opens the monitor for, in one row. */
+function statsRow(monitor) {
+  return el('div', { attrs: { 'data-part': 'stats' } }, [
+    stat('projects', monitor.projects?.length ?? 0),
+    stat('sessions shown', monitor.sessions.length),
+    stat('files scanned', monitor.truncated.filesScanned),
+    stat('files skipped', monitor.truncated.filesSkipped),
+  ]);
+}
+
 /** A heading, then whatever the panel holds. */
 function section(heading, children) {
   return el('section', { attrs: { 'data-part': 'screen-panel' } }, [el('h2', { part: 'heading', text: heading }), ...[].concat(children)]);
@@ -73,24 +83,36 @@ function activeSlug(state) {
   return state.slug ?? state.monitor?.projects?.[0]?.slug ?? null;
 }
 
-async function storyboardPanel(shell, state) {
+async function storyboardPanel(shell, state, go) {
   const slug = activeSlug(state);
   const project = (state.monitor?.projects ?? []).find((entry) => entry.slug === slug);
   const frames = project?.storyboard ?? [];
-  const thumbs = el('div', { part: 'thumbs' });
+
+  if (!frames.length) {
+    return section('Storyboard', [el('p', { part: 'body', text: 'No storyboard frame yet. Render stills to make one.' })]);
+  }
+
+  const view = lightbox({ label: 'Storyboard frame', onOpen: () => go && go('Review'), action: 'Open in Review' });
+  const list = el('ul', { part: 'gallery' });
 
   for (const frame of frames) {
     try {
       const src = await shell.projects.media({ slug, relative: 'storyboard/' + frame.name });
       const when = frame.seconds === null ? '' : ' at ' + frame.seconds.toFixed(1) + 's';
+      const alt = 'scene ' + frame.scene + when;
+      const shot = el('button', { attrs: { type: 'button', 'data-part': 'shot', 'aria-label': 'Open ' + alt } }, [
+        el('img', { attrs: { src, alt, loading: 'lazy' } }),
+        el('span', { part: 'shot-label', text: alt }),
+      ]);
 
-      thumbs.append(el('img', { attrs: { src, alt: 'scene ' + frame.scene + when, loading: 'lazy' } }));
+      shot.addEventListener('click', () => view.show(src, alt));
+      list.append(el('li', {}, [shot]));
     } catch {
       // A frame the app may not read is left out: a broken image is worse than one fewer thumbnail.
     }
   }
 
-  return section('Storyboard', frames.length ? [thumbs] : [el('p', { part: 'body', text: 'No storyboard frame yet.' })]);
+  return section('Storyboard', [list, view.dialog]);
 }
 
 /** The voice, played from the file on disk. No autoplay: the a11y guardrail fails on it, and so should we. */
@@ -228,8 +250,8 @@ function projectPicker(state, remount) {
   return el('label', { attrs: { 'data-part': 'field' } }, [el('span', { text: 'Project' }), select]);
 }
 
-export async function mount(root, { shell, state }) {
-  const remount = () => mount(root, { shell, state });
+export async function mount(root, { shell, state, go }) {
+  const remount = () => mount(root, { shell, state, go });
   const panel = el('section', { attrs: { 'data-part': 'screen-panel' } }, [
     el('h2', { part: 'heading', text: 'Monitor' }),
     el('p', { part: 'body', text: 'Read from ~/.claude, kept in memory, never sent anywhere.' }),
@@ -241,17 +263,8 @@ export async function mount(root, { shell, state }) {
   state.monitor = monitor;
   state.truncated = monitor.truncated;
 
-  const summary = el('dl', { part: 'facts' }, [
-    el('dt', { text: 'Files scanned' }),
-    el('dd', { text: String(monitor.truncated.filesScanned) }),
-    el('dt', { text: 'Files skipped' }),
-    el('dd', { text: String(monitor.truncated.filesSkipped) }),
-    el('dt', { text: 'Sessions shown' }),
-    el('dd', { text: String(monitor.sessions.length) }),
-  ]);
-
   panel.append(projectPicker(state, remount));
-  panel.append(summary);
+  panel.append(statsRow(monitor));
 
   if (monitor.sessions.length) {
     panel.append(sessionTable(monitor.sessions));
@@ -264,10 +277,16 @@ export async function mount(root, { shell, state }) {
     panel.append(el('p', { part: 'screen-status', text: 'This view is bounded: older sessions are not shown.' }));
   }
 
-  panel.append(await storyboardPanel(shell, state));
-  panel.append(await voicePanel(shell, state));
-  panel.append(await privacyPanel(shell));
-  panel.append(purgePanel(shell, state));
-  panel.append(exportPanel(shell, state));
-  panel.append(disclosurePanel(state));
+  panel.append(await storyboardPanel(shell, state, go));
+
+  // The controls are one grid, not six stacked boxes: a dashboard a person scans rather than scrolls.
+  panel.append(
+    el('div', { attrs: { 'data-part': 'controls' } }, [
+      await voicePanel(shell, state),
+      await privacyPanel(shell),
+      purgePanel(shell, state),
+      exportPanel(shell, state),
+      disclosurePanel(state),
+    ]),
+  );
 }

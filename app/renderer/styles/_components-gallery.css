@@ -1,0 +1,63 @@
+/* The storyboard gallery and its lightbox: a picture a person can open, and the frame it opens into. */
+@layer components {
+  [data-part="gallery"] {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-part="shot"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    color: var(--dim);
+    font: inherit;
+    font-size: var(--text-xs);
+    cursor: zoom-in;
+  }
+
+  [data-part="shot"]:hover {
+    border-color: var(--acc);
+  }
+
+  [data-part="shot"] img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  [data-part="shot-label"] {
+    padding: 0 var(--space-2) var(--space-2);
+    text-align: left;
+  }
+
+  [data-part="lightbox"] {
+    max-width: min(92vw, 1200px);
+    padding: var(--space-4);
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-3);
+    box-shadow: var(--shadow-1);
+  }
+
+  [data-part="lightbox"]::backdrop {
+    background: var(--scrim);
+  }
+
+  [data-part="lightbox-image"] {
+    display: block;
+    max-width: 100%;
+    border-radius: var(--radius-1);
+  }
+}

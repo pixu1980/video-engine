@@ -1,0 +1,43 @@
+/* Stats and the panel grid: the numbers first, then the controls, in the density a dashboard needs. */
+@layer components {
+  [data-part="stats"] {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  [data-part="stat"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    box-shadow: var(--shadow-1);
+  }
+
+  [data-part="stat-value"] {
+    font-family: var(--mono);
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-part="stat-label"] {
+    color: var(--dim);
+    font-size: var(--text-s);
+  }
+
+  [data-part="controls"] {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+  }
+
+  [data-part="controls"] [data-part="screen-panel"] {
+    height: 100%;
+  }
+}
